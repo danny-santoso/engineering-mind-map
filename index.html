@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive mind map of backend, frontend, mobile, data and foundations topics.">
+  <title>Engineering Mind Map</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='6' fill='%2316202a'/%3E%3Ccircle cx='5' cy='7' r='3.5' fill='%230e7c74'/%3E%3Ccircle cx='27' cy='7' r='3.5' fill='%235a4fcf'/%3E%3Ccircle cx='5' cy='25' r='3.5' fill='%23c24a1e'/%3E%3Ccircle cx='27' cy='25' r='3.5' fill='%23976800'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <div class="brand">
+      <h1>Engineering Mind Map</h1>
+      <p id="stats">Loading topics…</p>
+    </div>
+    <div class="search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search: ARC, load balancing, Retrofit, hydration…" aria-label="Search topics" aria-controls="results" aria-expanded="false">
+      <kbd>/</kbd>
+      <div class="results" id="results" role="listbox" aria-label="Search results"></div>
+    </div>
+    <nav class="domains" id="domains" aria-label="Focus a domain"></nav>
+  </header>
+
+  <main id="stage">
+    <svg id="map" aria-label="Mind map of software engineering topics">
+      <g id="viewport"><g id="links"></g><g id="nodes"></g></g>
+    </svg>
+
+    <div class="hud">
+      <div class="legend" aria-label="Legend">
+        <span class="lg"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="var(--ink-2)"/></svg><b>Core</b></span>
+        <span class="lg"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.6" fill="none" stroke="var(--ink-2)" stroke-width="1.6"/></svg><b>Important</b></span>
+        <span class="lg"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="2.8" fill="var(--ink-2)" opacity=".5"/></svg><b>Deep dive</b></span>
+        <span class="hint">Click a topic to open it · drag to pan · pinch or Ctrl/⌘ + scroll to zoom</span>
+      </div>
+      <div class="row">
+        <div class="seg" id="levels" role="group" aria-label="How much of the map to show">
+          <span>Show</span>
+          <button type="button" data-level="1">Domains</button>
+          <button type="button" data-level="2" aria-pressed="true">Areas</button>
+          <button type="button" data-level="3">Topics</button>
+          <button type="button" data-level="4">Everything</button>
+        </div>
+        <div class="seg" role="group" aria-label="Zoom">
+          <button type="button" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <button type="button" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" id="fit">Fit</button>
+        </div>
+      </div>
+    </div>
+
+    <aside id="panel" aria-label="Topic details" aria-hidden="true">
+      <div class="ph">
+        <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+        <button type="button" class="iconbtn" id="close" aria-label="Close details"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="pbody" id="pbody"></div>
+      <div class="pf" id="pfoot"></div>
+    </aside>
+
+    <div class="overlay" id="overlay">Loading the map…</div>
+  </main>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

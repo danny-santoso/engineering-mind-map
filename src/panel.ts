@@ -1,0 +1,177 @@
+import { PRIORITY_LABEL } from './config';
+import { highlight } from './highlight';
+import { escapeHtml as esc, firstSentence, inlineMarkdown as md } from './markdown';
+import type { LearnedStore } from './storage';
+import { ancestors, descendants, type Tree } from './tree';
+import type { TopicNode } from './types';
+
+export interface PanelElements {
+  root: HTMLElement;
+  crumbs: HTMLElement;
+  body: HTMLElement;
+  footer: HTMLElement;
+  closeButton: HTMLElement;
+}
+
+/**
+ * The reading panel. Navigation links carry `data-go="<id>"`; the app handles
+ * those clicks globally so the panel never needs to know about the map.
+ */
+export class Panel {
+  isOpen = false;
+  private current: TopicNode | null = null;
+
+  constructor(
+    private readonly els: PanelElements,
+    private readonly tree: Tree,
+    private readonly learned: LearnedStore,
+    private readonly onLearnedChange: (id: string) => void,
+  ) {
+    els.closeButton.addEventListener('click', () => this.close());
+    els.footer.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      if (input.id !== 'learned' || !this.current) return;
+      this.learned.set(this.current.id, input.checked);
+      this.onLearnedChange(this.current.id);
+    });
+    els.body.addEventListener('click', (e) => {
+      const button = (e.target as Element).closest<HTMLButtonElement>('[data-copy]');
+      if (button && this.current?.code) void this.copy(button, this.current.code.src);
+    });
+  }
+
+  open(node: TopicNode): void {
+    this.current = node;
+    const { root, crumbs, body, footer } = this.els;
+    root.style.setProperty('--c', `var(${node.color})`);
+    crumbs.innerHTML =
+      ancestors(node)
+        .map((a) => `<button type="button" class="crumb" data-go="${a.id}">${esc(a.title)}</button><span class="sep" aria-hidden="true">/</span>`)
+        .join('') + `<span class="crumb current" aria-current="page">${esc(node.title)}</span>`;
+    body.innerHTML = node.parent ? this.topicHtml(node) : this.rootHtml();
+    footer.innerHTML = this.footerHtml(node);
+    footer.hidden = !footer.innerHTML;
+    body.scrollTop = 0;
+    if (!this.isOpen) {
+      this.isOpen = true;
+      root.classList.add('open');
+      root.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  close(): void {
+    this.isOpen = false;
+    this.els.root.classList.remove('open');
+    this.els.root.setAttribute('aria-hidden', 'true');
+  }
+
+  private async copy(button: HTMLButtonElement, text: string): Promise<void> {
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      ok = false;
+    }
+    button.textContent = ok ? 'Copied' : 'Copy failed';
+    window.setTimeout(() => (button.textContent = 'Copy'), 1600);
+  }
+
+  private priorityIcon(node: TopicNode): string {
+    if (this.learned.has(node.id)) {
+      return '<svg viewBox="0 0 10 10" aria-hidden="true"><path class="ck" d="M1.5 5.3l2.4 2.4L8.6 2.6"/></svg>';
+    }
+    const r = node.priority === 3 ? 2.8 : node.priority === 2 ? 3.4 : 4;
+    return `<svg viewBox="0 0 10 10" aria-hidden="true"><circle class="pd p${node.priority ?? 1}" cx="5" cy="5" r="${r}"/></svg>`;
+  }
+
+  private progressHtml(node: TopicNode): string {
+    const all = descendants(node);
+    const done = this.learned.count(all);
+    const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+    return `<div class="progress">
+      <div class="bar-o" role="progressbar" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${done}" aria-label="Topics marked as understood"><div class="bar-i" style="width:${pct}%"></div></div>
+      <p>${done} of ${all.length} topics marked as understood</p></div>`;
+  }
+
+  private kidsHtml(node: TopicNode): string {
+    const items = node.kids.map((c) => {
+      const meta = c.descendantCount ? `${c.descendantCount} inside` : c.priority ? PRIORITY_LABEL[c.priority] : '';
+      return `<button type="button" class="kid" data-go="${c.id}" style="--c:var(${c.color})">
+        ${this.priorityIcon(c)}<span class="kt">${esc(c.title)}</span><span class="kc">${meta}</span>
+        <span class="ks">${md(firstSentence(c.summary))}</span></button>`;
+    });
+    return `<div class="kids">${items.join('')}</div>`;
+  }
+
+  private topicHtml(n: TopicNode): string {
+    const isDomain = n.depth === 1;
+    let h = '<div class="meta">';
+    if (n.priority) h += `<span class="tag p${n.priority}">${PRIORITY_LABEL[n.priority]}</span>`;
+    if (n.domain && !isDomain) h += `<span class="tag dtag">${esc(n.domain.title)}</span>`;
+    if (n.kids.length) {
+      const more = n.descendantCount > n.kids.length ? ` · ${n.descendantCount} topics in total` : '';
+      h += `<span class="count">${n.kids.length} subtopic${n.kids.length > 1 ? 's' : ''}${more}</span>`;
+    }
+    h += `</div><h2 class="pt">${esc(n.title)}</h2><p class="lede">${md(n.summary)}</p>`;
+    if (isDomain) h += this.progressHtml(n);
+    if (n.keys.length) {
+      h += `<section><h3>${isDomain ? 'The big picture' : 'Key ideas'}</h3><ul class="keys">${n.keys.map((k) => `<li>${md(k)}</li>`).join('')}</ul></section>`;
+    }
+    if (n.code) {
+      h += `<section><h3>In code</h3><figure class="code"><div class="code-h"><span>${esc(n.code.l)}</span><button type="button" data-copy>Copy</button></div>
+        <pre><code>${highlight(n.code.src, n.code.l)}</code></pre></figure></section>`;
+    }
+    if (n.questions.length) {
+      h += `<section><h3>Check yourself</h3><ol class="qs">${n.questions.map((q) => `<li>${md(q)}</li>`).join('')}</ol>
+        <p class="qhint">If you can answer these out loud, you understand the topic.</p></section>`;
+    }
+    if (n.kids.length) h += `<section><h3>Go deeper</h3>${this.kidsHtml(n)}</section>`;
+    if (n.related.length) {
+      const chips = n.related
+        .map((id) => this.tree.byId.get(id))
+        .filter((r): r is TopicNode => Boolean(r))
+        .map((r) => `<button type="button" class="chip" data-go="${r.id}" style="--c:var(${r.color})"><i></i>${esc(r.title)}</button>`);
+      h += `<section><h3>Connected topics</h3><div class="rel">${chips.join('')}</div></section>`;
+    }
+    return h;
+  }
+
+  private rootHtml(): string {
+    const root = this.tree.root;
+    const topicCount = this.tree.order.length - 1 - root.kids.length;
+    const domains = root.kids.map((d) => {
+      const all = descendants(d);
+      const done = this.learned.count(all);
+      return `<button type="button" class="dom" data-go="${d.id}" style="--c:var(${d.color})">
+        <span class="dt">${esc(d.title)}</span><span class="ds">${md(firstSentence(d.summary))}</span>
+        <span class="dm">${d.kids.length} areas · ${all.length} topics${done ? ` · ${done} understood` : ''}</span></button>`;
+    });
+    return `<div class="meta"><span class="count">${root.kids.length} domains · ${topicCount} topics</span></div>
+      <h2 class="pt">${esc(root.title)}</h2><p class="lede">${md(root.summary)}</p>
+      <section><h3>Domains</h3><div class="doms">${domains.join('')}</div></section>
+      <section><h3>How to use this map</h3><ol class="howto">
+        <li>Click a node to open it here and reveal what's inside. Click it again to fold it.</li>
+        <li>Use <b>Go deeper</b> to drill down; every topic has key ideas, and many have code and self-check questions.</li>
+        <li>Dots show priority: <b>Core</b> (know it well), <b>Important</b> (know how it works), <b>Deep dive</b> (specialist depth).</li>
+        <li>Tick <b>I understand this</b> to track progress in each domain. Progress stays in this browser.</li>
+        <li>Press <b>/</b> to search, <b>Esc</b> to close this panel.</li>
+      </ol></section>`;
+  }
+
+  private footerHtml(n: TopicNode): string {
+    if (!n.parent) return '';
+    const siblings = n.parent.kids;
+    const i = siblings.indexOf(n);
+    const prev = siblings[i - 1];
+    const next = siblings[i + 1];
+    const navButton = (target: TopicNode | undefined, label: string, text: string) =>
+      target
+        ? `<button type="button" data-go="${target.id}" title="${esc(target.title)}" aria-label="${label}: ${esc(target.title)}">${text}</button>`
+        : `<button type="button" disabled aria-label="${label}">${text}</button>`;
+    const learn =
+      n.depth >= 2
+        ? `<label class="learn"><input type="checkbox" id="learned" ${this.learned.has(n.id) ? 'checked' : ''}> I understand this</label>`
+        : '';
+    return `${learn}<div class="nav">${navButton(prev, 'Previous topic', '← Prev')}${navButton(next, 'Next topic', 'Next →')}</div>`;
+  }
+}
