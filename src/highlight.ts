@@ -19,10 +19,13 @@ const KEYWORDS: Record<string, string> = {
   java: 'public private protected class interface extends implements static final void return if else switch case default break continue for while do new try catch finally throw throws null true false this super import package abstract var record',
   bash: 'if then else elif fi for while do done case esac in function return export local echo sudo set',
   yaml: 'true false null',
+  hcl: 'resource variable output provider module data locals terraform true false null for in if',
+  nginx: 'server location listen server_name proxy_pass proxy_set_header root index return rewrite upstream include http events ssl_certificate ssl_certificate_key try_files add_header limit_req',
+  ruby: 'def end do lane desc platform default_platform if else elsif unless true false nil require module class self yield return',
 };
-const ALIASES: Record<string, string> = { ts: 'js', tsx: 'js', jsx: 'js', javascript: 'js', typescript: 'js', sh: 'bash', shell: 'bash', yml: 'yaml' };
+const ALIASES: Record<string, string> = { ts: 'js', tsx: 'js', jsx: 'js', javascript: 'js', typescript: 'js', sh: 'bash', shell: 'bash', yml: 'yaml', tf: 'hcl', terraform: 'hcl' };
 const KEYWORD_SETS = Object.fromEntries(Object.entries(KEYWORDS).map(([lang, words]) => [lang, new Set(words.split(' '))]));
-const HASH_COMMENT_LANGS = new Set(['python', 'dockerfile', 'http', 'bash', 'yaml']);
+const HASH_COMMENT_LANGS = new Set(['python', 'dockerfile', 'http', 'bash', 'yaml', 'hcl', 'nginx', 'ruby']);
 
 const tokenPattern = (lang: string): RegExp => {
   const parts: string[] = [];
@@ -43,7 +46,7 @@ function classify(token: string, lang: string): string {
   if (/\d/.test(first)) return 'n';
   const keywords = KEYWORD_SETS[lang];
   if (keywords?.has(lang === 'sql' ? token.toLowerCase() : token)) return 'k';
-  if (/^[A-Z][a-z0-9]/.test(token) && !['sql', 'dockerfile', 'http', 'bash', 'yaml'].includes(lang)) return 't';
+  if (/^[A-Z][a-z0-9]/.test(token) && !['sql', 'dockerfile', 'http', 'bash', 'yaml', 'hcl', 'nginx'].includes(lang)) return 't';
   return '';
 }
 

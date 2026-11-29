@@ -1,6 +1,6 @@
 # Engineering Mind Map
 
-An interactive study map of software engineering career paths. The root opens into five categories (AI, Data, Web Development, Mobile Development, Cloud & DevOps), each category into its learning paths, each path into its courses in order, and each course into its modules. Every module lists the key points to master and a runnable example in the language the course teaches: Python and TensorFlow, JavaScript and Node.js, React, Django, Kotlin, Swift, Dart and Flutter, SQL, bash, Docker and Kubernetes. Click a node to read about it and reveal what's inside.
+An interactive study map of software engineering career paths. The root opens into five categories (AI, Data, Web Development, Mobile Development, Cloud & DevOps), each category into its learning paths, each path into its courses in order, each course into its modules, and each module into the sub-topics it covers (about 2,000 topics in all). Every module and sub-topic explains the concept, lists the key points to master, uses tables for comparisons, and shows a runnable example in the language the course teaches: Python and TensorFlow, JavaScript and Node.js, React, Django, Kotlin, Swift, Dart and Flutter, SQL, bash, Docker and Kubernetes. Click a node to read about it and reveal what's inside.
 
 ![Screenshot of the mind map with the Data Scientist path open](docs/screenshot.png)
 
