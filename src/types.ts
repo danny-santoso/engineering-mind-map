@@ -30,6 +30,8 @@ export interface TopicRecord {
   /** Related topic ids. */
   r?: string[];
   code?: CodeSample;
+  /** Table rows; the first row is the header. */
+  tb?: string[][];
 }
 
 /** A topic linked into the runtime tree. */
@@ -43,6 +45,8 @@ export interface TopicNode {
   questions: string[];
   related: string[];
   code?: CodeSample;
+  /** Table rows; the first row is the header. */
+  table?: string[][];
   parent: TopicNode | null;
   kids: TopicNode[];
   /** The depth-1 ancestor (or the node itself for domains); null for the root. */

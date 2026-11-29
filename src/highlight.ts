@@ -15,10 +15,14 @@ const KEYWORDS: Record<string, string> = {
   sql: 'select from where and or not order by limit create index on update set insert into values begin commit as desc asc explain analyze qualify over partition rows between null is in case when then else end join left inner group having with distinct',
   dockerfile: 'FROM AS WORKDIR COPY RUN ENTRYPOINT CMD ENV ARG EXPOSE USER',
   http: 'POST GET PUT DELETE PATCH',
+  dart: 'void var final const late required class abstract extends implements with mixin enum extension sealed base interface return if else switch case default break continue for while do in is as try catch finally throw rethrow new await async yield import export library part show hide null true false this super static get set typedef dynamic Function Future Stream factory operator covariant',
+  java: 'public private protected class interface extends implements static final void return if else switch case default break continue for while do new try catch finally throw throws null true false this super import package abstract var record',
+  bash: 'if then else elif fi for while do done case esac in function return export local echo sudo set',
+  yaml: 'true false null',
 };
-const ALIASES: Record<string, string> = { ts: 'js', tsx: 'js', jsx: 'js', javascript: 'js', typescript: 'js' };
+const ALIASES: Record<string, string> = { ts: 'js', tsx: 'js', jsx: 'js', javascript: 'js', typescript: 'js', sh: 'bash', shell: 'bash', yml: 'yaml' };
 const KEYWORD_SETS = Object.fromEntries(Object.entries(KEYWORDS).map(([lang, words]) => [lang, new Set(words.split(' '))]));
-const HASH_COMMENT_LANGS = new Set(['python', 'dockerfile', 'http']);
+const HASH_COMMENT_LANGS = new Set(['python', 'dockerfile', 'http', 'bash', 'yaml']);
 
 const tokenPattern = (lang: string): RegExp => {
   const parts: string[] = [];
@@ -39,7 +43,7 @@ function classify(token: string, lang: string): string {
   if (/\d/.test(first)) return 'n';
   const keywords = KEYWORD_SETS[lang];
   if (keywords?.has(lang === 'sql' ? token.toLowerCase() : token)) return 'k';
-  if (/^[A-Z][a-z0-9]/.test(token) && !['sql', 'dockerfile', 'http'].includes(lang)) return 't';
+  if (/^[A-Z][a-z0-9]/.test(token) && !['sql', 'dockerfile', 'http', 'bash', 'yaml'].includes(lang)) return 't';
   return '';
 }
 

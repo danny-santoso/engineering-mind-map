@@ -1,8 +1,8 @@
 # Engineering Mind Map
 
-An interactive mind map of what backend, frontend, mobile and data engineering actually involve beyond syntax: load balancing, isolation levels, ARC and retain cycles, Swift actors, Compose recomposition, Retrofit and OkHttp, Kafka internals, hydration, A/B testing pitfalls, and around 300 more topics. Click a node to read about it and reveal what's inside; keep drilling until a topic is concrete enough to study or build.
+An interactive study map of software engineering career paths. The root opens into five categories (AI, Data, Web Development, Mobile Development, Cloud & DevOps), each category into its learning paths, each path into its courses in order, and each course into its modules. Every module lists the key points to master and a runnable example in the language the course teaches: Python and TensorFlow, JavaScript and Node.js, React, Django, Kotlin, Swift, Dart and Flutter, SQL, bash, Docker and Kubernetes. Click a node to read about it and reveal what's inside.
 
-![Screenshot of the mind map with the Retrofit topic open](docs/screenshot.png)
+![Screenshot of the mind map with the Data Scientist path open](docs/screenshot.png)
 
 Built with Vite and TypeScript, with no UI framework. The map is hand-rolled SVG with its own layout, animation and pan/zoom.
 
@@ -34,14 +34,14 @@ Then open http://localhost:5173.
 - **Go deeper** in the panel lists the subtopics. Breadcrumbs, *Connected topics* and *Prev / Next* move you around.
 - **Show: Domains / Areas / Topics / Everything** sets how much of the tree is visible. The domain buttons in the header focus one domain.
 - **Drag** to pan, **pinch** or **Ctrl/⌘ + scroll** to zoom, **double-click** the background to fit everything.
-- **/** focuses search, **Esc** closes the panel. Every topic has its own URL (`#mobile-retrofit`), and the browser's Back button returns to the previous topic.
+- **/** focuses search, **Esc** closes the panel. Every topic has its own URL (`#data-data-analyst`), and the browser's Back button returns to the previous topic.
 - Dots show priority: **Core** (know it well), **Important** (know how it works), **Deep dive** (specialist depth).
 - **I understand this** tracks progress per domain. It's stored in your browser's `localStorage`, so it doesn't sync between browsers or devices.
 
 ## Project structure
 
 ```
-content/              Topic outlines in Markdown, one file per domain (edit these)
+content/              Topic outlines in Markdown, one file per category (edit these)
 plugins/topics.ts     Vite plugin: parses content/ into the `virtual:topics` module
 src/
   content/parse.ts    Outline parser and validator (shared by the plugin and tests)
@@ -66,34 +66,41 @@ index.html            Page shell
 Topics live in `content/*.md`. Files are read in name order and form one tree, so `00-root.md` holds the root and each other file holds a domain. The format is a strict outline: the number of `#` sets the depth.
 
 ````markdown
-## Backend                        ← domain (depth 1)
+## Data                           ← category (depth 1)
 > Summary paragraph. Several "> " lines are joined.
 
-### Caching {p1}                  ← area (depth 2), priority 1 = Core
-> Keeping copies of expensive results closer to where they're needed.
-- **Cache-aside**: load from the DB on a miss, then populate   ← key idea
+### Data Analyst {p1}             ← learning path (depth 2), priority 1 = Core
+> Read, clean and analyse data to produce business insight.
+| Step | Course | Level |                                   ← one table per topic; first row is the header
+| --- | --- | --- |
+| 1 | Data Visualization Fundamentals | Foundation |
+
+#### Data Analysis for Beginners {p1} {#course-data-analysis-for-beginners}   ← course, optional custom id
+> ...
+
+##### Cleaning Data {p1}          ← module
+> Fixing missing values, duplicates and inconsistent types before analysis.
+- **Missing values**: drop, fill or flag, and say which you chose   ← key idea
 - Inline `code` and **bold** are supported
-? Why is deleting the key on write safer than overwriting it?   ← self-check question
-~ HTTP Caching; Consistent Hashing                              ← related topics, by title
+? Why can filling with the mean distort a distribution?            ← self-check question
+~ Exploratory Data Analysis; #course-data-analysis-fundamentals    ← related topics, by title or #id
 ```python
 # One code block per topic, copied verbatim.
 ```
-
-#### Stampedes & Hot Keys {p2} {#cache-stampede}   ← optional custom id
-> ...
 ````
 
 Rules the parser enforces (errors show in the dev overlay and fail the build, with `file:line`):
 
 - Every heading needs a summary (`> `) line.
 - Headings can't skip a level, and only one `#` root is allowed.
-- Lines must start with `> `, `- `, `? `, `~ `, a heading, or be inside a code block.
+- Lines must start with `> `, `- `, `? `, `~ `, `|`, a heading, or be inside a code block.
+- One table per topic, every row with the same number of cells. Use `\|` for a literal pipe inside a cell. Use tables, not code blocks, for anything tabular.
 - Related topics must exist. Refer to them by exact title, or by `#id` when a title appears more than once.
 - Priorities are `{p1}` Core, `{p2}` Important, `{p3}` Deep dive.
 
-IDs are generated from titles (`backend-caching`) and used in URLs, so renaming a topic changes its link. Add `{#your-id}` to keep a stable one. Repeated titles get the parent's slug appended.
+IDs are generated from titles (`data-data-analyst`) and used in URLs, so renaming a topic changes its link. Add `{#your-id}` to keep a stable one. Repeated titles get the parent's slug appended.
 
-### Adding a domain
+### Adding a category
 
 Add a file such as `60-security.md` starting with `## Security`. It gets a fallback colour automatically. To choose its colour and side, add it to `DOMAIN_STYLES` in `src/config.ts` and define the colour variable in `src/styles.css` for both the light and dark themes.
 
@@ -110,4 +117,3 @@ Opening `dist/index.html` directly from disk won't work, because browsers block 
 
 - Fonts (Kalam, IBM Plex Sans, IBM Plex Mono) are self-hosted from `@fontsource` packages, so the app makes no third-party requests and works offline.
 - Light and dark themes follow the operating system setting.
-- The retry example under *Backend → Architecture & Design → Resilience Patterns* is adapted from the AWS Architecture Blog post [Exponential Backoff and Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/), credited in the snippet itself.

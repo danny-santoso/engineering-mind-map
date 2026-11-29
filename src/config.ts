@@ -9,11 +9,11 @@ export interface DomainStyle {
 
 /** Colour and side per domain id (the slug of the `##` heading). */
 export const DOMAIN_STYLES: Record<string, DomainStyle> = {
-  backend: { color: '--be', side: 1 },
-  frontend: { color: '--fe', side: 1 },
-  mobile: { color: '--mob', side: -1 },
-  data: { color: '--data', side: -1 },
-  foundations: { color: '--fnd', side: -1 },
+  ai: { color: '--fe', side: 1 },
+  data: { color: '--data', side: 1 },
+  'web-development': { color: '--be', side: -1 },
+  'mobile-development': { color: '--mob', side: 1 },
+  'cloud-and-devops': { color: '--fnd', side: -1 },
 };
 
 /** Used for domains you add that aren't listed above. */

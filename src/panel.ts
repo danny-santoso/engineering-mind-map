@@ -117,6 +117,12 @@ export class Panel {
     if (n.keys.length) {
       h += `<section><h3>${isDomain ? 'The big picture' : 'Key ideas'}</h3><ul class="keys">${n.keys.map((k) => `<li>${md(k)}</li>`).join('')}</ul></section>`;
     }
+    if (n.table) {
+      const [head, ...body] = n.table;
+      const row = (cells: string[], tag: string) => `<tr>${cells.map((c) => `<${tag}>${md(c)}</${tag}>`).join('')}</tr>`;
+      h += `<section><h3>At a glance</h3><div class="tbl"><table><thead>${row(head, 'th')}</thead>
+        <tbody>${body.map((r) => row(r, 'td')).join('')}</tbody></table></div></section>`;
+    }
     if (n.code) {
       h += `<section><h3>In code</h3><figure class="code"><div class="code-h"><span>${esc(n.code.l)}</span><button type="button" data-copy>Copy</button></div>
         <pre><code>${highlight(n.code.src, n.code.l)}</code></pre></figure></section>`;

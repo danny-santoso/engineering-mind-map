@@ -40,6 +40,11 @@ describe('parseContent', () => {
     expect(caching.code).toEqual({ l: 'python', src: '# a comment, not a heading\n- not a key idea' });
   });
 
+  it('parses tables, skipping the separator row and honouring escaped pipes', () => {
+    const [, topic] = parseContent(md('# R\n> r\n## A\n> a\n| Op | Meaning |\n| --- | :---: |\n| `a \\|\\| b` | **or** |\n| `!a` | not |\n'));
+    expect(topic.tb).toEqual([['Op', 'Meaning'], ['`a || b`', '**or**'], ['`!a`', 'not']]);
+  });
+
   it('joins multi-line summaries', () => {
     const [root] = parseContent(md('# Root\n> first line\n> second line\n'));
     expect(root.s).toBe('first line second line');
@@ -65,6 +70,9 @@ describe('parseContent', () => {
     ['unclosed code blocks', '# R\n> r\n```js\nconst a = 1;\n', /never closed/],
     ['stray text', '# R\n> r\nplain text\n', /Unrecognised line/],
     ['unknown attributes', '# R\n> r\n## A {hot}\n> a\n', /Unknown heading attribute/],
+    ['ragged table rows', '# R\n> r\n## A\n> a\n| x | y |\n| 1 |\n', /Table row has 1 cells, the header has 2/],
+    ['a second table', '# R\n> r\n## A\n> a\n| x |\n| 1 |\n\n| y |\n| 2 |\n', /already has a table/],
+    ['header-only tables', '# R\n> r\n## A\n> a\n| x |\n| --- |\n', /table with no body rows/],
   ])('rejects %s with file and line', (_label, text, message) => {
     expect(() => parseContent(md(text))).toThrow(ContentError);
     expect(() => parseContent(md(text))).toThrow(message);
@@ -90,7 +98,7 @@ describe('shipped content', () => {
 
   it('parses without errors into one tree', () => {
     expect(records.filter((r) => r.pa === null)).toHaveLength(1);
-    expect(records.filter((r) => r.d === 1).map((r) => r.id)).toEqual(['backend', 'frontend', 'mobile', 'data', 'foundations']);
+    expect(records.filter((r) => r.d === 1).map((r) => r.id)).toEqual(['ai', 'data', 'web-development', 'mobile-development', 'cloud-and-devops']);
     expect(records.length).toBeGreaterThan(250);
   });
 

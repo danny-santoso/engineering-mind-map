@@ -214,6 +214,12 @@ ul.keys li { position: relative; padding-left: 17px; line-height: 1.55; }
 ul.keys li::before { content: ""; position: absolute; left: 2px; top: .64em; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
 ul.keys b { font-weight: 600; }
 .pbody code { font: 500 .86em var(--font-mono); background: var(--paper); border: 1px solid var(--line); padding: 0 4px; border-radius: 5px; overflow-wrap: anywhere; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.tbl table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; }
+.tbl th, .tbl td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.tbl th { background: var(--code-bg); color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+.tbl code { font: 500 12.5px var(--font-mono); }
 figure.code { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--code-bg); }
 .code-h { display: flex; align-items: center; justify-content: space-between; padding: 5px 6px 5px 12px; border-bottom: 1px solid var(--line); font: 500 11.5px var(--font-mono); color: var(--ink-3); }
 .code-h button { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font: 500 12px var(--font-body); cursor: pointer; }

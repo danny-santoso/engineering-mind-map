@@ -12,6 +12,9 @@
  *   ```swift
  *   one code block per topic, copied verbatim
  *   ```
+ *   | Header | Header |       one table per topic; the first row is the header,
+ *   | --- | --- |             separator rows are skipped, `\|` escapes a pipe
+ *   | cell | cell |
  */
 import type { Priority, TopicRecord } from '../types';
 
@@ -41,6 +44,8 @@ interface Draft {
   priority?: Priority;
   explicitId?: string;
   code?: { l: string; src: string };
+  table?: string[][];
+  tableEnded?: boolean;
   parent: Draft | null;
   id: string;
   file: string;
@@ -49,6 +54,13 @@ interface Draft {
 
 const HEADING = /^(#{1,6})\s+(.+?)\s*((?:\{[^}]*\}\s*)*)$/;
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const TABLE_SEPARATOR = /^\|(?:\s*:?-{3,}:?\s*\|)+$/;
+
+/** Splits `| a | b \| c |` into cells, honouring `\|` escapes. */
+export function tableCells(line: string): string[] {
+  const inner = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+  return inner.split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, '|'));
+}
 
 export function slugify(text: string): string {
   const slug = text
@@ -131,8 +143,24 @@ export function parseContent(files: readonly ContentFile[]): TopicRecord[] {
         continue;
       }
 
-      if (!line.trim()) continue;
+      if (!line.trim()) {
+        if (current?.table) current.tableEnded = true;
+        continue;
+      }
       if (!current) throw new ContentError('Text before the first heading', file.name, lineNo);
+
+      if (line.startsWith('|')) {
+        if (current.tableEnded) throw new ContentError(`"${current.title}" already has a table`, file.name, lineNo);
+        if (TABLE_SEPARATOR.test(line.trim())) continue;
+        const cells = tableCells(line);
+        const width = current.table?.[0].length;
+        if (width !== undefined && cells.length !== width) {
+          throw new ContentError(`Table row has ${cells.length} cells, the header has ${width}`, file.name, lineNo);
+        }
+        (current.table ??= []).push(cells);
+        continue;
+      }
+      if (current.table) current.tableEnded = true;
 
       if (line.startsWith('> ')) current.summary = `${current.summary} ${line.slice(2).trim()}`.trim();
       else if (line.startsWith('- ')) current.keys.push(line.slice(2).trim());
@@ -146,7 +174,7 @@ export function parseContent(files: readonly ContentFile[]): TopicRecord[] {
             .filter(Boolean),
         );
       } else {
-        throw new ContentError(`Unrecognised line, expected "> ", "- ", "? ", "~ " or a heading: ${line}`, file.name, lineNo);
+        throw new ContentError(`Unrecognised line, expected "> ", "- ", "? ", "~ ", "| " or a heading: ${line}`, file.name, lineNo);
       }
     }
 
@@ -213,6 +241,10 @@ function toRecords(drafts: Draft[]): TopicRecord[] {
     if (d.questions.length) rec.q = d.questions;
     if (d.relatedRefs.length) rec.r = d.relatedRefs.map((ref) => resolveRef(ref, d));
     if (d.code) rec.code = d.code;
+    if (d.table) {
+      if (d.table.length < 2) throw new ContentError(`"${d.title}" has a table with no body rows`, d.file, d.line);
+      rec.tb = d.table;
+    }
     return rec;
   });
 }
