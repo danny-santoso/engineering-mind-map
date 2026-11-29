@@ -3,25 +3,25 @@
 - **Shared start**: every mobile path opens with Mobile App Development Fundamentals
 - **Shared design**: SOLID Programming Principles appears in all three paths
 - **Expert stage**: clean architecture, reactive programming, DI, modularisation, testing and CI on every platform
-| Path | Courses | Study time |
-| --- | --- | --- |
-| iOS Developer | 6 | about 251 h |
-| Android Developer | 7 | about 521 h |
-| Multi-Platform App Developer | 7 | about 356 h |
+| Path | Courses |
+| --- | --- |
+| iOS Developer | 6 |
+| Android Developer | 7 |
+| Multi-Platform App Developer | 7 |
 
 ### iOS Developer {p1}
-> Swift and Xcode, UIKit and SwiftUI, concurrency, networking and persistence, then clean code, design and architecture patterns, reactive programming, DI, TDD and modularisation. 6 courses, about 251 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | Mobile App Development Fundamentals | Foundation | 16 h |
-| 2 | Getting Started with Swift Programming | Foundation | 40 h |
-| 3 | iOS Apps for Beginners | Beginner | 40 h |
-| 4 | iOS App Fundamentals | Intermediate | 70 h |
-| 5 | SOLID Programming Principles | Intermediate | 15 h |
-| 6 | Becoming an Expert iOS Developer | Advanced | 70 h |
+> Swift and Xcode, UIKit and SwiftUI, concurrency, networking and persistence, then clean code, design and architecture patterns, reactive programming, DI, TDD and modularisation. 6 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | Mobile App Development Fundamentals | Foundation |
+| 2 | Getting Started with Swift Programming | Foundation |
+| 3 | iOS Apps for Beginners | Beginner |
+| 4 | iOS App Fundamentals | Intermediate |
+| 5 | SOLID Programming Principles | Intermediate |
+| 6 | Becoming an Expert iOS Developer | Advanced |
 
 #### Mobile App Development Fundamentals {p1} {#course-mobile-app-development-fundamentals}
-> An orientation to the mobile ecosystem: platforms, app types, tooling and the path from idea to a published app. After it you can pick a development approach and describe the lifecycle of a mobile product. (Foundation level · 16 h.)
+> An orientation to the mobile ecosystem: platforms, app types, tooling and the path from idea to a published app. After it you can pick a development approach and describe the lifecycle of a mobile product. (Foundation level.)
 - Mobile apps run on constrained, battery-powered devices with intermittent networks, so every design choice trades features against resources.
 - Native, cross-platform and web/hybrid approaches differ in performance, platform access, code sharing and hiring cost.
 - An app moves through design, build, test, release and maintenance; stores gate the release step with review and policy rules.
@@ -84,7 +84,7 @@
 
 
 #### Getting Started with Swift Programming {p1} {#course-getting-started-with-swift-programming}
-> Covers the Swift language from syntax and types to collections, control flow, closures, enums, classes and memory. Afterwards you can write idiomatic Swift programs and are ready for iOS, iPadOS and macOS development. (Foundation level · 40 h.)
+> Covers the Swift language from syntax and types to collections, control flow, closures, enums, classes and memory. Afterwards you can write idiomatic Swift programs and are ready for iOS, iPadOS and macOS development. (Foundation level.)
 - Swift is statically typed with strong type inference; prefer `let` over `var`
 - Optionals make absence explicit and are the core of Swift's safety model
 - Structs and enums are value types; classes are reference types managed by ARC
@@ -316,7 +316,7 @@ o = nil // both deinit run
 
 
 #### iOS Apps for Beginners {p1} {#course-ios-apps-for-beginners}
-> Introduces Xcode and the fundamentals of UIKit apps: views, table views, navigation, plus a first taste of SwiftUI and Apple's design guidelines. You can build a simple multi-screen app that lists data. (Beginner level · 40 h.)
+> Introduces Xcode and the fundamentals of UIKit apps: views, table views, navigation, plus a first taste of SwiftUI and Apple's design guidelines. You can build a simple multi-screen app that lists data. (Beginner level.)
 - UIKit builds UI from `UIView` and `UIViewController`; SwiftUI declares it
 - Table views reuse cells for scrolling performance
 - Navigation is stack-based with `UINavigationController`
@@ -473,7 +473,7 @@ label.accessibilityLabel = "Item title"
 
 
 #### iOS App Fundamentals {p2} {#course-ios-app-fundamentals}
-> Builds production-style iOS apps: design, concurrency, networking, background work, persistence, notifications, SwiftUI and testing. You can build an app that fetches data from an API, caches it locally and ships to the App Store. (Intermediate level · 70 h.)
+> Builds production-style iOS apps: design, concurrency, networking, background work, persistence, notifications, SwiftUI and testing. You can build an app that fetches data from an API, caches it locally and ships to the App Store. (Intermediate level.)
 - Keep UI on the main thread and I/O off it
 - Decode JSON with `Codable` over `URLSession`
 - Persist with Core Data or SwiftData; keep secrets in Keychain
@@ -719,7 +719,7 @@ xcodebuild -exportArchive -archivePath build/MyApp.xcarchive \
 
 
 #### SOLID Programming Principles {p2} {#course-solid-programming-principles}
-> The five SOLID design principles for object-oriented code, preceded by OOP and relation fundamentals. After it you can spot rigid, fragile designs and refactor them toward cohesive, loosely coupled code. (Intermediate level · 15 h.)
+> The five SOLID design principles for object-oriented code, preceded by OOP and relation fundamentals. After it you can spot rigid, fragile designs and refactor them toward cohesive, loosely coupled code. (Intermediate level.)
 - SOLID guides design; it is a set of heuristics, not laws.
 - Good design maximises cohesion within modules and minimises coupling between them.
 - Prefer composition and abstractions to concrete inheritance chains.
@@ -809,7 +809,7 @@ class Penguin : Bird() { override fun fly() = throw UnsupportedOperationExceptio
 
 
 #### Becoming an Expert iOS Developer {p3} {#course-becoming-an-expert-ios-developer}
-> Covers the engineering practices of senior iOS developers: clean code, design and architecture patterns, reactive programming, dependency injection, TDD, CI and modularization. You can structure a large app into testable, independent modules. (Advanced level · 70 h.)
+> Covers the engineering practices of senior iOS developers: clean code, design and architecture patterns, reactive programming, dependency injection, TDD, CI and modularization. You can structure a large app into testable, independent modules. (Advanced level.)
 - Depend on abstractions; keep business rules free of UIKit
 - Layered architecture separates presentation, domain and data
 - Tests drive design; CI runs them on every push
@@ -1002,24 +1002,24 @@ let package = Package(
 ```
 
 ### Android Developer {p1}
-> Kotlin, Android UI and Architecture Components, networking, persistence and testing, then clean architecture, DI, modularisation, performance and security. 7 courses, about 521 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | Mobile App Development Fundamentals | Foundation | 16 h |
-| 2 | Getting Started with Kotlin Programming | Foundation | 50 h |
-| 3 | Android Apps for Beginners | Beginner | 60 h |
-| 4 | Android App Fundamentals | Intermediate | 140 h |
-| 5 | Intermediate Android App Development | Advanced | 150 h |
-| 6 | SOLID Programming Principles | Intermediate | 15 h |
-| 7 | Becoming an Expert Android Developer | Professional | 90 h |
+> Kotlin, Android UI and Architecture Components, networking, persistence and testing, then clean architecture, DI, modularisation, performance and security. 7 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | Mobile App Development Fundamentals | Foundation |
+| 2 | Getting Started with Kotlin Programming | Foundation |
+| 3 | Android Apps for Beginners | Beginner |
+| 4 | Android App Fundamentals | Intermediate |
+| 5 | Intermediate Android App Development | Advanced |
+| 6 | SOLID Programming Principles | Intermediate |
+| 7 | Becoming an Expert Android Developer | Professional |
 
 #### Mobile App Development Fundamentals {p1}
-> Shared course (Foundation level · 16 h). It is mapped in full under the iOS Developer path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the iOS Developer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-mobile-app-development-fundamentals
 
 #### Getting Started with Kotlin Programming {p1} {#course-getting-started-with-kotlin-programming}
-> Covers Kotlin from syntax and types through control flow, functions, collections, OOP, special classes, functional programming and coroutines. After it you can write idiomatic Kotlin programs and understand the base language of modern Android. (Foundation level · 50 h.)
+> Covers Kotlin from syntax and types through control flow, functions, collections, OOP, special classes, functional programming and coroutines. After it you can write idiomatic Kotlin programs and understand the base language of modern Android. (Foundation level.)
 - Kotlin is statically typed with inference, null safety and concise syntax, and runs on the JVM.
 - Everything is an expression-friendly construct: `if`, `when` and `try` return values.
 - Classes are final by default; data, sealed and enum classes model data and states.
@@ -1262,7 +1262,7 @@ fun main() = runBlocking {
 
 
 #### Android Apps for Beginners {p1} {#course-android-apps-for-beginners}
-> Your first Android app in Android Studio using the View system: activities, intents, layouts, styles and RecyclerView lists. After it you can build a multi-screen app that shows and navigates list data. (Beginner level · 60 h.)
+> Your first Android app in Android Studio using the View system: activities, intents, layouts, styles and RecyclerView lists. After it you can build a multi-screen app that shows and navigates list data. (Beginner level.)
 - An app is a set of components (Activities first) declared in `AndroidManifest.xml`.
 - Layouts are XML files inflated into View trees; ViewBinding gives type-safe access.
 - Intents start activities and carry data between them.
@@ -1428,7 +1428,7 @@ class HeroAdapter(private val onClick: (Hero) -> Unit) :
 
 
 #### Android App Fundamentals {p2} {#course-android-app-fundamentals}
-> A complete mid-level Android curriculum: fragments, navigation, networking, Architecture Components, testing, local persistence and background work. After it you can build an app that fetches remote data, caches it locally and is covered by tests. (Intermediate level · 140 h.)
+> A complete mid-level Android curriculum: fragments, navigation, networking, Architecture Components, testing, local persistence and background work. After it you can build an app that fetches remote data, caches it locally and is covered by tests. (Intermediate level.)
 - Structure UI with Fragments and the Navigation component inside a single-activity app.
 - Never block the main thread: use background threads or coroutines for I/O.
 - ViewModel, LiveData and Flow separate UI from data and survive configuration changes.
@@ -1669,7 +1669,7 @@ WorkManager.getInstance(context)
 
 
 #### Intermediate Android App Development {p3} {#course-intermediate-android-app-development}
-> Improves user experience and robustness with custom views, animation, localisation, services, media, location, advanced testing, advanced persistence and Firebase. After it you can build and test a polished, production-style app. (Advanced level · 150 h.)
+> Improves user experience and robustness with custom views, animation, localisation, services, media, location, advanced testing, advanced persistence and Firebase. After it you can build and test a polished, production-style app. (Advanced level.)
 - Custom views and animations make UIs distinctive but must stay performant (avoid allocations in `onDraw`).
 - Localisation and accessibility widen the audience.
 - Paging, Room and remote mediators handle large datasets offline-first.
@@ -1906,12 +1906,12 @@ Firebase.firestore.collection("notes").add(mapOf("text" to "hello"))
 
 
 #### SOLID Programming Principles {p2}
-> Shared course (Intermediate level · 15 h). It is mapped in full under the iOS Developer path; open the connected topic below for its modules, key points and code.
+> Shared course (Intermediate level). It is mapped in full under the iOS Developer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-solid-programming-principles
 
 #### Becoming an Expert Android Developer {p3} {#course-becoming-an-expert-android-developer}
-> Industry-grade Android skills: Clean Architecture, reactive programming, dependency injection, modularisation, CI, performance and security. After it you can structure and ship a large, maintainable, secure app. (Professional level · 90 h.)
+> Industry-grade Android skills: Clean Architecture, reactive programming, dependency injection, modularisation, CI, performance and security. After it you can structure and ship a large, maintainable, secure app. (Professional level.)
 - Layer the app (presentation, domain, data) so business rules do not depend on frameworks.
 - Flow and coroutines model reactive streams; Hilt or Koin wire dependencies.
 - Modularise by feature to speed builds and enforce boundaries.
@@ -2109,24 +2109,24 @@ Timber.d("User %d loaded", userId)
 ```
 
 ### Multi-Platform App Developer {p1}
-> Dart and Flutter from first widgets to state management, networking, storage and testing, then advanced UI, clean architecture, TDD and CI. 7 courses, about 356 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | Mobile App Development Fundamentals | Foundation | 16 h |
-| 2 | Getting Started with Dart Programming | Foundation | 30 h |
-| 3 | Flutter Apps for Beginners | Beginner | 40 h |
-| 4 | Flutter App Fundamentals | Intermediate | 90 h |
-| 5 | Intermediate Flutter App Development | Advanced | 80 h |
-| 6 | SOLID Programming Principles | Intermediate | 15 h |
-| 7 | Becoming an Expert Flutter Developer | Professional | 85 h |
+> Dart and Flutter from first widgets to state management, networking, storage and testing, then advanced UI, clean architecture, TDD and CI. 7 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | Mobile App Development Fundamentals | Foundation |
+| 2 | Getting Started with Dart Programming | Foundation |
+| 3 | Flutter Apps for Beginners | Beginner |
+| 4 | Flutter App Fundamentals | Intermediate |
+| 5 | Intermediate Flutter App Development | Advanced |
+| 6 | SOLID Programming Principles | Intermediate |
+| 7 | Becoming an Expert Flutter Developer | Professional |
 
 #### Mobile App Development Fundamentals {p1}
-> Shared course (Foundation level · 16 h). It is mapped in full under the iOS Developer path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the iOS Developer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-mobile-app-development-fundamentals
 
 #### Getting Started with Dart Programming {p1} {#course-getting-started-with-dart-programming}
-> Teaches the Dart language from variables to async code, the foundation for Flutter. Afterwards you can write typed, null-safe, object-oriented Dart programs on the command line. (Foundation level · 30 h.)
+> Teaches the Dart language from variables to async code, the foundation for Flutter. Afterwards you can write typed, null-safe, object-oriented Dart programs on the command line. (Foundation level.)
 - Dart is statically typed with sound null safety; the compiler tracks which values can be null.
 - Everything is an object, and `main()` is the entry point.
 - Collections, higher-order functions and `Future` cover most day-to-day code.
@@ -2349,7 +2349,7 @@ String initials(String fullName) {
 
 
 #### Flutter Apps for Beginners {p1} {#course-flutter-apps-for-beginners}
-> Introduces Flutter, its widget tree and basic layouts. Afterwards you can build and ship a simple multi-screen app to mobile and web. (Beginner level · 40 h.)
+> Introduces Flutter, its widget tree and basic layouts. Afterwards you can build and ship a simple multi-screen app to mobile and web. (Beginner level.)
 - Everything in Flutter is a widget; UI is a tree of immutable widget descriptions.
 - Layout is built by composing `Row`, `Column`, `Stack`, `Container` and friends.
 - Hot reload keeps state; hot restart resets it.
@@ -2442,7 +2442,7 @@ flutter build web --release         # static site in build/web
 
 
 #### Flutter App Fundamentals {p2} {#course-flutter-app-fundamentals}
-> Covers the industry-standard building blocks of a Flutter app: state management, networking, local storage, testing, notifications and Firebase. (Intermediate level · 90 h.)
+> Covers the industry-standard building blocks of a Flutter app: state management, networking, local storage, testing, notifications and Firebase. (Intermediate level.)
 - Separate UI, state and data layers so each is testable.
 - Use Provider for state, `http` for REST, SQLite and shared_preferences for persistence.
 - Treat loading, success and error as explicit UI states.
@@ -2642,7 +2642,7 @@ Future<void> main() async {
 
 
 #### Intermediate Flutter App Development {p3} {#course-intermediate-flutter-app-development}
-> Improves UX and platform reach with advanced navigation, media, localization, desktop, animation, code generation and maps. You can build a polished multi-platform app with variants. (Advanced level · 80 h.)
+> Improves UX and platform reach with advanced navigation, media, localization, desktop, animation, code generation and maps. You can build a polished multi-platform app with variants. (Advanced level.)
 - Declarative routing with `go_router` handles deep links and web URLs.
 - Localization, accessibility and flavors make an app production-ready.
 - `build_runner` code generation removes boilerplate.
@@ -2823,12 +2823,12 @@ flutter build appbundle --flavor paid -t lib/main_paid.dart
 
 
 #### SOLID Programming Principles {p2}
-> Shared course (Intermediate level · 15 h). It is mapped in full under the iOS Developer path; open the connected topic below for its modules, key points and code.
+> Shared course (Intermediate level). It is mapped in full under the iOS Developer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-solid-programming-principles
 
 #### Becoming an Expert Flutter Developer {p3} {#course-becoming-an-expert-flutter-developer}
-> Teaches how to build scalable, maintainable Flutter apps with Clean Architecture, TDD, modularization, CI, reactive programming, performance and security. (Professional level · 85 h.)
+> Teaches how to build scalable, maintainable Flutter apps with Clean Architecture, TDD, modularization, CI, reactive programming, performance and security. (Professional level.)
 - Dependencies point inward: presentation depends on domain, data implements domain.
 - Write the test first, then the minimum code, then refactor.
 - Split code into packages to speed builds and enforce boundaries.

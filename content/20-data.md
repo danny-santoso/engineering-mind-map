@@ -3,25 +3,25 @@
 - **Analyst vs scientist**: analysts explain what happened and why; data scientists also model and predict
 - **Shared core**: SQL, Python and Data Analysis Fundamentals appear in both paths
 - **Main tools**: SQL, pandas, Matplotlib and Seaborn, Streamlit, spreadsheets and BI dashboards, PySpark
-| Path | Courses | Study time |
-| --- | --- | --- |
-| Data Scientist | 7 | about 422 h |
-| Data Analyst | 5 | about 207 h |
+| Path | Courses |
+| --- | --- |
+| Data Scientist | 7 |
+| Data Analyst | 5 |
 
 ### Data Scientist {p1}
-> Data science foundations, SQL and Python, machine learning, data analysis and the maths behind it, ending with industry case studies, PySpark and the cloud. 7 courses, about 422 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | Data Science Fundamentals | Foundation | 11 h |
-| 2 | Structured Query Language (SQL) Fundamentals | Foundation | 11 h |
-| 3 | Getting Started with Python Programming | Foundation | 60 h |
-| 4 | Machine Learning for Beginners | Beginner | 90 h |
-| 5 | Data Analysis Fundamentals | Intermediate | 70 h |
-| 6 | Mathematics for Data Science | Intermediate | 70 h |
-| 7 | Applied Data Science | Advanced | 110 h |
+> Data science foundations, SQL and Python, machine learning, data analysis and the maths behind it, ending with industry case studies, PySpark and the cloud. 7 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | Data Science Fundamentals | Foundation |
+| 2 | Structured Query Language (SQL) Fundamentals | Foundation |
+| 3 | Getting Started with Python Programming | Foundation |
+| 4 | Machine Learning for Beginners | Beginner |
+| 5 | Data Analysis Fundamentals | Intermediate |
+| 6 | Mathematics for Data Science | Intermediate |
+| 7 | Applied Data Science | Advanced |
 
 #### Data Science Fundamentals {p1} {#course-data-science-fundamentals}
-> A first tour of the data science field: what data is, the workflow from question to insight, the tooling, and where machine learning fits. After it you can describe the role, pick tools for a task and plan a portfolio. (Foundation level · 11 h.)
+> A first tour of the data science field: what data is, the workflow from question to insight, the tooling, and where machine learning fits. After it you can describe the role, pick tools for a task and plan a portfolio. (Foundation level.)
 - Data science is a loop: ask a question, collect, clean, explore, model, communicate, then iterate.
 - Roles differ: data analyst (describe), data scientist (predict, experiment), data engineer (pipelines).
 - Python, SQL and notebooks are the core toolkit; ML is one tool among several, not the whole job.
@@ -129,7 +129,7 @@ Project README outline
 
 
 #### Structured Query Language (SQL) Fundamentals {p1} {#course-structured-query-language-sql-fundamentals}
-> Learn how relational databases store data and how to read it with SQL. After it you can write basic SELECT queries with filters, sorting and aggregation. (Foundation level · 11 h.)
+> Learn how relational databases store data and how to read it with SQL. After it you can write basic SELECT queries with filters, sorting and aggregation. (Foundation level.)
 - A relational database stores data in tables of rows and columns linked by keys.
 - A DBMS manages storage, access, concurrency and security; SQL is the language to talk to it.
 - SQL is declarative: you describe the result, the engine picks the plan.
@@ -209,17 +209,17 @@ LIMIT 10;
 
 
 #### Getting Started with Python Programming {p1}
-> Shared course (Foundation level · 60 h). It is mapped in full under the AI Engineer path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the AI Engineer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-getting-started-with-python-programming
 
 #### Machine Learning for Beginners {p1}
-> Shared course (Beginner level · 90 h). It is mapped in full under the AI Engineer path; open the connected topic below for its modules, key points and code.
+> Shared course (Beginner level). It is mapped in full under the AI Engineer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-machine-learning-for-beginners
 
 #### Data Analysis Fundamentals {p2} {#course-data-analysis-fundamentals}
-> The full data analysis workflow in Python: framing questions, descriptive statistics, wrangling, EDA, visualization and a dashboard. After it you can take a raw dataset to a defensible insight. (Intermediate level · 70 h.)
+> The full data analysis workflow in Python: framing questions, descriptive statistics, wrangling, EDA, visualization and a dashboard. After it you can take a raw dataset to a defensible insight. (Intermediate level.)
 - Workflow: wrangling (gather, assess, clean) then EDA, then visualization and explanatory analysis.
 - Tools: pandas, NumPy, Matplotlib, Seaborn and Streamlit.
 - Every cleaning decision should be documented because it changes the numbers.
@@ -358,7 +358,7 @@ st.line_chart(view.groupby("order_date")["amount"].sum())
 
 
 #### Mathematics for Data Science {p2} {#course-mathematics-for-data-science}
-> The statistics and math behind data science: describing variables, probability, distributions, inference, A/B testing and the maths inside AI algorithms. After it you can justify conclusions quantitatively. (Intermediate level · 70 h.)
+> The statistics and math behind data science: describing variables, probability, distributions, inference, A/B testing and the maths inside AI algorithms. After it you can justify conclusions quantitatively. (Intermediate level.)
 - Statistics quantifies uncertainty: sample statistics estimate population parameters.
 - Probability and distributions are the language for modeling randomness.
 - Inference (confidence intervals, hypothesis tests) tells you whether an effect is real.
@@ -479,7 +479,7 @@ print(w, b)   # close to 2.0 and 0.0
 
 
 #### Applied Data Science {p3} {#course-applied-data-science}
-> Industry-style data science: managing projects, technical skills, dashboards, segmentation, credit scoring, big data with PySpark and deployment in the cloud. After it you can deliver a data project from brief to production. (Advanced level · 110 h.)
+> Industry-style data science: managing projects, technical skills, dashboards, segmentation, credit scoring, big data with PySpark and deployment in the cloud. After it you can deliver a data project from brief to production. (Advanced level.)
 - Real projects need a process (CRISP-DM style), version control and communication, not just models.
 - Unsupervised learning (clustering) and supervised learning (classification) solve distinct business problems.
 - Big data moves compute to a cluster; PySpark scales pandas-like code across machines.
@@ -613,17 +613,17 @@ CMD ["python", "score.py"]
 
 
 ### Data Analyst {p1}
-> Read, clean and analyse data to produce business insight: visualisation, SQL, Python, spreadsheet and BI analysis, and a Python analysis project. 5 courses, about 207 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | Data Visualization Fundamentals | Foundation | 16 h |
-| 2 | Structured Query Language (SQL) Fundamentals | Foundation | 11 h |
-| 3 | Getting Started with Python Programming | Foundation | 60 h |
-| 4 | Data Analysis for Beginners | Beginner | 50 h |
-| 5 | Data Analysis Fundamentals | Intermediate | 70 h |
+> Read, clean and analyse data to produce business insight: visualisation, SQL, Python, spreadsheet and BI analysis, and a Python analysis project. 5 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | Data Visualization Fundamentals | Foundation |
+| 2 | Structured Query Language (SQL) Fundamentals | Foundation |
+| 3 | Getting Started with Python Programming | Foundation |
+| 4 | Data Analysis for Beginners | Beginner |
+| 5 | Data Analysis Fundamentals | Intermediate |
 
 #### Data Visualization Fundamentals {p1} {#course-data-visualization-fundamentals}
-> Core techniques for representing data visually so you can tell a clear story. After it you can prepare a dataset and choose and build charts that communicate effectively. (Foundation level · 16 h.)
+> Core techniques for representing data visually so you can tell a clear story. After it you can prepare a dataset and choose and build charts that communicate effectively. (Foundation level.)
 - Visualization starts with the audience and message, then the data, then the chart.
 - Prepare data first: clean, aggregate and reshape to the grain the chart needs.
 - Pick encodings by perception: position and length read more accurately than area or color.
@@ -667,17 +667,17 @@ plt.show()
 
 
 #### Structured Query Language (SQL) Fundamentals {p1}
-> Shared course (Foundation level · 11 h). It is mapped in full under the Data Scientist path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the Data Scientist path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-structured-query-language-sql-fundamentals
 
 #### Getting Started with Python Programming {p1}
-> Shared course (Foundation level · 60 h). It is mapped in full under the AI Engineer path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the AI Engineer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-getting-started-with-python-programming
 
 #### Data Analysis for Beginners {p1} {#course-data-analysis-for-beginners}
-> A beginner path through the analysis process using spreadsheets, SQL, Looker Studio and Orange. After it you can frame a business question, clean data, analyze it, build a dashboard and try a simple prediction. (Beginner level · 50 h.)
+> A beginner path through the analysis process using spreadsheets, SQL, Looker Studio and Orange. After it you can frame a business question, clean data, analyze it, build a dashboard and try a simple prediction. (Beginner level.)
 - The process: define the business problem, prepare and clean data, analyze and visualize, then predict.
 - A well-formed problem names the metric, scope and decision it supports.
 - Spreadsheets and SQL cover most cleaning and aggregation; Looker Studio presents results; Orange offers no-code ML.
@@ -786,6 +786,6 @@ Limitations & next steps
 ```
 
 #### Data Analysis Fundamentals {p2}
-> Shared course (Intermediate level · 70 h). It is mapped in full under the Data Scientist path; open the connected topic below for its modules, key points and code.
+> Shared course (Intermediate level). It is mapped in full under the Data Scientist path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-data-analysis-fundamentals

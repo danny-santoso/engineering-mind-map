@@ -3,23 +3,23 @@
 - **DevOps Engineer**: the delivery pipeline and the platform it deploys to
 - **Google Cloud Professional**: cloud services, IAM, networking and architecture on Google Cloud
 - **Shared mindset**: automate everything, measure everything, design for failure
-| Path | Courses | Study time |
-| --- | --- | --- |
-| DevOps Engineer | 5 | about 155 h |
-| Google Cloud Professional | 5 | about 180 h |
+| Path | Courses |
+| --- | --- |
+| DevOps Engineer | 5 |
+| Google Cloud Professional | 5 |
 
 ### DevOps Engineer {p1}
-> DevOps culture and practice, networking, Linux administration and CI/CD pipelines, then containers, Kubernetes, service meshes and asynchronous microservices. 5 courses, about 155 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | DevOps Fundamentals | Foundation | 15 h |
-| 2 | Computer Networking for Beginners | Beginner | 25 h |
-| 3 | Becoming a Linux System Administrator | Intermediate | 25 h |
-| 4 | Implementing CI/CD | Intermediate | 30 h |
-| 5 | Building a Microservices Architecture | Advanced | 60 h |
+> DevOps culture and practice, networking, Linux administration and CI/CD pipelines, then containers, Kubernetes, service meshes and asynchronous microservices. 5 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | DevOps Fundamentals | Foundation |
+| 2 | Computer Networking for Beginners | Beginner |
+| 3 | Becoming a Linux System Administrator | Intermediate |
+| 4 | Implementing CI/CD | Intermediate |
+| 5 | Building a Microservices Architecture | Advanced |
 
 #### DevOps Fundamentals {p1} {#course-devops-fundamentals}
-> Introduces DevOps culture, principles, the CALMS framework and everyday practices and tools that let teams ship software faster, safer and more reliably. (Foundation level · 15 h.)
+> Introduces DevOps culture, principles, the CALMS framework and everyday practices and tools that let teams ship software faster, safer and more reliably. (Foundation level.)
 - DevOps is a culture first (shared ownership between dev and ops) and tooling second.
 - The goal is fast, frequent, low-risk delivery with quick feedback.
 - Automation, measurement and sharing are recurring themes across all practices.
@@ -83,7 +83,7 @@ jobs:
 
 
 #### Computer Networking for Beginners {p1} {#course-computer-networking-for-beginners}
-> Covers computer networking from the ground up: network types, the OSI and TCP/IP models, IP addressing, DNS, network security and networking services on AWS. (Beginner level · 25 h.)
+> Covers computer networking from the ground up: network types, the OSI and TCP/IP models, IP addressing, DNS, network security and networking services on AWS. (Beginner level.)
 - Networks move data in layers; each layer adds its own header (encapsulation).
 - IP addresses locate hosts, ports locate applications, DNS maps names to addresses.
 - Security is layered: firewalls, segmentation, encryption and least privilege.
@@ -179,7 +179,7 @@ aws ec2 authorize-security-group-ingress --group-id sg-0abc \
 
 
 #### Becoming a Linux System Administrator {p2} {#course-becoming-a-linux-system-administrator}
-> Covers Linux in depth: the shell, filesystem, shell scripting, services with systemd, system maintenance and containers built from Linux primitives. (Intermediate level · 25 h.)
+> Covers Linux in depth: the shell, filesystem, shell scripting, services with systemd, system maintenance and containers built from Linux primitives. (Intermediate level.)
 - Everything in Linux is a file, and the shell composes small tools with pipes.
 - Permissions, users and processes are the core of administration and security.
 - systemd manages services; logs live in the journal.
@@ -307,7 +307,7 @@ sudo systemd-run --scope -p MemoryMax=200M stress --vm 1 --vm-bytes 500M
 
 
 #### Implementing CI/CD {p2} {#course-implementing-ci-cd}
-> Shows how to build automated pipelines that integrate, test, deploy, monitor and secure an application using CI/CD practices. (Intermediate level · 30 h.)
+> Shows how to build automated pipelines that integrate, test, deploy, monitor and secure an application using CI/CD practices. (Intermediate level.)
 - CI merges and verifies changes often; CD makes every passing build releasable or deployed.
 - A pipeline is code: version-controlled, reviewable and repeatable.
 - Fast feedback and small changes are the point; a slow or flaky pipeline defeats it.
@@ -412,7 +412,7 @@ security:
 
 
 #### Building a Microservices Architecture {p3} {#course-building-a-microservices-architecture}
-> Builds a microservices architecture hands-on with containers, a container registry, Kubernetes, a service mesh and asynchronous communication. (Advanced level · 60 h.)
+> Builds a microservices architecture hands-on with containers, a container registry, Kubernetes, a service mesh and asynchronous communication. (Advanced level.)
 - Microservices split a system into small, independently deployable services owned by teams, trading simplicity for scalability and autonomy.
 - Containers package each service; Kubernetes schedules, heals and scales them.
 - Synchronous calls couple services; asynchronous messaging decouples them and improves resilience.
@@ -569,17 +569,17 @@ conn.close()
 ```
 
 ### Google Cloud Professional {p1}
-> Cloud fundamentals, JavaScript and a Node.js back end on Compute Engine, then the Google Cloud Engineer and Cloud Architect skill sets. 5 courses, about 180 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | Google Cloud Fundamentals | Foundation | 12 h |
-| 2 | JavaScript Programming Fundamentals | Foundation | 46 h |
-| 3 | Back-End for Beginners with Google Cloud | Beginner | 45 h |
-| 4 | Becoming a Google Cloud Engineer | Intermediate | 42 h |
-| 5 | Becoming a Google Cloud Architect | Advanced | 35 h |
+> Cloud fundamentals, JavaScript and a Node.js back end on Compute Engine, then the Google Cloud Engineer and Cloud Architect skill sets. 5 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | Google Cloud Fundamentals | Foundation |
+| 2 | JavaScript Programming Fundamentals | Foundation |
+| 3 | Back-End for Beginners with Google Cloud | Beginner |
+| 4 | Becoming a Google Cloud Engineer | Intermediate |
+| 5 | Becoming a Google Cloud Architect | Advanced |
 
 #### Google Cloud Fundamentals {p1} {#course-google-cloud-fundamentals}
-> Explains cloud concepts and the core Google Cloud services for compute, networking, storage, databases, security and billing. Afterwards you can describe how Google Cloud creates business value and set up a project safely. (Foundation level · 12 h.)
+> Explains cloud concepts and the core Google Cloud services for compute, networking, storage, databases, security and billing. Afterwards you can describe how Google Cloud creates business value and set up a project safely. (Foundation level.)
 - Resources live in a hierarchy: organization, folders, projects, resources.
 - Know the service families: Compute Engine, GKE, Cloud Run, Cloud Storage, Cloud SQL, BigQuery.
 - Security follows shared responsibility with IAM at the center.
@@ -665,12 +665,12 @@ gcloud billing budgets create --billing-account=0123AB-4567CD-89EF01 \
 
 
 #### JavaScript Programming Fundamentals {p1}
-> Shared course (Foundation level · 46 h). It is mapped in full under the Front-End Web Developer path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the Front-End Web Developer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-javascript-programming-fundamentals
 
 #### Back-End for Beginners with Google Cloud {p1} {#course-back-end-for-beginners-with-google-cloud}
-> Builds a RESTful API with Node.js, from the HTTP server and routing through to deployment on Google Cloud Compute Engine and testing with Postman. Afterwards you can ship a simple back-end API to the cloud. (Beginner level · 45 h.)
+> Builds a RESTful API with Node.js, from the HTTP server and routing through to deployment on Google Cloud Compute Engine and testing with Postman. Afterwards you can ship a simple back-end API to the cloud. (Beginner level.)
 - A back-end serves data over HTTP; REST maps resources to URLs and actions to methods.
 - Node.js runs JavaScript outside the browser; hapi provides routing and request handling.
 - Deploying means a VM, a process manager and open firewall ports.
@@ -767,7 +767,7 @@ pm.test("returns the new book", () => {
 ```
 
 #### Becoming a Google Cloud Engineer {p2} {#course-becoming-a-google-cloud-engineer}
-> Hands-on use of Google Cloud: compute, data, networking, monitoring, IAM and deployment. Afterwards you can deploy and operate applications on Google Cloud with gcloud. (Intermediate level · 42 h.)
+> Hands-on use of Google Cloud: compute, data, networking, monitoring, IAM and deployment. Afterwards you can deploy and operate applications on Google Cloud with gcloud. (Intermediate level.)
 - The course covers Compute Engine, Cloud Storage, Cloud SQL, VPC, Cloud Logging and Monitoring, IAM.
 - Learn by doing with gcloud and the console.
 - **Projects:** a first project deploying on Google Cloud and a final project implementing a complete cloud solution.
@@ -878,7 +878,7 @@ gcloud run deploy api \
 
 
 #### Becoming a Google Cloud Architect {p3} {#course-becoming-a-google-cloud-architect}
-> Designing Google Cloud architectures from VMs to highly available, scalable and automated solutions, with preparation for the Professional Cloud Architect exam. Afterwards you can choose services against requirements and justify trade-offs. (Advanced level · 35 h.)
+> Designing Google Cloud architectures from VMs to highly available, scalable and automated solutions, with preparation for the Professional Cloud Architect exam. Afterwards you can choose services against requirements and justify trade-offs. (Advanced level.)
 - Start from requirements: availability, latency, compliance, cost, then pick services.
 - High availability means multiple zones, load balancing and managed services.
 - Automate with managed instance groups, IaC and CI/CD.

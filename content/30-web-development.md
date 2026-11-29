@@ -3,25 +3,25 @@
 - **Front end**: Front-End Web Developer, or React Developer for component-based SPAs
 - **Back end**: JavaScript (Node.js and AWS) or Python (Django and Google Cloud)
 - **Shared core**: JavaScript Programming Fundamentals underpins three of the four paths
-| Path | Courses | Study time |
-| --- | --- | --- |
-| Front-End Web Developer | 5 | about 296 h |
-| Back-End Developer JavaScript | 7 | about 383 h |
-| Back-End Developer Python | 6 | about 254 h |
-| React Developer | 6 | about 296 h |
+| Path | Courses |
+| --- | --- |
+| Front-End Web Developer | 5 |
+| Back-End Developer JavaScript | 7 |
+| Back-End Developer Python | 6 |
+| React Developer | 6 |
 
 ### Front-End Web Developer {p1}
-> HTML, CSS and JavaScript up to production web apps: DOM and events, Web Components and bundlers, then accessibility, animation, maps and PWAs. 5 courses, about 296 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | Web Programming Fundamentals | Foundation | 45 h |
-| 2 | JavaScript Programming Fundamentals | Foundation | 46 h |
-| 3 | Front-End Web for Beginners | Beginner | 45 h |
-| 4 | Front-End Web Development Fundamentals | Intermediate | 80 h |
-| 5 | Intermediate Web Development | Advanced | 80 h |
+> HTML, CSS and JavaScript up to production web apps: DOM and events, Web Components and bundlers, then accessibility, animation, maps and PWAs. 5 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | Web Programming Fundamentals | Foundation |
+| 2 | JavaScript Programming Fundamentals | Foundation |
+| 3 | Front-End Web for Beginners | Beginner |
+| 4 | Front-End Web Development Fundamentals | Intermediate |
+| 5 | Intermediate Web Development | Advanced |
 
 #### Web Programming Fundamentals {p1} {#course-web-programming-fundamentals}
-> Covers the HTML and CSS foundations of every website, from document structure to responsive layout with Flexbox. After it you can build and style a multi-section, mobile-friendly page by hand. (Foundation level · 45 h.)
+> Covers the HTML and CSS foundations of every website, from document structure to responsive layout with Flexbox. After it you can build and style a multi-section, mobile-friendly page by hand. (Foundation level.)
 - HTML defines structure and meaning, CSS defines presentation; keep them separate
 - The browser parses HTML into a DOM tree and applies CSS through the cascade and specificity
 - Responsive design starts with the viewport meta tag, fluid units and Flexbox
@@ -157,7 +157,7 @@ a:hover {
 
 
 #### JavaScript Programming Fundamentals {p1} {#course-javascript-programming-fundamentals}
-> Teaches JavaScript from syntax to ES6 features, OOP, functional programming, asynchronous code and automated testing. After it you can write structured, tested JavaScript programs. (Foundation level · 46 h.)
+> Teaches JavaScript from syntax to ES6 features, OOP, functional programming, asynchronous code and automated testing. After it you can write structured, tested JavaScript programs. (Foundation level.)
 - JavaScript is dynamically typed; know primitives versus reference types
 - Prefer `const`, then `let`; avoid `var`
 - Functions are first-class values, enabling callbacks and functional style
@@ -405,7 +405,7 @@ describe("sum", () => {
 
 
 #### Front-End Web for Beginners {p1} {#course-front-end-web-for-beginners}
-> Introduces JavaScript in the browser: manipulating the DOM, handling events and persisting data with Web Storage. After it you can build an interactive app such as a bookshelf tracker. (Beginner level · 45 h.)
+> Introduces JavaScript in the browser: manipulating the DOM, handling events and persisting data with Web Storage. After it you can build an interactive app such as a bookshelf tracker. (Beginner level.)
 - The DOM is a live tree the browser exposes to JavaScript
 - Events connect user actions to code
 - Web Storage persists small amounts of data in the browser
@@ -487,7 +487,7 @@ saveBooks(books);
 
 
 #### Front-End Web Development Fundamentals {p2} {#course-front-end-web-development-fundamentals}
-> Covers advanced forms, CSS Grid, Web Components, npm, webpack and fetching data from servers. After it you can build a modular, bundled web app that loads remote data. (Intermediate level · 80 h.)
+> Covers advanced forms, CSS Grid, Web Components, npm, webpack and fetching data from servers. After it you can build a modular, bundled web app that loads remote data. (Intermediate level.)
 - Build reusable UI with custom elements rather than copy-pasted markup
 - Use npm for dependencies and webpack to bundle and optimize
 - Fetch remote data with `fetch` and handle loading and error states
@@ -654,7 +654,7 @@ async function addUser(user) {
 
 
 #### Intermediate Web Development {p3} {#course-intermediate-web-development}
-> Focuses on web capabilities for a great mobile experience: accessibility, animation, media, maps, JavaScript internals, PWAs and deployment. After it you can ship an installable, offline-capable web app. (Advanced level · 80 h.)
+> Focuses on web capabilities for a great mobile experience: accessibility, animation, media, maps, JavaScript internals, PWAs and deployment. After it you can ship an installable, offline-capable web app. (Advanced level.)
 - Accessible, fast and installable apps are the baseline of modern web quality
 - Service workers plus a manifest turn a site into a PWA
 - Understand the event loop to reason about async behavior
@@ -822,19 +822,19 @@ firebase deploy --only hosting
 ```
 
 ### Back-End Developer JavaScript {p1}
-> Cloud basics, JavaScript and Node.js internals, RESTful APIs, databases, auth, queues, caching, clean architecture and scalable deployments on AWS. 7 courses, about 383 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | Cloud and Gen AI Fundamentals on AWS | Foundation | 18 h |
-| 2 | JavaScript Programming Fundamentals | Foundation | 46 h |
-| 3 | Back-End for Beginners with JavaScript | Beginner | 50 h |
-| 4 | Architecting on AWS | Intermediate | 40 h |
-| 5 | Becoming a Node.js Application Developer | Intermediate | 57 h |
-| 6 | Back-End Fundamentals with JavaScript | Intermediate | 90 h |
-| 7 | Becoming an Expert Back-End Developer with JavaScript | Advanced | 82 h |
+> Cloud basics, JavaScript and Node.js internals, RESTful APIs, databases, auth, queues, caching, clean architecture and scalable deployments on AWS. 7 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | Cloud and Gen AI Fundamentals on AWS | Foundation |
+| 2 | JavaScript Programming Fundamentals | Foundation |
+| 3 | Back-End for Beginners with JavaScript | Beginner |
+| 4 | Architecting on AWS | Intermediate |
+| 5 | Becoming a Node.js Application Developer | Intermediate |
+| 6 | Back-End Fundamentals with JavaScript | Intermediate |
+| 7 | Becoming an Expert Back-End Developer with JavaScript | Advanced |
 
 #### Cloud and Gen AI Fundamentals on AWS {p1} {#course-cloud-and-gen-ai-fundamentals-on-aws}
-> Introduces cloud computing through AWS: compute, networking, storage, security, monitoring, pricing, migration and the AWS generative AI services. Afterwards you can explain core AWS services and pick the right one for a workload, at Cloud Practitioner level. (Foundation level · 18 h.)
+> Introduces cloud computing through AWS: compute, networking, storage, security, monitoring, pricing, migration and the AWS generative AI services. Afterwards you can explain core AWS services and pick the right one for a workload, at Cloud Practitioner level. (Foundation level.)
 - Cloud means on-demand, pay-as-you-go resources instead of owning hardware; AWS splits responsibility between provider and customer.
 - The core service families to know: compute (EC2, Lambda), storage (S3, EBS), databases (RDS, DynamoDB), networking (VPC, Route 53) and security (IAM).
 - Well-Architected thinking (reliability, cost, security, performance, operations) guides every design choice.
@@ -1009,12 +1009,12 @@ aws bedrock-runtime converse \
 
 
 #### JavaScript Programming Fundamentals {p1}
-> Shared course (Foundation level · 46 h). It is mapped in full under the Front-End Web Developer path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the Front-End Web Developer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-javascript-programming-fundamentals
 
 #### Back-End for Beginners with JavaScript {p1} {#course-back-end-for-beginners-with-javascript}
-> Teaches back-end fundamentals with Node.js: HTTP servers, routing and building a RESTful web service. Afterwards you can create, deploy and test a simple API. (Beginner level · 50 h.)
+> Teaches back-end fundamentals with Node.js: HTTP servers, routing and building a RESTful web service. Afterwards you can create, deploy and test a simple API. (Beginner level.)
 - A back-end receives requests, applies logic, talks to storage and returns responses.
 - Node.js runs JavaScript outside the browser using the V8 engine and an event loop.
 - A web service exposes resources via HTTP methods and status codes (REST).
@@ -1168,7 +1168,7 @@ server.route({
 
 
 #### Architecting on AWS {p2} {#course-architecting-on-aws}
-> Builds a cloud architecture layer by layer, from a static site on S3 to compute, databases, networking, IAM, automation, caching, decoupling and serverless. Afterwards you can design resilient, scalable and cost-aware AWS architectures. (Intermediate level · 40 h.)
+> Builds a cloud architecture layer by layer, from a static site on S3 to compute, databases, networking, IAM, automation, caching, decoupling and serverless. Afterwards you can design resilient, scalable and cost-aware AWS architectures. (Intermediate level.)
 - Evolve a design incrementally: storage, compute, database, network, security, elasticity, automation.
 - High availability means no single point of failure: multi-AZ, load balancing, health checks.
 - Decouple with queues and events; prefer managed and serverless services.
@@ -1378,7 +1378,7 @@ aws ce get-cost-and-usage --time-period Start=2026-10-01,End=2026-11-01 \
 
 
 #### Becoming a Node.js Application Developer {p2} {#course-becoming-a-node-js-application-developer}
-> A deep dive into Node.js core modules: the binary, modules, async flow, events, buffers, streams, file system and processes. Afterwards you can build CLIs, tools and services that use Node's built-ins confidently. (Intermediate level · 57 h.)
+> A deep dive into Node.js core modules: the binary, modules, async flow, events, buffers, streams, file system and processes. Afterwards you can build CLIs, tools and services that use Node's built-ins confidently. (Intermediate level.)
 - Node's core modules cover most system needs without third-party packages.
 - Everything asynchronous ends up on the event loop; know callbacks, promises and events.
 - Streams process data in chunks with backpressure instead of loading it all in memory.
@@ -1704,7 +1704,7 @@ test('propagates failures', async () => {
 
 
 #### Back-End Fundamentals with JavaScript {p2} {#course-back-end-fundamentals-with-javascript}
-> Builds a production-style RESTful API with middleware, a relational database, authentication, a message broker, object storage and a cache. Afterwards you can design and ship a multi-service back-end on AWS. (Intermediate level · 90 h.)
+> Builds a production-style RESTful API with middleware, a relational database, authentication, a message broker, object storage and a cache. Afterwards you can design and ship a multi-service back-end on AWS. (Intermediate level.)
 - Validate all input at the edge and keep handlers thin.
 - PostgreSQL (on Amazon RDS) holds relational data; normalised schemas avoid anomalies.
 - Authenticate with JWT access and refresh tokens, then authorise per resource.
@@ -1896,7 +1896,7 @@ export const invalidate = (id) => redis.del(`songs:${id}`);
 
 
 #### Becoming an Expert Back-End Developer with JavaScript {p3} {#course-becoming-an-expert-back-end-developer-with-javascript}
-> Covers automated testing, Clean Architecture, CI/CD, security, scalability and API documentation. Afterwards you can build and operate an industrial-grade REST API. (Advanced level · 82 h.)
+> Covers automated testing, Clean Architecture, CI/CD, security, scalability and API documentation. Afterwards you can build and operate an industrial-grade REST API. (Advanced level.)
 - Tests, layering and pipelines make change safe and cheap.
 - Clean Architecture keeps business rules independent of frameworks and databases.
 - Security is layered: input validation, auth, rate limits, TLS and dependency hygiene.
@@ -2091,28 +2091,28 @@ components:
 ```
 
 ### Back-End Developer Python {p1}
-> Python back ends on Google Cloud: Django and Django REST Framework, databases, auth, file handling, Redis caching, async tasks, logging and cloud architecture. 6 courses, about 254 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | Google Cloud Fundamentals | Foundation | 12 h |
-| 2 | Getting Started with Python Programming | Foundation | 60 h |
-| 3 | Back-End for Beginners with Python | Beginner | 40 h |
-| 4 | Becoming a Google Cloud Engineer | Intermediate | 42 h |
-| 5 | Back-End Fundamentals with Python | Intermediate | 65 h |
-| 6 | Becoming a Google Cloud Architect | Advanced | 35 h |
+> Python back ends on Google Cloud: Django and Django REST Framework, databases, auth, file handling, Redis caching, async tasks, logging and cloud architecture. 6 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | Google Cloud Fundamentals | Foundation |
+| 2 | Getting Started with Python Programming | Foundation |
+| 3 | Back-End for Beginners with Python | Beginner |
+| 4 | Becoming a Google Cloud Engineer | Intermediate |
+| 5 | Back-End Fundamentals with Python | Intermediate |
+| 6 | Becoming a Google Cloud Architect | Advanced |
 
 #### Google Cloud Fundamentals {p1}
-> Shared course (Foundation level · 12 h). It is mapped in full under the Google Cloud Professional path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the Google Cloud Professional path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-google-cloud-fundamentals
 
 #### Getting Started with Python Programming {p1}
-> Shared course (Foundation level · 60 h). It is mapped in full under the AI Engineer path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the AI Engineer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-getting-started-with-python-programming
 
 #### Back-End for Beginners with Python {p1} {#course-back-end-for-beginners-with-python}
-> Builds a RESTful API in Python with Django and Django REST Framework, tests it with Postman and deploys it to Google Cloud. (Beginner level · 40 h.)
+> Builds a RESTful API in Python with Django and Django REST Framework, tests it with Postman and deploys it to Google Cloud. (Beginner level.)
 - A back-end receives HTTP requests, runs business logic, talks to a database and returns data (usually JSON) to clients.
 - Django gives you models (ORM), views, URL routing and migrations; DRF adds serializers, API views and viewsets on top.
 - A REST API maps resources to URLs and actions to HTTP methods with meaningful status codes.
@@ -2224,12 +2224,12 @@ pm.test("returns the new note", () => {
 
 
 #### Becoming a Google Cloud Engineer {p2}
-> Shared course (Intermediate level · 42 h). It is mapped in full under the Google Cloud Professional path; open the connected topic below for its modules, key points and code.
+> Shared course (Intermediate level). It is mapped in full under the Google Cloud Professional path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-becoming-a-google-cloud-engineer
 
 #### Back-End Fundamentals with Python {p2} {#course-back-end-fundamentals-with-python}
-> Goes beyond CRUD with Django: relational data modelling, authentication and authorization, file handling, Redis caching, asynchronous tasks, logging and cloud deployment. (Intermediate level · 65 h.)
+> Goes beyond CRUD with Django: relational data modelling, authentication and authorization, file handling, Redis caching, asynchronous tasks, logging and cloud deployment. (Intermediate level.)
 - Reliable back-ends depend on a few fundamentals: a well-modelled database, secured endpoints, offloaded slow work, caching and observability.
 - Keep views thin; put data access in models/querysets and long-running work in background workers.
 - Cache what is expensive and read-heavy, and plan for invalidation.
@@ -2402,38 +2402,38 @@ gcloud run deploy dicoevent \
 
 
 #### Becoming a Google Cloud Architect {p3}
-> Shared course (Advanced level · 35 h). It is mapped in full under the Google Cloud Professional path; open the connected topic below for its modules, key points and code.
+> Shared course (Advanced level). It is mapped in full under the Google Cloud Professional path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-becoming-a-google-cloud-architect
 
 ### React Developer {p1}
-> Web fundamentals and JavaScript, then React from components and state to routing, hooks, Redux, testing and CI/CD. 6 courses, about 296 hours of study.
-| Step | Course | Level | Study time |
-| --- | --- | --- | --- |
-| 1 | Web Programming Fundamentals | Foundation | 45 h |
-| 2 | JavaScript Programming Fundamentals | Foundation | 46 h |
-| 3 | Front-End Web for Beginners | Beginner | 45 h |
-| 4 | Building Web Apps with React | Beginner | 35 h |
-| 5 | React Web App Fundamentals | Intermediate | 55 h |
-| 6 | Becoming an Expert React Web Developer | Advanced | 70 h |
+> Web fundamentals and JavaScript, then React from components and state to routing, hooks, Redux, testing and CI/CD. 6 courses.
+| Step | Course | Level |
+| --- | --- | --- |
+| 1 | Web Programming Fundamentals | Foundation |
+| 2 | JavaScript Programming Fundamentals | Foundation |
+| 3 | Front-End Web for Beginners | Beginner |
+| 4 | Building Web Apps with React | Beginner |
+| 5 | React Web App Fundamentals | Intermediate |
+| 6 | Becoming an Expert React Web Developer | Advanced |
 
 #### Web Programming Fundamentals {p1}
-> Shared course (Foundation level · 45 h). It is mapped in full under the Front-End Web Developer path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the Front-End Web Developer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-web-programming-fundamentals
 
 #### JavaScript Programming Fundamentals {p1}
-> Shared course (Foundation level · 46 h). It is mapped in full under the Front-End Web Developer path; open the connected topic below for its modules, key points and code.
+> Shared course (Foundation level). It is mapped in full under the Front-End Web Developer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-javascript-programming-fundamentals
 
 #### Front-End Web for Beginners {p1}
-> Shared course (Beginner level · 45 h). It is mapped in full under the Front-End Web Developer path; open the connected topic below for its modules, key points and code.
+> Shared course (Beginner level). It is mapped in full under the Front-End Web Developer path; open the connected topic below for its modules, key points and code.
 - Take it once: it counts toward every path that includes it
 ~ #course-front-end-web-for-beginners
 
 #### Building Web Apps with React {p1} {#course-building-web-apps-with-react}
-> Introduces React from scratch: elements, components, props, event handling and state. Afterwards you can build a small interactive single-page UI out of reusable function and class components. (Beginner level · 35 h.)
+> Introduces React from scratch: elements, components, props, event handling and state. Afterwards you can build a small interactive single-page UI out of reusable function and class components. (Beginner level.)
 - React is a declarative UI library: you describe what the UI looks like for a given state and React updates the DOM.
 - UI is a tree of components; data flows down through props, changes flow up through callbacks.
 - State is what makes a component interactive; changing it triggers a re-render.
@@ -2540,7 +2540,7 @@ function NoteInput({ onAdd }) {
 
 
 #### React Web App Fundamentals {p2} {#course-react-web-app-fundamentals}
-> Covers prop validation, client-side routing, consuming a REST API, class lifecycle, context and hooks. After it you can build a multi-page SPA that talks to a backend with authentication and theming. (Intermediate level · 55 h.)
+> Covers prop validation, client-side routing, consuming a REST API, class lifecycle, context and hooks. After it you can build a multi-page SPA that talks to a backend with authentication and theming. (Intermediate level.)
 - A SPA swaps views on the client with React Router while the URL stays meaningful.
 - Props should be validated (PropTypes or TypeScript) to catch contract mistakes early.
 - Side effects (fetching, subscriptions) belong in lifecycle methods or `useEffect`, never in render.
@@ -2687,7 +2687,7 @@ function useNote(id) {
 
 
 #### Becoming an Expert React Web Developer {p3} {#course-becoming-an-expert-react-web-developer}
-> Focuses on code quality, Redux state management, automated testing and CI/CD deployment for React apps. Afterwards you can ship a tested, linted and continuously deployed application. (Advanced level · 70 h.)
+> Focuses on code quality, Redux state management, automated testing and CI/CD deployment for React apps. Afterwards you can ship a tested, linted and continuously deployed application. (Advanced level.)
 - Enforce consistency with ESLint plus a style guide, and keep components small and readable.
 - Redux centralises state in a store with predictable, testable reducers.
 - Test at several levels: unit for logic, component tests for UI, end-to-end for flows.
