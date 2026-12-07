@@ -3,7 +3,7 @@ import { highlight } from './highlight';
 import { escapeHtml as esc, firstSentence, inlineMarkdown as md } from './markdown';
 import type { LearnedStore } from './storage';
 import { ancestors, descendants, type Tree } from './tree';
-import type { TopicNode } from './types';
+import type { CodeSample, TopicNode } from './types';
 
 export interface PanelElements {
   root: HTMLElement;
@@ -20,6 +20,8 @@ export interface PanelElements {
 export class Panel {
   isOpen = false;
   private current: TopicNode | null = null;
+  /** Language of the last code tab the reader picked, so the next topic opens on it too. */
+  private codeLang: string | null = null;
 
   constructor(
     private readonly els: PanelElements,
@@ -35,8 +37,15 @@ export class Panel {
       this.onLearnedChange(this.current.id);
     });
     els.body.addEventListener('click', (e) => {
-      const button = (e.target as Element).closest<HTMLButtonElement>('[data-copy]');
-      if (button && this.current?.code) void this.copy(button, this.current.code.src);
+      const target = e.target as Element;
+      const tab = target.closest<HTMLButtonElement>('[data-tab]');
+      if (tab) {
+        this.showTab(tab);
+        return;
+      }
+      const button = target.closest<HTMLButtonElement>('[data-copy]');
+      const sample = this.current?.code[Number(button?.closest('figure')?.dataset.active ?? 0)];
+      if (button && sample) void this.copy(button, sample.src);
     });
   }
 
@@ -63,6 +72,32 @@ export class Panel {
     this.isOpen = false;
     this.els.root.classList.remove('open');
     this.els.root.setAttribute('aria-hidden', 'true');
+  }
+
+  /** Switches a code figure to the tab's language and remembers it for the next topic. */
+  private showTab(tab: HTMLButtonElement): void {
+    const figure = tab.closest('figure');
+    if (!figure) return;
+    const index = tab.dataset.tab ?? '0';
+    figure.dataset.active = index;
+    figure.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    figure.querySelectorAll<HTMLElement>('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== index));
+    this.codeLang = this.current?.code[Number(index)]?.l ?? this.codeLang;
+  }
+
+  private codeHtml(samples: CodeSample[]): string {
+    const found = samples.findIndex((c) => c.l === this.codeLang);
+    const active = found < 0 ? 0 : found;
+    const label =
+      samples.length > 1
+        ? `<div class="code-tabs" role="tablist" aria-label="Language">${samples
+            .map((c, i) => `<button type="button" role="tab" data-tab="${i}" aria-selected="${i === active}">${esc(c.l)}</button>`)
+            .join('')}</div>`
+        : `<span>${esc(samples[0].l)}</span>`;
+    const panes = samples
+      .map((c, i) => `<pre data-pane="${i}"${i === active ? '' : ' hidden'}><code>${highlight(c.src, c.l)}</code></pre>`)
+      .join('');
+    return `<figure class="code" data-active="${active}"><div class="code-h">${label}<button type="button" data-copy>Copy</button></div>${panes}</figure>`;
   }
 
   private async copy(button: HTMLButtonElement, text: string): Promise<void> {
@@ -123,10 +158,7 @@ export class Panel {
       h += `<section><h3>At a glance</h3><div class="tbl"><table><thead>${row(head, 'th')}</thead>
         <tbody>${body.map((r) => row(r, 'td')).join('')}</tbody></table></div></section>`;
     }
-    if (n.code) {
-      h += `<section><h3>In code</h3><figure class="code"><div class="code-h"><span>${esc(n.code.l)}</span><button type="button" data-copy>Copy</button></div>
-        <pre><code>${highlight(n.code.src, n.code.l)}</code></pre></figure></section>`;
-    }
+    if (n.code.length) h += `<section><h3>In code</h3>${this.codeHtml(n.code)}</section>`;
     if (n.questions.length) {
       h += `<section><h3>Check yourself</h3><ol class="qs">${n.questions.map((q) => `<li>${md(q)}</li>`).join('')}</ol>
         <p class="qhint">If you can answer these out loud, you understand the topic.</p></section>`;

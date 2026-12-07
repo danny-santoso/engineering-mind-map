@@ -22,7 +22,7 @@ export function buildTree(records: readonly TopicRecord[]): Tree {
       keys: r.k ?? [],
       questions: r.q ?? [],
       related: r.r ?? [],
-      code: r.code,
+      code: r.code ?? [],
       table: r.tb,
       parent: null,
       kids: [],

@@ -44,6 +44,62 @@
 | iOS | Swift | Xcode | UIKit, SwiftUI |
 | Cross-platform | Dart, JavaScript, Kotlin Multiplatform | Android Studio, VS Code | Flutter, React Native, Compose Multiplatform |
 
+###### What Is a Mobile App and Why Build One {p1}
+> A mobile app is software designed for a smartphone or tablet: installed from an app store (or opened in the browser, for web apps) and built around touch input, small screens and the sensors the device carries, such as the camera, GPS, accelerometer and microphone. Unlike a website, an installed app lives on the home screen, can work offline, send push notifications and use hardware directly. Organisations build apps because most people's daily computing now happens on a phone, and an app is a direct, personal channel to them. The common mistake is building an app when a responsive website would serve users just as well.
+- Installed apps are packages (APK or AAB on Android, IPA on iOS) that the OS runs in a sandbox.
+- Mobile web apps run in the browser; hybrid apps wrap web content in a native shell.
+- Mobile use differs from desktop: short, frequent sessions, touch and voice input, and users on the move.
+- Reasons to build: reach (billions of smartphone users), engagement through notifications and home-screen presence, device features, offline use and personalisation.
+- Apps earn through paid downloads, in-app purchases, subscriptions and ads, or support an existing business.
+- Costs: two platforms to support, store review, and updates for every new OS release.
+- Build an app when users return often, need device features or offline access; otherwise a website may be enough.
+| Aspect | Mobile app | Mobile website |
+| --- | --- | --- |
+| Installation | From a store, on the home screen | None, opened by URL |
+| Device features | Full access through the SDK | Limited browser APIs |
+| Offline | Works with local data | Mostly needs a network |
+| Updates | Through store releases | Instant on the server |
+| Discovery | Store search and rankings | Web search and links |
+? Give two signals that a product needs an installed app rather than a mobile website.
+
+###### Evolution and Trends of Mobile Development {p1}
+> Mobile software went from the fixed features of feature phones, through small Java ME apps and early smartphone platforms, to the 2007 iPhone and 2008 Android launches that created app stores and the touch-first smartphone. Since then, development moved from Objective-C and Java to Swift and Kotlin, from imperative views (UIKit, XML layouts) to declarative UI (SwiftUI, Jetpack Compose, Flutter), and from one app per platform to mature cross-platform options. Knowing this history explains why old and new APIs coexist in the codebases you will work on, and the current trends show where skills are heading.
+- 2000s: feature phones with SMS, WAP browsing and small Java ME games.
+- 2007 to 2008: the iPhone, the App Store and Android made third-party apps mainstream.
+- Swift replaced Objective-C on iOS (2014); Kotlin became Android's preferred language (2019).
+- Declarative UI (Flutter 2018, SwiftUI 2019, Jetpack Compose 2021) now drives most new screens.
+- Cross-platform matured: React Native, Flutter, Kotlin Multiplatform.
+- Current trends: on-device AI, foldables and tablets, wearables, super apps with mini apps, stronger privacy controls.
+- Each yearly OS release adds APIs and stricter rules, so apps need continuous maintenance.
+| Era | Typical technology | What changed |
+| --- | --- | --- |
+| Feature phones | Java ME, WAP | Small preinstalled apps and games |
+| Early smartphones | Objective-C, Java, XML layouts | App stores, touch screens |
+| Modern native | Swift, Kotlin | Safer languages, better tooling |
+| Declarative UI | SwiftUI, Compose, Flutter | UI as a function of state |
+| AI and new form factors | On-device ML, foldables, wearables | Smarter apps on more screens |
+? Why does a long-lived app often contain both UIKit and SwiftUI, or both XML layouts and Compose?
+
+###### Categories of Mobile Apps {p1}
+> Apps are grouped by what they do for the user, and the category shapes the technical priorities. Games need graphics performance; e-commerce and finance need secure payments and trust; social and messaging apps need real-time sync and notifications; health and fitness apps need sensors and careful handling of sensitive data; utilities need speed and a small download. Stores also use categories for browsing and charts, so choosing the right one affects discovery. Mapping an idea to a category tells you which platform features, constraints and competitors to study first.
+- Games: the largest store category by revenue; engines such as Unity or Unreal and frame rate matter most.
+- Social and communication: feeds, chat, media upload, push notifications and real-time updates.
+- E-commerce, finance and payments: secure sign-in, payment SDKs and regulatory compliance.
+- Productivity and education: offline use, sync across devices and accessibility.
+- Health and fitness: sensors, wearables, health-data permissions and privacy rules.
+- Entertainment and media: streaming, downloads and background playback.
+- Utilities and tools: small and fast, often extended with widgets or share extensions.
+| Category | Example features | Key technical concern |
+| --- | --- | --- |
+| Games | Real-time graphics, leaderboards | Frame rate, battery |
+| Social and messaging | Feed, chat, media | Real-time sync, notifications |
+| E-commerce and finance | Catalogue, checkout, wallet | Security, payments |
+| Productivity and education | Notes, courses, calendars | Offline sync, accessibility |
+| Health and fitness | Steps, workouts | Sensors, sensitive data |
+| Entertainment | Video, music, podcasts | Streaming, background playback |
+| Utilities | Scanner, calculator | Size, speed |
+? Which category would a food-delivery app fall into, and which two technical concerns would you plan for first?
+
 ###### Android and iOS Platforms Compared {p1}
 > Android is an open-source OS from Google, licensed to many manufacturers, so apps run on thousands of device models. iOS runs only on Apple hardware, which means fewer device and OS combinations and fast adoption of new versions. Both are built on Unix-like kernels but differ in language, tooling, distribution and design conventions. Knowing these differences explains why the same feature costs different effort on each.
 - Android apps are written in Kotlin (preferred) or Java and built with Gradle in Android Studio.
@@ -70,6 +126,19 @@
 - Request the least privilege needed; prefer coarse location or a photo picker over broad access.
 - Store sensitive data in the Keychain (iOS) or Keystore (Android), never in plain preferences.
 - Stores and laws (GDPR and others) require a privacy policy and accurate data-use declarations.
+```swift
+// Info.plist must contain the usage string, or the app crashes on first access:
+//   <key>NSCameraUsageDescription</key><string>Take a photo for your story</string>
+import AVFoundation
+
+func requestCamera() async -> Bool {
+    switch AVCaptureDevice.authorizationStatus(for: .video) {
+    case .authorized: return true
+    case .notDetermined: return await AVCaptureDevice.requestAccess(for: .video)  // shows the prompt
+    default: return false                                     // denied: degrade, link to Settings
+    }
+}
+```
 ```xml
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
@@ -77,6 +146,17 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application android:label="Story App" />
 </manifest>
+```
+```dart
+// Flutter reuses the native declarations (AndroidManifest.xml, Info.plist)
+// and asks at runtime through a plugin, e.g. permission_handler in pubspec.yaml.
+import 'package:permission_handler/permission_handler.dart';
+
+Future<bool> requestCamera() async {
+  final status = await Permission.camera.request();           // shows the prompt if needed
+  if (status.isPermanentlyDenied) await openAppSettings();    // denied: link to Settings
+  return status.isGranted;
+}
 ```
 
 ###### Device Constraints: Battery, Memory, Network and Screens {p1}
@@ -120,11 +200,35 @@
 - Two codebases mean doubled implementation and test effort; features can drift apart.
 - Native teams are usually organised per platform, with shared API contracts and design.
 - Modern native UI is declarative: Jetpack Compose on Android and SwiftUI on iOS.
+```swift
+// Native iOS: a SwiftUI view
+import SwiftUI
+
+struct Greeting: View {
+    let name: String
+    var body: some View {
+        Text("Hello, \(name)").font(.title)
+    }
+}
+```
 ```kotlin
 // Native Android: a Compose screen
 @Composable
 fun Greeting(name: String) {
     Text(text = "Hello, $name", style = MaterialTheme.typography.headlineMedium)
+}
+```
+```dart
+// For comparison, Flutter (cross-platform, draws its own UI): the same greeting
+import 'package:flutter/material.dart';
+
+class Greeting extends StatelessWidget {
+  const Greeting({super.key, required this.name});
+  final String name;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text('Hello, $name', style: Theme.of(context).textTheme.headlineMedium);
 }
 ```
 
@@ -142,6 +246,30 @@ fun Greeting(name: String) {
 | React Native | JavaScript, TypeScript | Native views via bridge | UI and logic |
 | Kotlin Multiplatform | Kotlin | Native UI or Compose Multiplatform | Logic, optionally UI |
 
+```swift
+// Kotlin Multiplatform on iOS: native SwiftUI calls logic shared with Android
+import SwiftUI
+import Shared   // the KMP module, compiled to an iOS framework
+
+struct Greeting: View {
+    let name: String
+    var body: some View {
+        Text(GreetingFormatter().format(name: name)).font(.title)
+    }
+}
+```
+```kotlin
+// Compose Multiplatform: the same composable runs on Android and iOS
+@Composable
+fun Greeting(name: String) {
+    Text(text = GreetingFormatter().format(name), style = MaterialTheme.typography.headlineMedium)
+}
+
+// shared/commonMain: plain Kotlin used by both platforms
+class GreetingFormatter {
+    fun format(name: String) = "Hello, $name"
+}
+```
 ```dart
 // Flutter: the same widget runs on Android and iOS
 import 'package:flutter/material.dart';
@@ -194,6 +322,210 @@ class Greeting extends StatelessWidget {
 
 ? Your team of three web developers must ship a booking app on both stores in three months. What would you prototype first?
 
+###### Development Tools: IDEs, SDKs, Emulators and Package Managers {p1}
+> Every platform ships a toolchain: an IDE, an SDK with compilers and platform libraries, emulators or simulators, a debugger and profiler, and a dependency manager. iOS work happens in Xcode on a Mac with the iOS SDK and Simulator, with libraries from Swift Package Manager. Android work happens in Android Studio with the Android SDK, the Android Emulator and Gradle. Flutter adds its own SDK and the `flutter` command on top of both, usually inside VS Code or Android Studio, with packages from pub.dev. Learning the tools well (debugger, layout inspector, profiler) speeds up everything else; the common mistake is testing only in the emulator.
+- IDE: Xcode for iOS (macOS only), Android Studio for Android, VS Code or Android Studio for Flutter.
+- SDK: platform libraries plus the compiler and build tools for a range of OS versions (minimum and target).
+- Emulators and simulators run apps on the dev machine; the iOS Simulator cannot use the real camera or push hardware.
+- Debuggers, layout inspectors and profilers (Instruments, Android Studio Profiler, Flutter DevTools) find bugs and slow code.
+- Dependency managers declare libraries and versions: Swift Package Manager, Gradle, pub.
+- Command-line tools (`xcodebuild`, `./gradlew`, `flutter`) let CI build exactly as your machine does.
+- Design and collaboration tools (Figma, Git, issue trackers) complete the daily toolset.
+| Tool | iOS | Android | Flutter |
+| --- | --- | --- | --- |
+| IDE | Xcode | Android Studio | VS Code, Android Studio |
+| Build system | Xcode build, SwiftPM | Gradle | flutter tool (wraps both) |
+| Device preview | iOS Simulator | Android Emulator | Either, plus hot reload |
+| Profiler | Instruments | Android Studio Profiler | Flutter DevTools |
+| Packages | Swift Package Manager | Maven repositories via Gradle | pub.dev |
+? Why should release builds come from a command-line tool in CI rather than from an IDE button?
+```swift
+// swift-tools-version:5.9
+// Package.swift: declare platforms and dependencies with Swift Package Manager
+import PackageDescription
+
+let package = Package(
+    name: "StoryApp",
+    platforms: [.iOS(.v16)],
+    dependencies: [
+        .package(url: "https://github.com/Alamofire/Alamofire.git", from: "5.9.0"),
+    ],
+    targets: [
+        .target(name: "StoryApp", dependencies: ["Alamofire"]),
+    ]
+)
+```
+```kotlin
+// app/build.gradle.kts: declare SDK levels and dependencies with Gradle
+android {
+    namespace = "com.example.storyapp"
+    compileSdk = 35
+    defaultConfig {
+        minSdk = 24
+        targetSdk = 35
+    }
+}
+
+dependencies {
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+}
+```
+```yaml
+# pubspec.yaml: declare the Dart SDK range and packages from pub.dev
+name: story_app
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+```
+
+###### App Structure: Project Layout, Entry Point and Screens {p1}
+> A mobile project has a predictable shape. A configuration file tells the OS about the app (`Info.plist` on iOS, `AndroidManifest.xml` on Android; Flutter has `pubspec.yaml` plus both native files), an entry point is what the OS launches, screens are built from UI components, resources hold images, strings and fonts, and the code is split into layers for UI, state, business logic and data. Knowing where each piece lives lets you find your way around any new codebase quickly. Most apps follow a layered architecture (UI, then domain, then data) so screens stay thin and logic stays testable; the common mistake is putting network calls and business rules directly in screen code.
+- Entry point: an `@main` `App` on iOS (SwiftUI), the launcher `Activity` declared in the manifest on Android, `main()` calling `runApp` in Flutter.
+- Screens: SwiftUI views or `UIViewController`s; Activities hosting composables; Flutter widgets reached through routes.
+- Resources: asset catalogs on iOS, `res/` folders (drawables, strings, themes) on Android, `assets/` declared in the pubspec for Flutter.
+- Configuration: app id, version, permissions and capabilities live in the platform config files.
+- Layers: UI (views), presentation state (ViewModel, BLoC), domain (use cases), data (repositories, network, database).
+- A Flutter project still contains `ios/` and `android/` folders with the native config; keep them in version control.
+| Part | iOS | Android | Flutter |
+| --- | --- | --- | --- |
+| Config | `Info.plist` | `AndroidManifest.xml` | `pubspec.yaml` plus both native files |
+| Entry point | `@main` App | Launcher Activity | `main()` and `runApp` |
+| Screen | View, ViewController | Activity, composable | Widget, route |
+| Resources | `Assets.xcassets` | `res/` | `assets/` |
+| Source folder | `StoryApp/` | `app/src/main/java/` | `lib/` |
+? Where would you look first to find which screen opens at launch on each platform?
+```swift
+// StoryApp.swift: the entry point the OS launches
+import SwiftUI
+
+@main
+struct StoryApp: App {
+    var body: some Scene {
+        WindowGroup { HomeScreen() }
+    }
+}
+
+struct HomeScreen: View {
+    var body: some View { Text("Stories") }
+}
+```
+```kotlin
+// MainActivity.kt: the launcher Activity declared in AndroidManifest.xml
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { HomeScreen() }
+    }
+}
+
+@Composable
+fun HomeScreen() { Text("Stories") }
+```
+```dart
+// lib/main.dart: the entry point the Flutter engine runs
+import 'package:flutter/material.dart';
+
+void main() => runApp(const StoryApp());
+
+class StoryApp extends StatelessWidget {
+  const StoryApp({super.key});
+  @override
+  Widget build(BuildContext context) => const MaterialApp(home: HomeScreen());
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Stories')));
+}
+```
+
+###### App and Screen Lifecycle {p1}
+> The OS, not the user, decides when an app runs: it launches it, moves it to the background when the user switches away, and may kill it to free memory. Each platform reports these transitions through lifecycle callbacks: scene phases (or `UIApplication` and view controller events) on iOS, `Activity` callbacks on Android, and `AppLifecycleState` in Flutter. Apps use them to pause work, save state and release resources. The common mistake is assuming the app keeps running in the background, or that a screen object survives a configuration change such as rotation on Android.
+- States: not running, active in the foreground, inactive (interrupted), background, then suspended or killed.
+- Save user progress when the app goes to the background; it may never come back to the foreground.
+- Stop sensors, animations and polling when the screen is not visible, and restart them on return.
+- Android recreates an Activity on rotation and other configuration changes; keep state in a ViewModel or saved state.
+- iOS gives only a short time to finish work after backgrounding; longer work needs background modes or scheduled tasks.
+- Flutter forwards the native lifecycle as `AppLifecycleState` (`resumed`, `inactive`, `hidden`, `paused`, `detached`).
+| Moment | iOS (SwiftUI) | Android | Flutter |
+| --- | --- | --- | --- |
+| Visible and interactive | `scenePhase == .active` | `onStart`, `onResume` | `resumed` |
+| Interrupted | `.inactive` | `onPause` | `inactive` |
+| In the background | `.background` | `onStop` | `paused` |
+| Torn down | Process suspended or killed | `onDestroy` | `detached` |
+? Why should an app save a draft when it moves to the background rather than only when the user taps Back?
+```swift
+import SwiftUI
+
+struct EditorScreen: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var draft = ""
+
+    var body: some View {
+        TextEditor(text: $draft)
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background { DraftStore.save(draft) }   // may never come back
+            }
+    }
+}
+```
+```kotlin
+class EditorActivity : ComponentActivity() {
+    private var draft = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        draft = savedInstanceState?.getString("draft") ?: ""     // restore after recreation
+    }
+
+    override fun onStop() {
+        super.onStop()
+        DraftStore.save(draft)                                   // may never come back
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("draft", draft)
+    }
+}
+```
+```dart
+class EditorScreen extends StatefulWidget {
+  const EditorScreen({super.key});
+  @override
+  State<EditorScreen> createState() => _EditorScreenState();
+}
+
+class _EditorScreenState extends State<EditorScreen> with WidgetsBindingObserver {
+  final _draft = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) DraftStore.save(_draft.text);  // may never come back
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _draft.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(controller: _draft, maxLines: null);
+}
+```
+
 ##### Mobile App Development Workflow {p1}
 > Building a mobile app follows a cycle: requirements, UX design, implementation, testing, release and monitoring. Each stage has mobile-specific tooling. This module walks through the cycle from the idea and user flows to a release in the store and the feedback loop afterwards, with attention to what is different on mobile: device testing, signing, store review and staged rollouts.
 - Design starts with user flows and wireframes before pixel-level UI.
@@ -208,6 +540,12 @@ class Greeting extends StatelessWidget {
 ./gradlew test                 # unit tests
 ./gradlew connectedCheck       # instrumented tests on a device
 ./gradlew bundleRelease        # produce a signed AAB for Google Play
+# Typical iOS loop
+xcodebuild test -scheme StoryApp -destination 'platform=iOS Simulator,name=iPhone 15'
+xcodebuild archive -scheme StoryApp -archivePath build/StoryApp.xcarchive
+# Typical Flutter loop (one codebase, both stores)
+flutter test
+flutter build appbundle && flutter build ipa
 ```
 
 ###### From Idea to Design: Requirements, Flows and Wireframes {p1}
@@ -227,6 +565,32 @@ class Greeting extends StatelessWidget {
 | Prototype | Clickable mock-up | Medium |
 | Visual design | Final UI and assets | High |
 
+###### Rapid Prototyping with Visual App Builders {p1}
+> Before writing native code, you can test an idea with a working prototype built in a visual, block-based app builder such as Kodular or MIT App Inventor. You drag components (buttons, labels, text boxes, lists) onto a screen in a designer view, then connect their events to logic blocks (when a button is clicked, set a label's text). The result installs on a real phone in minutes, which is enough to check whether the flow makes sense to users. Analysing the prototype afterwards (what worked, where users hesitated, what was missing) feeds the requirements for the real build. The common mistake is treating the prototype as the product: these tools limit performance, design freedom and maintainability.
+- Designer view: place visible components (buttons, labels, images) and non-visible ones (timers, local storage, sensors) on a screen.
+- Blocks view: event-driven logic, where an event (`when ButtonAdd.Click`) triggers actions and reads or sets component properties.
+- Every app shares the same model underneath: screens, components, properties, events and stored data.
+- A prototype answers a question (is this flow clear? is this feature wanted?); write the question down first.
+- Test with real users, note where they hesitate, and list the changes before writing production code.
+- Low-code prototypes are usually thrown away; rebuild in native or cross-platform code for performance and maintainability.
+| Prototype check | Question it answers |
+| --- | --- |
+| Core flow | Can users finish the main task without help? |
+| Screen count | Are there unnecessary steps? |
+| Data | What must be stored or fetched? |
+| Device features | Which sensors or permissions are needed? |
+| Feedback | What did users expect that was missing? |
+? Every tester stopped at your prototype's sign-up screen. What do you change before building the real app?
+```text
+when ButtonAdd.Click
+    if TextBoxTask.Text is not empty
+        add TextBoxTask.Text to list global tasks
+        set ListViewTasks.Elements to global tasks
+        set TextBoxTask.Text to ""
+    else
+        call Notifier.ShowAlert "Please type a task first"
+```
+
 ###### Build and Test: Version Control, Devices and CI {p1}
 > Implementation is done in small, reviewed changes in Git, with automated tests catching regressions. Mobile testing has layers: fast unit tests on the dev machine, UI and instrumented tests on emulators or devices, and manual exploratory testing on real hardware. Emulators are convenient but miss sensors, real network conditions, vendor customisations and true performance. Continuous integration builds and tests every change so release builds are never a one-off manual event.
 - Use feature branches and pull requests with code review.
@@ -242,6 +606,9 @@ class Greeting extends StatelessWidget {
 ./gradlew connectedDebugAndroidTest   # instrumented UI tests on a connected device or emulator
 # iOS equivalent
 xcodebuild test -scheme StoryApp -destination 'platform=iOS Simulator,name=iPhone 15'
+# Flutter equivalent
+flutter test                    # unit and widget tests
+flutter test integration_test   # end-to-end tests on a device or emulator
 ```
 
 ###### Release: Signing, Stores and Staged Rollouts {p1}
@@ -265,6 +632,12 @@ xcodebuild test -scheme StoryApp -destination 'platform=iOS Simulator,name=iPhon
 ./gradlew bundleRelease     # app/build/outputs/bundle/release/app-release.aab
 # upload to the Play Console internal track, then promote:
 #   internal -> closed -> production (staged: 5%, 20%, 50%, 100%)
+# iOS: archive, export a signed IPA, upload to App Store Connect, test in TestFlight, then phased release
+xcodebuild archive -scheme StoryApp -archivePath build/StoryApp.xcarchive
+xcodebuild -exportArchive -archivePath build/StoryApp.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath build
+# Flutter: one command per store artifact
+flutter build appbundle --release   # build/app/outputs/bundle/release/app-release.aab
+flutter build ipa --release         # build/ios/ipa/StoryApp.ipa
 ```
 
 ###### After Launch: Monitoring, Analytics and Iteration {p1}
@@ -276,12 +649,26 @@ xcodebuild test -scheme StoryApp -destination 'platform=iOS Simulator,name=iPhon
 - Keep API changes backward compatible because users do not update immediately.
 - Use remote config and feature flags to tune behaviour without a store release.
 - Schedule maintenance for new OS versions each year; stores require updated target SDKs.
+```swift
+// Typical event naming: object_action, no personal data in parameters
+Analytics.logEvent("story_opened", parameters: [
+    "story_id": storyId,
+    "source": "home_feed",
+])
+```
 ```kotlin
 // Typical event naming: object_action, no personal data in parameters
 analytics.logEvent("story_opened") {
     param("story_id", storyId)
     param("source", "home_feed")
 }
+```
+```dart
+// Typical event naming: object_action, no personal data in parameters
+await FirebaseAnalytics.instance.logEvent(
+  name: 'story_opened',
+  parameters: {'story_id': storyId, 'source': 'home_feed'},
+);
 ```
 
 ##### Mobile Developer Careers {p1}
@@ -295,6 +682,25 @@ analytics.logEvent("story_opened") {
 | Junior | Implements well-scoped screens |
 | Mid | Owns features end to end |
 | Senior | Shapes architecture, mentors, owns performance and quality |
+
+###### The Team Behind a Mobile App {p1}
+> A shipped app is rarely one person's work. A typical product team has a product manager who decides what to build and why, UI/UX designers who research users and design flows and screens, mobile developers (iOS, Android or cross-platform) who build the app, backend developers who build the APIs and data it depends on, QA engineers who test it, and DevOps or release engineers who keep builds, releases and servers running. Data analysts measure what users do after launch. Mobile developers sit in the middle of this group, so collaboration matters as much as code; the common mistake is treating designs and API contracts as fixed handovers instead of conversations.
+- Product manager: owns the problem, priorities and success metrics; writes or reviews requirements.
+- UI/UX designer: user research, flows, wireframes, visual design and the design system.
+- Mobile developers: build features, integrate APIs, handle performance, releases and store rules.
+- Backend developers: APIs, authentication, databases and push notification services.
+- QA engineers: test plans, device testing, automation and regression checks before each release.
+- DevOps or release engineers run CI/CD, signing and monitoring; data analysts track metrics after launch.
+- Small teams merge roles; a solo developer covers all of them.
+| Role | Main output | Works with the mobile developer on |
+| --- | --- | --- |
+| Product manager | Priorities, requirements | Scope, estimates, trade-offs |
+| UI/UX designer | Flows, screen designs | Feasibility, platform conventions |
+| Backend developer | APIs | Contracts, errors, versioning |
+| QA engineer | Test results | Bug reports, test builds |
+| DevOps engineer | Pipelines, infrastructure | CI, signing, release automation |
+| Data analyst | Dashboards, insights | Analytics events |
+? A design ignores Android's back navigation. How do you raise it with the designer?
 
 ###### Skills and Specialisations {p1}
 > Employers hire for one platform in depth plus breadth around it. The core stack is a language (Kotlin or Swift, or Dart or TypeScript for cross-platform), the UI toolkit, networking with REST or GraphQL, local persistence, dependency injection, testing and Git. Beyond that, people specialise: performance, accessibility, security, animation, media, or cross-platform and backend knowledge. Soft skills, such as explaining trade-offs and working with designers, separate strong engineers from average ones.
@@ -320,6 +726,8 @@ analytics.logEvent("story_opened") {
 - Read platform release notes and conference talks each year to stay current.
 - Seek code review, own incidents and write design documents to grow toward senior.
 - Choose between the technical track (staff, principal) and the management track as you advance.
+- Career options: in-house product teams, agencies and software houses that build apps for clients, startups, freelance work and publishing your own apps.
+- Demand spans industries such as finance, e-commerce, health, logistics and government, and many mobile roles are open to remote work.
 - Interview preparation covers language fundamentals, a UI exercise, architecture discussion and behaviour questions.
 | Level | Typical scope | Growth focus |
 | --- | --- | --- |
@@ -378,6 +786,7 @@ analytics.logEvent("story_opened") {
 - Compile-time errors catch type mismatches and missing cases in `switch`
 - Runtime traps (`Fatal error`) occur for force-unwrapped nil, array index out of range and arithmetic overflow
 - Release builds (`-O`) are much faster than Debug builds; always profile in Release
+- Without a Mac, browser-based online IDEs and the official online Swift playground compile and run Swift on a server, which is enough for learning the language (but not for building iOS apps)
 ```bash
 # Create and run a command-line package
 swift package init --type executable --name Greeter
@@ -458,6 +867,8 @@ struct Greeter {
 - A constant can be declared first and assigned once later (`let x: Int; x = 5`)
 - Numeric literals accept underscores for readability: `1_000_000`
 - Shadowing in a nested scope is allowed and common with `if let`
+- Comments: `//` for one line, `/* ... */` for blocks (which can nest), and `///` for documentation that Xcode shows in Quick Help
+- Semicolons are optional at the end of a statement; they are only required to separate several statements on one line (`let a = 1; let b = 2`)
 ```swift
 let age = 25                 // Int
 var score = 9.5              // Double, mutable
@@ -480,6 +891,8 @@ print(greeting, score, ratio, big)
 - Overflow traps; `&+`, `&-`, `&*` wrap instead, `addingReportingOverflow` reports it
 - `Double` follows IEEE 754; `0.1 + 0.2 != 0.3`, so compare with tolerance
 - Use `Decimal` for money
+- Numeric literals: decimal `17`, binary `0b10001`, octal `0o21`, hexadecimal `0x11`, and exponents `1.25e2` (125.0); underscores and leading zeros are ignored
+- `typealias AudioSample = UInt16` gives an existing type a more meaningful name; it creates no new type
 ```swift
 let age: Int = 25
 let score = 9.5
@@ -1186,6 +1599,38 @@ loader?.onFinish?()                           // finished loader
 loader = nil                                  // Loader freed (no leak)
 ```
 
+###### Autoclosures {p1}
+> An autoclosure wraps an expression passed as an argument in a closure automatically, so the caller writes `log(expensiveDescription())` but the expression is only evaluated if and when the function calls it. This delays evaluation, which is how `&&`, `||`, `??` and `assert` avoid doing unnecessary work. Mark the parameter `@autoclosure`, and add `@escaping` if the closure is stored for later. Overusing autoclosures hurts readability, because the call site no longer shows that evaluation is deferred.
+- `@autoclosure () -> T` turns an argument expression into a closure with no parameters
+- The expression runs only when the function calls the closure, possibly never
+- Standard library uses it in `assert`, `precondition`, `??` and the short-circuit operators
+- Combine with `@escaping` when the closure is stored: `@autoclosure @escaping () -> T`
+- Autoclosures cannot take arguments; use a normal closure when parameters are needed
+- Reserve it for APIs where deferred evaluation is the obvious expectation, such as logging
+? Why can `??` skip evaluating its right-hand side when the left side is not nil?
+```swift
+var debugEnabled = false
+
+func debugLog(_ message: @autoclosure () -> String) {
+    guard debugEnabled else { return }     // message never built when disabled
+    print("[debug] \(message())")
+}
+
+func expensiveSummary() -> String {
+    print("building summary...")
+    return "42 items"
+}
+
+debugLog(expensiveSummary())               // prints nothing: not evaluated
+debugEnabled = true
+debugLog(expensiveSummary())               // building summary... then [debug] 42 items
+
+var queue: [() -> String] = []
+func enqueue(_ item: @autoclosure @escaping () -> String) { queue.append(item) }
+enqueue("job \(queue.count + 1)")
+print(queue.map { $0() })                  // ["job 2"], evaluated later
+```
+
 ##### Enumerations {p1}
 > Enums define a closed set of related values, optionally carrying associated values and methods. Because `switch` over an enum must be exhaustive, enums turn "forgot to handle a case" from a runtime bug into a compile error. In Swift they are far richer than in C: they can have properties, initializers, conform to protocols and be generic. This module shows plain enums with raw values, enums with associated values, and how to model states and errors with them.
 - Raw values (`enum X: String`) vs associated values (`case failure(Error)`)
@@ -1375,6 +1820,86 @@ t.target = 22            // will set to 22 / changed from 20 to 22
 print(t.report)          // building, then T=22
 ```
 
+###### Methods: Instance, Type and mutating {p1}
+> Methods are functions that belong to a type. Instance methods run on a specific value and can read its properties through `self`, which is usually implicit. Type methods, declared with `static` (or `class` to allow overriding in subclasses), belong to the type itself and are called as `Type.method()`, which suits factories and helpers. Structs and enums are value types, so an instance method that changes stored properties must be marked `mutating`; it can even assign a whole new value to `self`. A common mistake is trying to call a `mutating` method on a `let` constant.
+- Instance methods access properties and other methods directly; write `self.` only to disambiguate
+- `mutating func` is required in structs and enums to change `self` or its properties
+- A mutating method on an enum can switch `self` to another case
+- `static func` defines a type method; `class func` allows subclasses to override it
+- Inside a type method, `self` refers to the type, not an instance
+- Methods use the same argument-label rules as functions
+? Why does a struct method need `mutating` while a class method does not?
+```swift
+struct Counter {
+    var count = 0
+    mutating func increment(by amount: Int = 1) { count += amount }
+    mutating func reset() { self = Counter() }       // replace the whole value
+    static func startingAt(_ n: Int) -> Counter { Counter(count: n) } // type method
+}
+
+var c = Counter.startingAt(5)
+c.increment()
+c.increment(by: 3)
+print(c.count)                    // 9
+c.reset()
+print(c.count)                    // 0
+
+enum Light {
+    case off, on
+    mutating func toggle() { self = (self == .off) ? .on : .off }
+}
+var lamp = Light.off
+lamp.toggle()
+print(lamp)                       // on
+
+class Shape {
+    class func describe() -> String { "shape" }
+}
+class Circle: Shape {
+    override class func describe() -> String { "circle" }
+}
+print(Shape.describe(), Circle.describe())   // shape circle
+```
+
+###### Subscripts {p1}
+> A subscript lets callers access elements of your type with square brackets, just like `array[0]` or `dict["key"]`. You declare it with the `subscript` keyword, parameters and a return type, plus a getter and an optional setter. Subscripts can take any number of parameters of any type, can be overloaded, and since Swift 5.1 can be `static`. They are ideal for collection-like types such as a matrix or a grid; a common mistake is skipping bounds checks, which turns a bad index into a crash or silent corruption.
+- `subscript(index: Int) -> Element { get set }` mirrors a computed property
+- Read-only subscripts can omit `get` and just return a value
+- Multiple parameters: `grid[row, col]`
+- Overload by parameter type, such as `Int` and `String` keys
+- Return an optional for lookups that may fail, as `Dictionary` does
+- Validate indices with `precondition` or return nil instead of trapping unexpectedly
+? How does a subscript differ from a computed property?
+```swift
+struct Matrix {
+    let rows: Int, columns: Int
+    private var grid: [Double]
+
+    init(rows: Int, columns: Int) {
+        self.rows = rows; self.columns = columns
+        grid = Array(repeating: 0, count: rows * columns)
+    }
+
+    subscript(row: Int, column: Int) -> Double {
+        get {
+            precondition(row < rows && column < columns, "index out of range")
+            return grid[row * columns + column]
+        }
+        set { grid[row * columns + column] = newValue }
+    }
+}
+
+var m = Matrix(rows: 2, columns: 2)
+m[0, 1] = 1.5
+print(m[0, 1], m[1, 1])               // 1.5 0.0
+
+struct Weekdays {
+    private let names = ["Mon", "Tue", "Wed"]
+    subscript(i: Int) -> String? { names.indices.contains(i) ? names[i] : nil }
+}
+print(Weekdays()[1] ?? "-", Weekdays()[9] ?? "-")   // Tue -
+```
+
 ###### Initializers {p1}
 > An initializer must give every stored property a value before the instance can be used, which the compiler enforces. Structs get a free memberwise initializer; classes need explicit `init`. Classes have designated initializers, which fully initialize the class and call up to the superclass, and convenience initializers, which delegate to another initializer in the same class. Failable initializers (`init?`) return nil when the input is invalid, and `throws` initializers can report why. Default property values reduce boilerplate.
 - Two-phase initialization: own properties first, then `super.init`, then customization
@@ -1383,6 +1908,7 @@ print(t.report)          // building, then T=22
 - `init?(...)` returns `nil` on failure; `Int("abc")` is an example
 - Defining a custom `init` in the struct body removes the memberwise initializer; put it in an extension to keep both
 - Property default values run before `init` body
+- A class may define one `deinit { }` that runs automatically just before the instance is freed; use it to release resources, and note the superclass `deinit` is called after the subclass one
 ```swift
 struct Email {
     let address: String
@@ -1469,6 +1995,44 @@ print(4.isEven)                              // true
 
 func heaviest(_ a: some Vehicle, _ b: some Vehicle) -> Int { max(a.wheels, b.wheels) }
 print(heaviest(Bike(), Truck()))             // 6
+```
+
+###### Generics {p1}
+> Generics let you write a function or type once and use it with any type, while keeping full type safety. `Array<Element>`, `Dictionary<Key, Value>` and `Optional<Wrapped>` are all generic. You declare a placeholder type in angle brackets, such as `func swapValues<T>(_ a: inout T, _ b: inout T)`, and the compiler substitutes the real type at each call. Constraints such as `T: Comparable` or `where` clauses restrict which types are allowed so you can use their operations. The common mistake is writing near-duplicate functions for `Int`, `String` and `Double` instead of one generic version, or reaching for `Any` and losing type safety.
+- Type parameters use UpperCamelCase names: `T`, `Element`, `Key`
+- Constrain with a protocol: `func largest<T: Comparable>(_ items: [T]) -> T?`
+- `where` clauses add extra requirements: `where T.Element: Equatable`
+- Generic types: `struct Stack<Element> { var items: [Element] = [] }`
+- Extensions can add methods to a generic type, optionally only for constrained cases
+- Protocols use `associatedtype` for their own placeholders
+- `some Protocol` in a parameter is shorthand for a generic parameter
+? Why is a generic `Stack<Element>` safer than a stack of `Any`?
+```swift
+func largest<T: Comparable>(_ items: [T]) -> T? {
+    guard var best = items.first else { return nil }
+    for item in items where item > best { best = item }
+    return best
+}
+print(largest([3, 9, 2]) ?? 0, largest(["pear", "apple"]) ?? "")   // 9 pear
+
+struct Stack<Element> {
+    private var items: [Element] = []
+    mutating func push(_ item: Element) { items.append(item) }
+    mutating func pop() -> Element? { items.popLast() }
+    var top: Element? { items.last }
+}
+
+extension Stack where Element: Numeric {
+    func sum() -> Element { items.reduce(0, +) }   // only for numeric stacks
+}
+
+var numbers = Stack<Int>()
+numbers.push(1); numbers.push(2)
+print(numbers.sum(), numbers.pop() ?? 0)           // 3 2
+
+var words = Stack<String>()
+words.push("hi")
+// words.sum()                                     // error: String is not Numeric
 ```
 
 ###### Access Control {p2}
@@ -1602,6 +2166,45 @@ class Timer2 {
 ```
 ? When would you choose `unowned` over `weak`?
 
+###### Memory Safety and Exclusive Access {p1}
+> Swift guarantees memory safety: you cannot read uninitialized memory, use a freed object or index outside an array without a trap. One rule needs explicit attention, the law of exclusivity: while a variable is being modified (a write access), no other code may read or write the same variable at the same time. Conflicts arise with `inout` parameters, `mutating` methods and properties of a struct, and the compiler reports most of them at compile time; the rest trap at runtime with "simultaneous accesses". The fix is usually to make a local copy before the call.
+- An access is a read or a write; `inout` and `mutating` create long-lived write accesses
+- Two accesses conflict when at least one is a write, they overlap in time and touch the same memory
+- Passing the same variable twice as `inout` is a compile-time error
+- A `mutating` method that receives `self`'s own property as `inout` conflicts
+- Separate stored properties of a local struct can be accessed independently; globals and class properties cannot
+- Copy the value into a local constant to break the overlap
+- Unsafe pointers (`UnsafeMutablePointer`) opt out of these checks; avoid them unless necessary
+? Why does passing the same variable as two `inout` arguments fail to compile?
+```swift
+var stepSize = 1
+
+func increment(_ number: inout Int) {
+    number += stepSize          // reads stepSize while number is being written
+}
+
+var other = 5
+increment(&other)               // fine: different variables
+print(other)                    // 6
+
+// increment(&stepSize)         // runtime error: simultaneous access to stepSize
+
+var copyOfStep = stepSize       // fix: work on a copy
+increment(&copyOfStep)
+stepSize = copyOfStep
+print(stepSize)                 // 2
+
+func balance(_ x: inout Int, _ y: inout Int) {
+    let sum = x + y
+    x = sum / 2
+    y = sum - x
+}
+var a = 10, b = 30
+balance(&a, &b)                 // ok
+// balance(&a, &a)              // compile error: overlapping accesses to 'a'
+print(a, b)                     // 20 20
+```
+
 #### iOS Apps for Beginners {p1} {#course-ios-apps-for-beginners}
 > Introduces Xcode and the fundamentals of UIKit apps: views, table views, navigation, plus a first taste of SwiftUI and Apple's design guidelines. You can build a simple multi-screen app that lists data. (Beginner level.)
 - UIKit builds UI from `UIView` and `UIViewController`; SwiftUI declares it
@@ -1635,6 +2238,8 @@ class Timer2 {
 - Bundle ID uniquely identifies the app; capabilities (push, iCloud) attach to it
 - Access resources with `Bundle.main`
 - Missing privacy usage strings crash the app when it requests the protected resource
+- Device anatomy shapes the design: iPhone and iPad differ in screen size, notch or Dynamic Island, home indicator, side and volume buttons, cameras and sensors, and iPad adds multitasking and pointer support
+- Building an app follows the same steps: define the idea and users, design the screens, develop in Xcode, test on simulators and devices, then publish and maintain
 ```swift
 import UIKit
 
@@ -1726,6 +2331,31 @@ final class ImageViewController: UIViewController {
 }
 ```
 
+###### Getting Set Up: Mac, Apple ID and Xcode {p1}
+> Native iOS development needs three things: a Mac running a recent macOS, Xcode, and an Apple ID. Xcode is free from the Mac App Store or the Apple Developer site and bundles the Swift compiler, the iOS SDK, Interface Builder and the simulators. A free Apple ID is enough to sign in to Xcode and run apps on your own iPhone; the paid Developer Program is only needed for TestFlight and the App Store. If you only have Windows or Linux, you can still learn Swift itself there, but building and signing an iOS app always requires macOS, so the options are a rented cloud Mac, a CI service with macOS machines, or a cross-platform framework. A common surprise is that Xcode is large (tens of gigabytes with simulators), so leave enough disk space.
+- Check that your macOS version supports the current Xcode before installing
+- Install from the Mac App Store, or download a specific version (`.xip`) from the developer site
+- Create an Apple ID at the Apple account page, enable two-factor authentication, then add it in Xcode > Settings > Accounts
+- A free account gets a "Personal Team" for running on your own devices; provisioning expires after 7 days
+- Simulator runtimes for other iOS versions are downloaded in Xcode > Settings > Platforms
+- On Windows or Linux: Swift toolchains run there for language practice; iOS builds need a Mac, a cloud Mac or macOS CI
+- Run Xcode once after installing so it can install its command-line tools and components
+| Situation | Option |
+| --- | --- |
+| Own a Mac | Install Xcode and develop natively |
+| Windows or Linux, learning Swift only | Swift toolchain or an online playground |
+| Windows or Linux, building iOS apps | Rent a cloud Mac or use macOS CI machines |
+| Need one codebase for iOS and Android | Cross-platform framework, still built on macOS for iOS |
+? Why is a Mac still required to ship an iOS app built with a cross-platform framework?
+```bash
+# Verify the installation from Terminal
+xcodebuild -version                 # e.g. Xcode 16.0, Build version ...
+xcode-select -p                     # path of the active developer directory
+sudo xcode-select -s /Applications/Xcode.app   # choose which Xcode the tools use
+xcrun simctl list runtimes          # installed simulator runtimes
+swift --version                     # Swift compiler bundled with Xcode
+```
+
 ###### Distribution: Signing, TestFlight and the App Store {p2}
 > To run on a device and ship an app, it must be code-signed. A certificate proves who built it, a provisioning profile ties the app ID, certificates and devices together, and Xcode can manage both with automatic signing. A paid Apple Developer Program membership enables distribution. The release path is: archive in Xcode, upload to App Store Connect, test via TestFlight, then submit for App Review. Rejections commonly come from crashes, missing privacy strings, broken links or misleading metadata.
 - Free account: run on your own device for a limited time; paid account: TestFlight and App Store
@@ -1759,6 +2389,31 @@ xcodebuild -exportArchive \
 - Debug with breakpoints, the view hierarchy debugger and the console
 - Simulators vs real devices (signing needed for devices)
 - Use Instruments to profile CPU, memory and rendering instead of guessing
+###### The Xcode Workspace: New Projects, Assets and Cloning {p1}
+> The Xcode window has five areas: the toolbar (run, stop, scheme and destination), the navigator on the left (files, search, issues, tests, breakpoints), the editor in the middle, the inspectors on the right (file, Quick Help, attributes, size, connections) and the debug area at the bottom. A new app starts from File > New > Project > App, where you choose the product name, team, organization identifier (which forms the bundle ID), interface (Storyboard or SwiftUI) and language. Images, colours and the app icon live in the asset catalog, `Assets.xcassets`, which picks the right resolution and appearance at runtime. To work on an existing project, clone its Git repository with Integrate > Clone (or `git clone`) and open the `.xcodeproj` or `.xcworkspace`. Beginners often lose time because a pane is hidden; the View menu and the buttons at the toolbar's corners toggle each area.
+- Cmd+0 toggles the navigator, Cmd+Option+0 the inspectors, Cmd+Shift+Y the debug area
+- Organization identifier plus product name gives the bundle ID, such as `com.example.StoryApp`
+- A new project contains the app entry point, `ContentView` or `ViewController`, `Assets.xcassets` and, for storyboard apps, `Main.storyboard` and `LaunchScreen.storyboard`
+- Asset catalog image sets hold 1x, 2x and 3x versions (or one PDF/SVG) plus dark variants; load with `UIImage(named:)` or `Image("name")`
+- Colour sets and the `AppIcon` set live in the same catalog; Xcode generates typed symbols such as `UIImage(resource: .logo)`
+- Open `.xcworkspace` instead of `.xcodeproj` when a project uses CocoaPods
+- The Source Control navigator shows branches, commits and changes for a cloned repository
+| Area | Shows | Toggle |
+| --- | --- | --- |
+| Navigator | Files, search, issues, tests | Cmd+0 |
+| Editor | Code, storyboard canvas, previews | Always visible |
+| Inspector | Attributes of the selection | Cmd+Option+0 |
+| Debug area | Variables and console | Cmd+Shift+Y |
+? Where does the bundle identifier of a new project come from?
+```bash
+# Clone an existing project and open it in Xcode
+git clone https://github.com/example/StoryApp.git
+cd StoryApp
+xed .                          # opens the project or workspace in Xcode
+xcodebuild -list               # show targets, configurations and schemes
+ls StoryApp/Assets.xcassets    # AppIcon.appiconset  AccentColor.colorset  Logo.imageset
+```
+
 ###### Projects, Targets and Schemes {p1}
 > A project file (`.xcodeproj`) contains one or more targets, and each target describes one product to build, such as the app or a test bundle, with its source files, resources and build settings. A scheme says which targets to build, which configuration to use (Debug or Release) and what to run, test or profile. Build configurations hold settings like the compiler optimization level and active compilation conditions, and you can add `xcconfig` files to share them. Most day-to-day problems, such as "No such module" or signing errors, come from target membership or build settings.
 - Targets: app, unit tests, UI tests, extensions, frameworks
@@ -2039,6 +2694,61 @@ final class FormViewController: UIViewController {
 }
 ```
 
+###### Model View Controller (MVC) {p1}
+> MVC is the architecture UIKit is built around. The model holds the app's data and rules and knows nothing about the screen; the view displays things and reports user actions; the controller, usually a `UIViewController`, sits between them, updating views when the model changes and updating the model when the user acts. Views and models never talk to each other directly. In UIKit the view and controller are closely tied, so the typical mistake is the "massive view controller" that also does networking, parsing and formatting; keep model code in separate types so it can be reused and tested.
+- Model: plain Swift structs or classes, no `import UIKit`
+- View: `UIView` subclasses, storyboards and XIBs; they hold no app data
+- Controller: owns the views, reacts to actions and asks the model for data
+- Communication: target-action and delegates from view to controller; the controller sets view properties
+- Models notify controllers with delegates, closures or notifications
+- Move networking and formatting into helper types to keep controllers small
+| Layer | Knows about | Example |
+| --- | --- | --- |
+| Model | Only data and rules | `struct Story` |
+| View | How to draw | `UILabel`, `StoryCell` |
+| Controller | Model and view | `StoryListViewController` |
+? Why should a model type avoid importing UIKit?
+```swift
+import UIKit
+
+// Model: data and rules only
+struct Counter {
+    private(set) var value = 0
+    mutating func increment() { value += 1 }
+}
+
+// Controller: connects the model to the view
+final class CounterViewController: UIViewController {
+    private var counter = Counter()                       // model
+    private let label = UILabel()                         // view
+    private let button = UIButton(configuration: .filled())
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        let stack = UIStackView(arrangedSubviews: [label, button])
+        stack.axis = .vertical
+        stack.spacing = 12
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+        ])
+        button.configuration?.title = "Add"
+        button.addAction(UIAction { [weak self] _ in self?.didTapAdd() }, for: .touchUpInside)
+        render()
+    }
+
+    private func didTapAdd() {          // user action -> model
+        counter.increment()
+        render()                        // model -> view
+    }
+
+    private func render() { label.text = "Count: \(counter.value)" }
+}
+```
+
 ###### View Controller Lifecycle {p1}
 > A `UIViewController` manages one screen's view and responds to lifecycle callbacks in a fixed order: `loadView` creates the view, `viewDidLoad` runs once after it loads, `viewWillAppear` and `viewDidAppear` run each time it appears, and `viewWillDisappear` and `viewDidDisappear` when it leaves. `viewDidLoad` is the place for one-time setup; `viewWillAppear` is for work that must repeat when returning to the screen, such as refreshing data. `viewDidLayoutSubviews` runs after Auto Layout computes frames, the first moment real sizes are known. Always call `super` in overrides.
 - `viewDidLoad`: add subviews, set constraints, register cells; frames are not final
@@ -2111,6 +2821,36 @@ final class GestureViewController: UIViewController {
 }
 ```
 
+###### Finding Help: Apple Documentation and the Community {p2}
+> Every developer gets stuck; the skill is getting unstuck quickly. Start by reading the full error message and the console output, then reduce the problem to the smallest piece of code that still fails. Apple Developer Documentation describes every class, method and property, with availability, sample code and articles; inside Xcode, Option-click a symbol for Quick Help or open Help > Developer Documentation (Cmd+Shift+0). When the documentation is not enough, search the Apple Developer Forums and community Q&A sites, and when you ask, include what you tried, the exact error and a minimal code sample. The common mistake is copying an answer without understanding it or checking which iOS version it targets.
+- Read the error and the first frame of your own code in the stack trace before searching
+- Build a minimal reproduction; often the bug becomes obvious while doing it
+- Option-click a symbol for Quick Help; Cmd+click jumps to its declaration or documentation
+- Documentation pages show availability (for example iOS 17.0+) and deprecations
+- Apple sample code projects and WWDC session videos show recommended patterns
+- Ask good questions: goal, expected vs actual behaviour, error text and minimal code
+- Write `///` comments in your own code so Quick Help documents it for teammates
+? What should a good question about a bug include?
+```swift
+import UIKit
+
+/// Formats a story title for display in a list.
+///
+/// - Parameter title: The raw title from the server.
+/// - Returns: A trimmed title, or "Untitled" when empty.
+func displayTitle(_ title: String) -> String {
+    let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    return trimmed.isEmpty ? "Untitled" : trimmed
+}
+// Option-click displayTitle anywhere in Xcode: Quick Help shows the comment above.
+
+// Check availability noted in the documentation before using newer APIs
+if #available(iOS 17, *) {
+    print("ContentUnavailableView can be used here")
+}
+print(displayTitle("   "))     // Untitled
+```
+
 ##### Table View {p1}
 > `UITableView` shows a scrolling list of rows, driven by a data source and a delegate. It is the most important UIKit component for a beginner because list-detail screens are everywhere. The table never creates a view per row; it asks you for cells on demand and recycles them as they scroll off screen. This module covers the data source and delegate protocols, cell reuse and custom cells, updating data, and the modern diffable data source.
 - `UITableViewDataSource`: `numberOfRowsInSection` and `cellForRowAt`
@@ -2132,6 +2872,7 @@ final class GestureViewController: UIViewController {
 - `indexPath.section` and `indexPath.row` identify a row
 - Swipe actions use `UIContextualAction` in `trailingSwipeActionsConfigurationForRowAt`
 - Use `tableView.style = .insetGrouped` for settings-style lists
+- A static table view (storyboard `UITableViewController` with Content: Static Cells) lays out a fixed set of rows in Interface Builder with no data source code, ideal for settings and forms; dynamic prototypes are for data-driven lists
 ```swift
 import UIKit
 
@@ -2400,6 +3141,7 @@ final class StoryDetailViewController: UIViewController {
 - Sheet detents: `sheet.detents = [.medium(), .large()]`
 - Tab items use `UITabBarItem(title:image:tag:)` with SF Symbols
 - Alerts use `UIAlertController` and are presented modally too
+- `UIAlertController` with `.actionSheet` style lists choices from the bottom; on iPad set `popoverPresentationController?.sourceView` or it crashes
 ```swift
 import UIKit
 
@@ -2435,6 +3177,55 @@ func makeTabs() -> UITabBarController {
     home.tabBarItem = UITabBarItem(title: "Home", image: UIImage(systemName: "house"), tag: 0)
     tabs.viewControllers = [home]
     return tabs
+}
+```
+
+###### Container Views and Child View Controllers {p1}
+> A container view controller shows other view controllers inside its own view. `UINavigationController`, `UITabBarController` and `UISplitViewController` are containers, and you can build your own to split a complex screen into smaller controllers, for example a header controller and a list controller on one page. In a storyboard, the Container View object embeds a child through an embed segue; in code you call `addChild`, add the child's view, constrain it, then call `didMove(toParent:)`. Skipping these calls breaks lifecycle forwarding, so the child never receives `viewWillAppear` or trait changes correctly.
+- Add: `addChild(child)`, `view.addSubview(child.view)`, constraints, `child.didMove(toParent: self)`
+- Remove: `child.willMove(toParent: nil)`, `child.view.removeFromSuperview()`, `child.removeFromParent()`
+- Storyboard Container View creates an embed segue; configure the child in `prepare(for:sender:)`
+- Each child keeps its own logic, so the parent stays small
+- Children can be swapped at runtime, for example a loading child replaced by a content child
+- `children` lists the current child controllers
+? What goes wrong if you add a child's view without calling `addChild`?
+```swift
+import UIKit
+
+final class DashboardViewController: UIViewController {
+    private let summary = SummaryViewController()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        embed(summary, in: view)
+    }
+
+    private func embed(_ child: UIViewController, in container: UIView) {
+        addChild(child)                                   // 1. register the child
+        child.view.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(child.view)                  // 2. add its view
+        NSLayoutConstraint.activate([
+            child.view.topAnchor.constraint(equalTo: container.safeAreaLayoutGuide.topAnchor),
+            child.view.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            child.view.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            child.view.heightAnchor.constraint(equalToConstant: 120)
+        ])
+        child.didMove(toParent: self)                     // 3. finish the transition
+    }
+
+    func remove(_ child: UIViewController) {
+        child.willMove(toParent: nil)
+        child.view.removeFromSuperview()
+        child.removeFromParent()
+    }
+}
+
+final class SummaryViewController: UIViewController {
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        print("child appears with its parent")            // forwarded by the container
+    }
 }
 ```
 
@@ -2492,6 +3283,50 @@ final class SettingsViewController: UIViewController, ColorPickerDelegate {
 | Layout | Auto Layout constraints | Stacks, spacers, modifiers |
 | List | `UITableView` + data source | `List` + `ForEach` |
 | Navigation | `UINavigationController` | `NavigationStack` |
+###### Building UIKit Screens in Code {p1}
+> Writing UI in code instead of storyboards makes every screen explicit, easy to review and free of storyboard merge conflicts. To start without a storyboard, delete `Main.storyboard`, remove its entries ("Main storyboard file base name" and the scene's "Storyboard Name") from `Info.plist`, and create the window yourself in the scene delegate: set its `rootViewController` and call `makeKeyAndVisible()`. The root can be a single controller, a `UINavigationController` that wraps the first screen, or a `UITabBarController` whose tabs each hold their own navigation controller. Forgetting to remove the storyboard reference makes the app crash at launch or show a blank screen.
+- The root view controller is the first screen the window displays
+- `UINavigationController(rootViewController:)` adds a navigation bar and push support
+- `UITabBarController.viewControllers` sets the tabs; give each a `tabBarItem`
+- Configure bar appearance with `UINavigationBarAppearance` and `UITabBarAppearance`
+- Build views in `loadView` or `viewDidLoad` with Auto Layout anchors
+- Code-based UI and SwiftUI both describe screens in Swift; SwiftUI goes further by making it declarative
+? Which `Info.plist` entries must be removed when deleting `Main.storyboard`?
+```swift
+import UIKit
+
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+
+        let home = UINavigationController(rootViewController: HomeListViewController())
+        home.tabBarItem = UITabBarItem(title: "Home", image: UIImage(systemName: "house"), tag: 0)
+
+        let settings = UINavigationController(rootViewController: UIViewController())
+        settings.tabBarItem = UITabBarItem(title: "Settings", image: UIImage(systemName: "gear"), tag: 1)
+
+        let tabs = UITabBarController()
+        tabs.viewControllers = [home, settings]
+
+        window = UIWindow(windowScene: windowScene)
+        window?.rootViewController = tabs                 // root of the whole app
+        window?.makeKeyAndVisible()
+    }
+}
+
+final class HomeListViewController: UIViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Home"
+        view.backgroundColor = .systemBackground
+        navigationController?.navigationBar.prefersLargeTitles = true
+    }
+}
+```
+
 ###### Views, Stacks and Modifiers {p1}
 > In SwiftUI a view is a small struct with a `body` that returns other views. You build a screen by composing `Text`, `Image`, `Button` and containers `VStack`, `HStack` and `ZStack`, then customize each with modifiers such as `.font`, `.padding` and `.background`. A modifier wraps the view in a new view, so order matters: `.padding().background(.blue)` colors the padded area, while `.background(.blue).padding()` colors only the content. Layout follows a rule: the parent proposes a size, the child chooses its own size, and the parent positions it. Extract small views early to keep `body` readable.
 - `some View` is an opaque return type; the exact type is inferred
@@ -2955,6 +3790,125 @@ func requestCamera(from vc: UIViewController) async {
 }
 ```
 
+###### Xcode Projects, Views and Controls {p2}
+> Xcode is the IDE for every Apple platform: you create a project from the App template, choose the interface technology, and work in the navigator, editor, inspectors and debug area. In UIKit each screen is a `UIViewController` whose root view contains a hierarchy of `UIView` subclasses such as labels, buttons, image views and text fields. Controls send actions for events like `.touchUpInside`, and Auto Layout constraints position views so the layout adapts to every screen size. Connect storyboard views to code with `@IBOutlet` and `@IBAction`, or create them in code. The usual beginner error is forgetting `translatesAutoresizingMaskIntoConstraints = false` for views laid out in code.
+- Project, target, scheme and build configuration decide what is built and how
+- Asset catalogs hold images, colours and the app icon
+- `UILabel`, `UIButton`, `UIImageView`, `UITextField`, `UISwitch` and `UIStackView` cover most screens
+- Auto Layout anchors (`topAnchor`, `leadingAnchor`) plus the safe area guide make layouts adaptive
+- `@IBOutlet` references a view; `@IBAction` receives an event from a control
+- Use breakpoints, `po` in the LLDB console and the view debugger to find problems
+? Why must `translatesAutoresizingMaskIntoConstraints` be false for views constrained in code?
+```swift
+import UIKit
+
+final class GreetingViewController: UIViewController {
+    private let nameField = UITextField()
+    private let greetButton = UIButton(configuration: .filled())
+    private let resultLabel = UILabel()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        nameField.placeholder = "Your name"
+        nameField.borderStyle = .roundedRect
+        greetButton.configuration?.title = "Greet"
+        greetButton.addAction(UIAction { [weak self] _ in self?.greet() }, for: .touchUpInside)
+
+        let stack = UIStackView(arrangedSubviews: [nameField, greetButton, resultLabel])
+        stack.axis = .vertical
+        stack.spacing = 12
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 24),
+            stack.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor)
+        ])
+    }
+
+    private func greet() {
+        resultLabel.text = "Hello, \(nameField.text ?? "")!"
+    }
+}
+```
+
+###### Table Views and Navigation {p2}
+> Most apps are lists that drill down into details. `UITableView` displays rows on demand: its data source answers how many rows exist and which cell shows each `IndexPath`, and it recycles cells with `dequeueReusableCell` so scrolling stays smooth. Its delegate reports taps and swipes. Navigation moves between screens: a `UINavigationController` keeps a stack you push to and pop from, a `UITabBarController` switches between top-level sections, storyboard segues describe transitions visually, and modal presentation covers self-contained tasks. The classic crash is updating the table rows without updating the array first.
+- Data source: `numberOfRowsInSection` and `cellForRowAt`; delegate: `didSelectRowAt`
+- Reset reused cells in `prepareForReuse` so old content does not appear
+- Push with `navigationController?.pushViewController(_:animated:)`; pop with the back button
+- Pass data forward through properties or initializers before pushing
+- Pass data back with a `weak` delegate or a closure
+- Segues hand over data in `prepare(for:sender:)`
+? Why must the model array be updated before calling `insertRows`?
+```swift
+import UIKit
+
+final class MealListViewController: UITableViewController {
+    private let meals = ["Soup", "Salad", "Pasta"]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = "Meals"
+        tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        meals.count
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath)
+        var content = cell.defaultContentConfiguration()
+        content.text = meals[indexPath.row]
+        cell.contentConfiguration = content
+        return cell
+    }
+
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        let detail = UIViewController()
+        detail.title = meals[indexPath.row]                  // pass data forward
+        detail.view.backgroundColor = .systemBackground
+        navigationController?.pushViewController(detail, animated: true)
+    }
+}
+// Root: UINavigationController(rootViewController: MealListViewController())
+```
+
+###### Declarative UI and the Human Interface Guidelines {p2}
+> Declarative UI describes what the screen should look like for the current state, and the framework works out the updates. SwiftUI is Apple's declarative framework: views are structs with a `body`, state lives in property wrappers such as `@State`, and changing state re-renders the affected views. UIKit screens can also be built entirely in code, setting the window's root view controller, navigation controller and tab bar controller programmatically. Whichever you use, follow the Human Interface Guidelines: clarity, deference and depth, standard controls, 44-point touch targets, safe areas, Dark Mode, Dynamic Type and accessibility. Inventing custom controls where a standard one exists is the usual way apps start to feel foreign.
+- Imperative UIKit creates and mutates views; declarative SwiftUI describes them from state
+- SwiftUI and UIKit interoperate with `UIHostingController` and `UIViewRepresentable`
+- Use semantic colours (`.label`, `.systemBackground`) and text styles (`.body`) to adapt automatically
+- Keep primary navigation in a tab bar and drill-down in a navigation stack
+- Provide accessibility labels for icon-only buttons
+- Test with large text sizes, Dark Mode and VoiceOver
+? Why do semantic colours make Dark Mode support almost free?
+```swift
+import SwiftUI
+
+struct FavouriteToggle: View {
+    @State private var isFavourite = false          // state drives the UI
+
+    var body: some View {
+        Button {
+            isFavourite.toggle()
+        } label: {
+            Label(isFavourite ? "Saved" : "Save",
+                  systemImage: isFavourite ? "heart.fill" : "heart")
+                .frame(minHeight: 44)                // HIG minimum touch target
+        }
+        .buttonStyle(.bordered)
+        .font(.body)                                 // scales with Dynamic Type
+        .foregroundStyle(.primary)                   // adapts to Dark Mode
+        .accessibilityLabel(isFavourite ? "Remove from favourites" : "Add to favourites")
+    }
+}
+
+#Preview { FavouriteToggle() }
+```
+
 ##### Mobile App Design {p2}
 > Good mobile apps start from user needs, not from code. This module follows the design process from user flows and wireframes through layout and touch ergonomics to design systems and the states every screen must handle. Designing first catches navigation problems cheaply, and a shared set of components and tokens keeps a growing app consistent. The sub-topics move from the big picture (flows) to the details (loading, empty and error states).
 - Start with who the user is and the job they need done
@@ -2965,6 +3919,79 @@ func requestCamera(from vc: UIViewController) async {
 - Every screen has more than a happy path: loading, empty, error and offline
 - Accessibility (Dynamic Type, contrast, VoiceOver labels) is part of the design, not an add-on
 
+###### Colour Theory for Mobile Interfaces {p2}
+> Colour guides attention, communicates meaning and expresses the brand. Colour theory gives the vocabulary: hue (the colour itself), saturation (its intensity) and value or brightness (how light or dark it is), and harmonies on the colour wheel such as complementary, analogous and triadic schemes. In apps, a practical approach is a neutral base with one primary accent colour for interactive elements, plus semantic colours for success, warning and error. Contrast matters more than beauty: text needs a contrast ratio of at least 4.5:1 against its background, and colour must never be the only way information is shown, since many users have colour vision deficiencies.
+- Use the 60-30-10 rule: dominant neutral, secondary colour, small accent for actions
+- Reserve the accent colour for tappable elements so users learn what is interactive
+- Red, yellow and green carry meaning (error, warning, success); do not use them decoratively
+- Check contrast with the Accessibility Inspector or a contrast checker; aim for 4.5:1 for body text
+- Pair colour with an icon or text label for status
+- Provide light and dark variants; pure black on pure white is harsh, use system greys
+- Colour associations differ between cultures; test with your audience
+| Scheme | Built from | Feels |
+| --- | --- | --- |
+| Monochromatic | One hue, varied lightness | Calm, consistent |
+| Analogous | Neighbouring hues | Harmonious |
+| Complementary | Opposite hues | High contrast, energetic |
+| Triadic | Three evenly spaced hues | Vibrant, balanced |
+? Why should status never be communicated by colour alone?
+```swift
+import SwiftUI
+
+extension Color {
+    static let accentBrand = Color("AccentBrand")   // asset catalog colour with a dark variant
+}
+
+struct StatusBadge: View {
+    let isOnline: Bool
+
+    var body: some View {
+        Label(isOnline ? "Online" : "Offline",
+              systemImage: isOnline ? "checkmark.circle.fill" : "xmark.octagon.fill") // icon + text, not colour alone
+            .foregroundStyle(isOnline ? .green : .red)
+            .padding(8)
+            .background(Color(.secondarySystemBackground), in: Capsule())  // neutral base
+    }
+}
+```
+
+###### Typography and Readable Text {p2}
+> Typography is how text is chosen and arranged, and on a phone most of the interface is text. A clear type hierarchy (large title, headline, body, caption) tells users what matters first. iOS uses the San Francisco system font, which adjusts letter spacing per size, and a set of text styles that scale with the user's Dynamic Type setting. Limit an app to one or two typefaces and a few sizes and weights; use weight and size, not many fonts, to create hierarchy. The common mistakes are fixed point sizes that ignore Dynamic Type, text that is too small (below about 11 points) and long lines with tight line spacing.
+- Use built-in text styles (`.largeTitle`, `.headline`, `.body`, `.caption`) so text scales with Dynamic Type
+- Body text on iOS defaults to 17 points
+- Create hierarchy with size and weight, keeping two typefaces at most
+- Keep line length comfortable and allow text to wrap instead of truncating important content
+- Custom fonts must still scale: `Font.custom(_:size:relativeTo:)` or `UIFontMetrics`
+- Left-align body text in left-to-right languages; centre only short headings
+| Style | Default size (pt) | Use |
+| --- | --- | --- |
+| Large Title | 34 | Screen titles |
+| Headline | 17 semibold | Row and section titles |
+| Body | 17 | Main reading text |
+| Caption | 12 | Secondary details |
+? Why are text styles better than fixed font sizes?
+```swift
+import SwiftUI
+
+struct ArticleHeader: View {
+    let title: String
+    let author: String
+    let summary: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.title.bold())                       // primary level
+            Text(author).font(.subheadline).foregroundStyle(.secondary)
+            Text(summary)
+                .font(.custom("Georgia", size: 17, relativeTo: .body)) // custom font that still scales
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)    // wrap instead of truncating
+        }
+        .padding()
+    }
+}
+```
+
 ###### User Flows and Wireframes {p2}
 > A user flow maps the steps a person takes to finish a task, such as sign in, find a meal and save it, including decision points and failures. A wireframe is a low-fidelity layout of one screen that shows structure and priority without colour or polish, so feedback focuses on usefulness. Only after the flow and wireframes make sense do you build high-fidelity mockups and prototypes. Skipping this and coding directly is the most common cause of expensive rework.
 - Define the user, their goal and the smallest path to reach it
@@ -2974,6 +4001,7 @@ func requestCamera(from vc: UIViewController) async {
 - Keep primary tasks within three taps where practical
 - Use tab bar for top-level sections, navigation stack for drill-down, sheets for focused tasks
 - Mockups use real content (long names, empty values) to expose layout problems
+- UI is what users see and touch (layout, colour, type, controls); UX is the whole experience of reaching their goal (flow, speed, clarity, feedback); a beautiful UI cannot rescue a confusing UX
 | Stage | Fidelity | Question it answers |
 | --- | --- | --- |
 | User flow | Boxes and arrows | Does the journey make sense? |
@@ -3020,6 +4048,45 @@ struct MealRow: View {
             .accessibilityLabel("Save \(name)")  // VoiceOver reads this
         }
         .padding(.horizontal)                    // safe areas handled by the container
+    }
+}
+```
+
+###### iOS vs Android Design Conventions {p2}
+> iOS and Android users expect different conventions, so a design copied unchanged from one platform feels wrong on the other. iOS follows Apple's Human Interface Guidelines: a bottom tab bar, a back button at the top left plus the edge-swipe gesture, large titles, sheets and the San Francisco font. Android follows Material Design: the system back gesture or button, a navigation bar or drawer, floating action buttons, Roboto and dp units. Share the brand, content and flows across platforms, but adapt navigation, controls and typography to each. The common error is putting Android-style floating action buttons or hamburger menus into an iOS app.
+- Keep brand colours, iconography style and information architecture consistent across platforms
+- Adapt navigation patterns, system controls, fonts and alerts to each platform
+- iOS measures in points (pt); Android in density-independent pixels (dp)
+- iOS minimum touch target is 44 pt; Material recommends 48 dp
+- Use platform icons: SF Symbols on iOS, Material Symbols on Android
+- iOS back navigation is in the navigation bar and the edge swipe; Android relies on the system back
+| Element | iOS | Android |
+| --- | --- | --- |
+| Guidelines | Human Interface Guidelines | Material Design |
+| System font | San Francisco | Roboto |
+| Top-level navigation | Bottom tab bar | Navigation bar or drawer |
+| Primary action | Bar button or inline button | Floating action button |
+| Units | Points | dp |
+? Why is a hamburger menu usually a poor choice for an iOS app's main navigation?
+```swift
+import SwiftUI
+
+// iOS convention: top-level sections in a bottom tab bar, primary action in the navigation bar
+struct RootView: View {
+    var body: some View {
+        TabView {
+            NavigationStack {
+                List(["Soup", "Salad"], id: \.self) { Text($0) }
+                    .navigationTitle("Meals")
+                    .toolbar {
+                        Button("Add", systemImage: "plus") { }   // not a floating action button
+                    }
+            }
+            .tabItem { Label("Meals", systemImage: "fork.knife") }
+
+            Text("Profile")
+                .tabItem { Label("Profile", systemImage: "person") }
+        }
     }
 }
 ```
@@ -3180,6 +4247,7 @@ func offloadedExample() {
 - Dispatch barriers (`flags: .barrier`) on a private concurrent queue give a reader-writer lock
 - The main queue is serial; never `sync` onto it from the main thread (deadlock)
 - Give queues a reverse-DNS label so they are easy to find in the debugger and Instruments
+- GCD pitfalls to watch: deadlocks from `sync` onto the current queue, race conditions on shared state, priority inversion when low-QoS work holds a resource high-QoS work needs, and thread explosion from many blocking blocks on concurrent queues
 | Queue type | Execution | Ordering | Typical use |
 | --- | --- | --- | --- |
 | Serial | One task at a time | Start and finish in order | Protect shared state, ordered writes |
@@ -3219,6 +4287,7 @@ final class SafeCounter {
 - Prefer `async` for UI updates: `DispatchQueue.main.async { label.text = ... }`
 - `sync` on a concurrent queue is fine and useful for thread-safe reads
 - `asyncAfter(deadline:)` schedules delayed work, but it is not cancellable; use `DispatchWorkItem` or a `Task` if you need cancellation
+- `DispatchWorkItem` wraps a block as an object: `cancel()` stops it if not yet started, `notify(queue:execute:)` runs follow-up work, and `wait()` blocks until it finishes
 | Call | Caller | Returns | Risk |
 | --- | --- | --- | --- |
 | `queue.async` | Continues immediately | Nothing | Ordering surprises |
@@ -3333,6 +4402,55 @@ for i in 1...5 {
 
 func fakeRequest(_ name: String, completion: @escaping (String) -> Void) {
     DispatchQueue.global().asyncAfter(deadline: .now() + 0.1) { completion(name) }
+}
+```
+
+###### Completion Handlers and Delegation {p2}
+> Before `async`/`await`, asynchronous results came back in two ways. A completion handler is an `@escaping` closure parameter the function calls once the work finishes, often with a `Result` value. Delegation uses a protocol: the worker holds a `weak` delegate and calls its methods as events happen, which suits ongoing events such as progress, many callbacks or system frameworks like `URLSessionDelegate` and `CLLocationManagerDelegate`. Both are everywhere in existing code. The classic bugs are calling a completion handler twice or never on an error path, updating UI from a background thread inside the callback, and capturing `self` strongly in a stored closure.
+- Mark stored or later-called closure parameters `@escaping`
+- Call the completion exactly once on every path, including errors; `defer` helps
+- Use `Result<Success, Failure>` instead of separate optional value and error parameters
+- Dispatch to the main queue before touching UI, or document which queue the callback uses
+- Delegate protocols are class-bound (`AnyObject`) so the property can be `weak`
+- Bridge to async/await with `withCheckedThrowingContinuation`
+| Approach | Best for | Watch out for |
+| --- | --- | --- |
+| Completion handler | One result per call | Calling it twice or never |
+| Delegation | Ongoing events, many methods | Retain cycles without `weak` |
+| async/await | New code | Requires an async context |
+? Why should a completion handler use `Result` instead of `(Data?, Error?)`?
+```swift
+import Foundation
+
+enum LoadError: Error { case badStatus }
+
+final class ImageLoader {
+    func load(_ url: URL, completion: @escaping (Result<Data, Error>) -> Void) {
+        URLSession.shared.dataTask(with: url) { data, response, error in
+            let result: Result<Data, Error>
+            if let error {
+                result = .failure(error)
+            } else if let data, (response as? HTTPURLResponse)?.statusCode == 200 {
+                result = .success(data)
+            } else {
+                result = .failure(LoadError.badStatus)
+            }
+            DispatchQueue.main.async { completion(result) }   // exactly once, on main
+        }.resume()
+    }
+}
+
+protocol DownloadDelegate: AnyObject {
+    func download(didProgress fraction: Double)
+    func downloadDidFinish()
+}
+
+final class Downloader {
+    weak var delegate: DownloadDelegate?                     // weak avoids a retain cycle
+    func simulate() {
+        for step in 1...4 { delegate?.download(didProgress: Double(step) / 4) }
+        delegate?.downloadDidFinish()
+    }
 }
 ```
 
@@ -3593,6 +4711,88 @@ final class LockedBox<T>: @unchecked Sendable {
 - Put networking behind a protocol so it can be faked in tests
 - Always use HTTPS; App Transport Security blocks plain HTTP by default
 
+###### Network Reachability with NWPathMonitor {p2}
+> Before and during network work, an app often needs to know whether a connection exists and what kind it is, for example to show an offline banner or to postpone a large download until Wi-Fi is available. The Network framework's `NWPathMonitor` reports path updates: `status` is `.satisfied` when a route exists, and properties such as `isExpensive` (cellular or hotspot) and `isConstrained` (Low Data Mode) describe its cost. Reachability only says a route exists, not that your server will answer, so never block a request because of it; send the request and handle the error. The old SCNetworkReachability-based helper classes are replaced by this API.
+- Create one `NWPathMonitor`, set `pathUpdateHandler`, then `start(queue:)`
+- The handler runs on the queue you pass; hop to the main actor before touching UI
+- `path.status == .satisfied` means a usable route exists
+- `usesInterfaceType(.wifi)` or `.cellular` tells you which interface is used
+- Respect `isExpensive` and `isConstrained` by deferring large transfers
+- `URLSessionConfiguration.waitsForConnectivity = true` waits for a connection instead of failing
+- Call `cancel()` when monitoring is no longer needed
+? Why should an app not skip a request just because the monitor reports no connection?
+```swift
+import Network
+import Observation
+
+@MainActor
+@Observable
+final class ConnectivityMonitor {
+    private(set) var isOnline = true
+    private(set) var isExpensive = false
+    private let monitor = NWPathMonitor()
+
+    init() {
+        monitor.pathUpdateHandler = { [weak self] path in
+            Task { @MainActor in
+                self?.isOnline = path.status == .satisfied
+                self?.isExpensive = path.isExpensive        // cellular or personal hotspot
+            }
+        }
+        monitor.start(queue: DispatchQueue(label: "com.example.network-monitor"))
+    }
+
+    deinit { monitor.cancel() }
+}
+```
+
+###### URLSession Configurations and Task Types {p2}
+> `URLSession` is configured once and then creates tasks. The `shared` session is a ready-made singleton for simple requests with no delegate or custom settings. A session built from `.default` configuration uses a persistent disk cache, cookies and credentials and lets you set headers, timeouts and a delegate. An `.ephemeral` configuration keeps everything in memory, like private browsing, and a `.background` configuration hands transfers to the system. Each session then runs tasks: data tasks load into memory, download tasks write to a file, upload tasks send a body or file, and WebSocket tasks keep a two-way connection open. Forgetting to call `resume()` on a closure-based task is the classic reason a request never starts.
+- `URLSession.shared` cannot have a delegate or custom configuration
+- `URLSessionConfiguration.default` plus `httpAdditionalHeaders`, `timeoutIntervalForRequest` and `urlCache`
+- `.ephemeral` leaves no cookies, cache or credentials on disk after the session ends
+- `dataTask` returns `Data`; `downloadTask` returns a temporary file URL that you must move
+- `webSocketTask(with:)` sends and receives `.string` or `.data` messages until closed
+- Tasks start suspended; call `resume()`, and `cancel()` to stop them
+- Async variants (`data(for:)`, `download(for:)`) create and start the task for you
+| Configuration | Storage | Use for |
+| --- | --- | --- |
+| `shared` | Default, not customizable | Quick simple requests |
+| `.default` | Disk cache, cookies, keychain credentials | Most API clients |
+| `.ephemeral` | Memory only | Private or sensitive sessions |
+| `.background(withIdentifier:)` | Managed by the system | Large transfers while suspended |
+? What is the difference between a default and an ephemeral session?
+```swift
+import Foundation
+
+// Default session with custom settings
+let config = URLSessionConfiguration.default
+config.httpAdditionalHeaders = ["Accept": "application/json"]
+config.timeoutIntervalForRequest = 15
+let apiSession = URLSession(configuration: config)
+
+// Ephemeral session: nothing persisted to disk
+let privateSession = URLSession(configuration: .ephemeral)
+
+// Download task: the file is temporary, move it before the closure returns
+let fileURL = URL(string: "https://example.com/report.pdf")!
+apiSession.downloadTask(with: fileURL) { tempURL, _, error in
+    guard let tempURL else { print(error as Any); return }
+    let dest = FileManager.default.temporaryDirectory.appendingPathComponent("report.pdf")
+    try? FileManager.default.removeItem(at: dest)
+    try? FileManager.default.moveItem(at: tempURL, to: dest)
+}.resume()                                              // tasks start suspended
+
+// WebSocket task: two-way messages over one connection
+func chat() async throws {
+    let socket = privateSession.webSocketTask(with: URL(string: "wss://echo.example.com")!)
+    socket.resume()
+    try await socket.send(.string("hello"))
+    if case .string(let reply) = try await socket.receive() { print("echo:", reply) }
+    socket.cancel(with: .goingAway, reason: nil)
+}
+```
+
 ###### Building URLRequests {p2}
 > A `URL` is enough for a simple GET, but real APIs need a `URLRequest`, which adds the HTTP method, headers, body, timeout and cache policy. Build URLs with `URLComponents` and `URLQueryItem` so query values are percent-encoded correctly instead of concatenating strings. Authentication usually goes in an `Authorization` header, and JSON bodies need a `Content-Type` header. The typical bug is forgetting to encode special characters in a query value, which silently breaks the request.
 - `URLRequest(url:)` defaults to GET; set `httpMethod` for POST, PUT, PATCH, DELETE
@@ -3798,6 +4998,94 @@ final class ImageLoader {
 // In tests: pass a FakeClient that returns canned Data, no network needed
 ```
 
+###### Parsing XML with XMLParser {p2}
+> Some APIs and feeds (RSS, older enterprise services, configuration files) return XML instead of JSON. XML is a tree of elements with start and end tags, attributes and text content. Foundation's `XMLParser` is an event-driven (SAX-style) parser: it reads the document from start to end and calls your `XMLParserDelegate` when an element starts, when characters are found and when an element ends, so you build your model step by step. Unlike `JSONDecoder` there is no automatic mapping, and `foundCharacters` may be called several times for one text node, so accumulate text and trim it at the end of the element.
+- XML elements look like `<title lang="en">Soup</title>`; attributes are key-value pairs in the tag
+- Create `XMLParser(data:)`, set its `delegate`, then call `parse()`, which returns `false` on failure
+- `didStartElement` gives the element name and its attributes dictionary
+- `foundCharacters` appends text; reset the buffer when a new element starts
+- `didEndElement` is where you store the finished value
+- `parseErrorOccurred` and `parser.parserError` report malformed XML
+| Aspect | JSON | XML |
+| --- | --- | --- |
+| Syntax | Objects and arrays | Nested tags and attributes |
+| Size | Compact | More verbose |
+| Swift support | `Codable` with `JSONDecoder` | Event-driven `XMLParser` |
+? Why must text from `foundCharacters` be accumulated instead of assigned?
+```swift
+import Foundation
+
+struct Meal { var name = ""; var price = "" }
+
+final class MealXMLParser: NSObject, XMLParserDelegate {
+    private(set) var meals: [Meal] = []
+    private var current: Meal?
+    private var text = ""
+
+    func parse(_ data: Data) -> [Meal] {
+        let parser = XMLParser(data: data)
+        parser.delegate = self
+        _ = parser.parse()
+        return meals
+    }
+
+    func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?,
+                qualifiedName: String?, attributes: [String: String] = [:]) {
+        text = ""
+        if name == "meal" { current = Meal(price: attributes["price"] ?? "") }
+    }
+
+    func parser(_ parser: XMLParser, foundCharacters string: String) { text += string }
+
+    func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?,
+                qualifiedName: String?) {
+        if name == "name" { current?.name = text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if name == "meal", let meal = current { meals.append(meal); current = nil }
+    }
+}
+
+let xml = #"<menu><meal price="4.50"><name>Soup</name></meal><meal price="6"><name>Salad</name></meal></menu>"#
+print(MealXMLParser().parse(Data(xml.utf8)).map(\.name))   // ["Soup", "Salad"]
+```
+
+###### Sharing Files and Data {p2}
+> Users expect to send content from your app to Messages, Mail, AirDrop, Files or other apps. The system share sheet does this for you: in UIKit present a `UIActivityViewController` with the items to share, and in SwiftUI use `ShareLink`. You share text, URLs, images or files (via a file URL); the system offers matching destinations and the user chooses. To share a file you generate, write it to a temporary location first and share its URL. On iPad the share sheet is a popover, so it needs a source view or it crashes, and very large data should be shared as a file rather than held in memory.
+- `UIActivityViewController(activityItems:applicationActivities:)` presents the system share sheet
+- Set `popoverPresentationController?.sourceView` (or a bar button item) for iPad
+- `excludedActivityTypes` hides destinations that make no sense for the content
+- `completionWithItemsHandler` reports whether and where the user shared
+- SwiftUI: `ShareLink(item:)` for text, URLs and `Transferable` types, with an optional preview
+- Share generated files by URL from the temporary or caches directory
+- Receiving shared content from other apps needs a Share Extension target
+? Why does sharing crash on iPad without a source view?
+```swift
+import SwiftUI
+import UIKit
+
+// UIKit: share text and a generated file
+func shareReport(from vc: UIViewController, sourceView: UIView) throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("meals.csv")
+    try "name,price\nSoup,4.50\n".write(to: file, atomically: true, encoding: .utf8)
+
+    let activity = UIActivityViewController(activityItems: ["My meal list", file],
+                                            applicationActivities: nil)
+    activity.excludedActivityTypes = [.assignToContact]
+    activity.popoverPresentationController?.sourceView = sourceView   // required on iPad
+    activity.completionWithItemsHandler = { type, completed, _, _ in
+        print("shared:", completed, type?.rawValue ?? "none")
+    }
+    vc.present(activity, animated: true)
+}
+
+// SwiftUI: one line for the share sheet
+struct MealShareButton: View {
+    let url = URL(string: "https://example.com/meals/42")!
+    var body: some View {
+        ShareLink(item: url, subject: Text("Try this meal"), message: Text("Looks tasty!"))
+    }
+}
+```
+
 ##### Multitasking {p2}
 > iOS aggressively limits what an app can do when it is not on screen, to protect battery and performance. This module explains the app states, how to finish important work when leaving the foreground, how to schedule periodic refresh and long processing with `BGTaskScheduler`, how background `URLSession` transfers continue after suspension, and how iPad multitasking changes your layout assumptions. The key idea is that you ask the system for time and it decides when to give it.
 - App states: not running, inactive, active, background, suspended
@@ -3857,6 +5145,54 @@ func finishUpload() {
 }
 
 func uploadPendingChanges() async {}
+```
+
+###### Background Modes: Audio and Location {p2}
+> Normally an app is suspended seconds after it leaves the screen. Background modes are capabilities that let specific kinds of apps keep running: audio playback, location updates, VoIP, external accessories, Bluetooth, background fetch, remote notifications and processing. Each is enabled in Signing & Capabilities > Background Modes, which adds a `UIBackgroundModes` entry to `Info.plist`, and the app must actually do that work or App Review rejects it. An audio player needs an `AVAudioSession` with the `.playback` category so sound continues when the screen locks, and location tracking needs Always or While-Using authorization plus `allowsBackgroundLocationUpdates`. The sequence when leaving the foreground is: active, inactive, background (code may still run), then suspended unless a background mode keeps the app alive.
+- Enable only the modes you use; each one is checked during review
+- Audio: set `AVAudioSession.sharedInstance().setCategory(.playback)` and activate the session
+- Handle audio interruptions (calls, alarms) with `AVAudioSession.interruptionNotification`
+- Location: add `NSLocationWhenInUseUsageDescription` (and Always if needed) and set `allowsBackgroundLocationUpdates = true`
+- Prefer significant-change or region monitoring when precise continuous tracking is not needed; GPS drains battery
+- The blue status-bar indicator shows when an app uses location in the background
+| Mode | Keeps the app running for | Key API |
+| --- | --- | --- |
+| Audio, AirPlay | Playing or recording sound | `AVAudioSession`, `AVPlayer` |
+| Location updates | Continuous location tracking | `CLLocationManager` |
+| Background fetch / processing | Short scheduled work | `BGTaskScheduler` |
+| Remote notifications | Silent pushes that start work | `content-available` push |
+? Why will an app that enables the audio background mode but never plays audio be rejected?
+```swift
+import AVFoundation
+import CoreLocation
+
+final class PlayerService {
+    private var player: AVPlayer?
+
+    func play(_ url: URL) throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback, mode: .default)   // keeps playing when locked
+        try session.setActive(true)
+        player = AVPlayer(url: url)
+        player?.play()
+    }
+}
+
+final class TrackingService: NSObject, CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+
+    func start() {
+        manager.delegate = self
+        manager.requestWhenInUseAuthorization()
+        manager.allowsBackgroundLocationUpdates = true        // requires the Location updates mode
+        manager.pausesLocationUpdatesAutomatically = true
+        manager.startUpdatingLocation()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        if let last = locations.last { print("at", last.coordinate.latitude, last.coordinate.longitude) }
+    }
+}
 ```
 
 ###### BGTaskScheduler: Refresh and Processing Tasks {p2}
@@ -4171,6 +5507,7 @@ enum Refresh {
 - Write with `.atomic` so a crash cannot leave a half-written file
 - File I/O is blocking: do it off the main thread for anything sizeable
 - `UserDefaults` is not secure: it is a readable plist inside the app container
+- A cache keeps re-creatable data for speed: `NSCache` in memory (evicted automatically under pressure), `URLCache` for HTTP responses, and files in the Caches directory for larger items
 | Directory | Backed up | Purged by system | Use for |
 | --- | --- | --- | --- |
 | Documents | Yes | No | User-created content |
@@ -4202,6 +5539,49 @@ func saveNotes(_ notes: [Note]) throws {
 }
 ```
 
+###### Databases and SQLite {p2}
+> When data is structured, grows large or must be queried, a database beats files and `UserDefaults`. A relational database stores rows in tables with typed columns, links tables through keys, and answers queries in SQL. SQLite is the embedded relational database built into iOS: the whole database is a single file in your app container, with no server. You can use its C API directly (or a Swift wrapper library), write SQL for `CREATE TABLE`, `INSERT`, `SELECT`, `UPDATE` and `DELETE`, and bind values to `?` placeholders. Core Data and SwiftData usually sit on top of SQLite so you work with objects instead of SQL. Building SQL by concatenating user input is the classic mistake, because it allows SQL injection.
+- Tables, rows, columns and primary keys model the data; foreign keys link tables
+- SQLite is serverless and transactional; the database is a `.sqlite` file in Application Support
+- Open with `sqlite3_open`, prepare with `sqlite3_prepare_v2`, step with `sqlite3_step`, then finalize
+- Always bind values (`sqlite3_bind_text`) instead of string interpolation
+- Wrap many inserts in a transaction for speed and consistency
+- Choose raw SQLite for full SQL control; choose Core Data or SwiftData for object graphs and UI integration
+| Operation | SQL |
+| --- | --- |
+| Create | `INSERT INTO meal (name) VALUES (?)` |
+| Read | `SELECT id, name FROM meal WHERE name LIKE ?` |
+| Update | `UPDATE meal SET name = ? WHERE id = ?` |
+| Delete | `DELETE FROM meal WHERE id = ?` |
+? Why must user input be bound to placeholders instead of inserted into the SQL string?
+```swift
+import Foundation
+import SQLite3
+
+let path = FileManager.default.temporaryDirectory.appendingPathComponent("meals.sqlite").path
+var db: OpaquePointer?
+guard sqlite3_open(path, &db) == SQLITE_OK else { fatalError("cannot open database") }
+defer { sqlite3_close(db) }
+
+sqlite3_exec(db, "CREATE TABLE IF NOT EXISTS meal (id INTEGER PRIMARY KEY, name TEXT NOT NULL)", nil, nil, nil)
+
+let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+var insert: OpaquePointer?
+sqlite3_prepare_v2(db, "INSERT INTO meal (name) VALUES (?)", -1, &insert, nil)
+sqlite3_bind_text(insert, 1, "Soup", -1, SQLITE_TRANSIENT)   // bound, never concatenated
+sqlite3_step(insert)
+sqlite3_finalize(insert)
+
+var query: OpaquePointer?
+sqlite3_prepare_v2(db, "SELECT id, name FROM meal", -1, &query, nil)
+while sqlite3_step(query) == SQLITE_ROW {
+    let id = sqlite3_column_int(query, 0)
+    let name = String(cString: sqlite3_column_text(query, 1))
+    print(id, name)
+}
+sqlite3_finalize(query)
+```
+
 ###### Core Data {p2}
 > Core Data is Apple's object graph and persistence framework, usually backed by SQLite. You describe entities and relationships in a model file, and an `NSPersistentContainer` sets up the stack. Work happens in an `NSManagedObjectContext`, which is a scratchpad: changes are only written when you call `save()`. A context and its objects are bound to one thread or queue, so background work uses `newBackgroundContext()` and `perform`. The classic crash is touching a managed object from a different queue than its context.
 - `NSPersistentContainer(name:)` loads the model and store; call `loadPersistentStores`
@@ -4212,6 +5592,8 @@ func saveNotes(_ notes: [Note]) throws {
 - Merge background changes with `automaticallyMergesChangesFromParent = true`
 - Relationships have delete rules (nullify, cascade, deny)
 - Use `NSFetchedResultsController` (UIKit) or `@FetchRequest` (SwiftUI) to keep UI in sync
+- The managed object model (`.xcdatamodeld`) defines entities, typed attributes and relationships; Xcode codegen creates `NSManagedObject` subclasses from it
+- The Core Data stack is model, persistent store coordinator, persistent store (SQLite file) and managed object context; `NSPersistentContainer` creates and wires all of them
 ? Why must you pass `NSManagedObjectID` between contexts instead of the object itself?
 ```swift
 import CoreData
@@ -4546,6 +5928,52 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
 - `.task` starts async work tied to the view's lifetime and cancels it
 - Keep `body` fast and free of side effects
 
+###### SwiftUI vs UIKit: Elements and Containers {p2}
+> SwiftUI and UIKit solve the same problem differently. UIKit is imperative: you create view objects and change them over time. SwiftUI is declarative: a view is a lightweight struct whose `body` describes the UI for the current state, and the framework diffs and updates the screen. SwiftUI provides UI elements such as `Text`, `Image`, `Button`, `Toggle`, `TextField`, `Slider`, `Picker` and `ProgressView`, and view containers that arrange them: `VStack`, `HStack`, `ZStack`, `List`, `Form`, `ScrollView`, `Group`, `LazyVGrid` and `NavigationStack`. Layout works by the parent proposing a size, the child choosing its size and the parent placing it. Both frameworks coexist in real apps, so SwiftUI can be adopted screen by screen.
+- A view conforms to `View` and returns `some View` from `body`
+- Elements: `Text`, `Image(systemName:)`, `Button`, `Toggle`, `TextField`, `Picker`, `Slider`
+- Stacks arrange children vertically, horizontally or on top of each other; `Spacer` pushes them apart
+- `List` and `Form` give standard scrolling rows and settings-style groups
+- `LazyVStack` and `LazyVGrid` create rows only when they scroll into view
+- Extract subviews into small structs to keep `body` readable
+| Concept | UIKit | SwiftUI |
+| --- | --- | --- |
+| Text | `UILabel` | `Text` |
+| Button | `UIButton` | `Button` |
+| Switch | `UISwitch` | `Toggle` |
+| Layout | Auto Layout, `UIStackView` | `VStack`, `HStack`, `ZStack` |
+| List | `UITableView` | `List` |
+? Why are SwiftUI views structs rather than classes?
+```swift
+import SwiftUI
+
+struct SettingsForm: View {
+    @State private var name = ""
+    @State private var notifications = true
+    @State private var portion = 2.0
+    @State private var cuisine = "Any"
+
+    var body: some View {
+        Form {
+            Section("Profile") {
+                TextField("Name", text: $name)
+                Toggle("Notifications", isOn: $notifications)
+            }
+            Section("Preferences") {
+                Picker("Cuisine", selection: $cuisine) {
+                    ForEach(["Any", "Italian", "Thai"], id: \.self) { Text($0) }
+                }
+                HStack {
+                    Image(systemName: "person.2")
+                    Slider(value: $portion, in: 1...6, step: 1)
+                    Text("\(Int(portion))")
+                }
+            }
+        }
+    }
+}
+```
+
 ###### State, Binding and Data Flow {p2}
 > SwiftUI has a single source of truth rule: each piece of data is owned by exactly one place, and everything else derives from it or gets a binding. `@State` is for simple value data that a view owns privately, and SwiftUI stores it outside the struct so it survives view re-creation. `@Binding` passes a two-way reference to a child, using `$` to create it, so the child can edit the parent's state. Mutating state outside `body` triggers a new render; mutating it during `body` is an error. The usual mistake is duplicating state in two places so they drift apart.
 - `@State private var` is for data local to one view
@@ -4579,6 +6007,48 @@ struct SettingsScreen: View {
             Text(notifications ? "On" : "Off")           // re-rendered when state changes
         }
     }
+}
+```
+
+###### Previews and Modifiers {p2}
+> Xcode previews render a SwiftUI view live in the canvas as you type, so you can check layouts, states, Dark Mode and text sizes without running the app. A `#Preview` block returns the view to show; you can add several previews for different data, and interact with them in live mode. Modifiers are methods like `.padding()`, `.font()`, `.foregroundStyle()`, `.background()` and `.frame()` that return a new, wrapped view. Because each modifier wraps the previous result, order changes the outcome: padding before a background colours the padded area, padding after it does not. Custom modifiers bundle repeated styling with `ViewModifier`. Previews that depend on real networking or databases are slow and break, so feed them sample data.
+- `#Preview("Name") { MyView() }` adds a named preview; use several for different states
+- Preview traits such as `.landscapeLeft` and environment overrides (`.environment(\.colorScheme, .dark)`) check variants
+- Give previews in-memory or sample data, never live services
+- Modifiers return new views; order matters for layout and appearance
+- Environment modifiers like `.font` on a container apply to all children
+- Create reusable styling with a `ViewModifier` and a `View` extension
+? Why does `.padding().background(.yellow)` look different from `.background(.yellow).padding()`?
+```swift
+import SwiftUI
+
+struct CardStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding()                                         // padding first...
+            .background(.yellow.opacity(0.3), in: RoundedRectangle(cornerRadius: 12)) // ...so it is coloured
+            .shadow(radius: 2)
+    }
+}
+
+extension View {
+    func cardStyle() -> some View { modifier(CardStyle()) }
+}
+
+struct MealCard: View {
+    let name: String
+    var body: some View {
+        Text(name)
+            .font(.headline)
+            .cardStyle()
+    }
+}
+
+#Preview("Short name") { MealCard(name: "Soup") }
+
+#Preview("Dark, long name") {
+    MealCard(name: "Slow-cooked tomato and basil soup with croutons")
+        .environment(\.colorScheme, .dark)
 }
 ```
 
@@ -4958,6 +6428,37 @@ final class AddFavouriteUITests: XCTestCase {
 // In SwiftUI: Button("Add") { }.accessibilityIdentifier("addButton")
 ```
 
+###### Test Plans and Configurations {p2}
+> A test plan (`.xctestplan` file) describes which tests run and under which conditions, so you do not have to duplicate schemes for every variation. It lists the test targets and individual tests to include or skip, and defines configurations: each configuration can set language and region, environment variables, launch arguments, the Address or Thread Sanitizer, code coverage, screenshots and repetition settings. Running the plan executes every test once per configuration, for example the UI tests in English and in a right-to-left language. Schemes can have several plans, such as a fast "Unit" plan for every push and a full "Nightly" plan. Forgetting to enable code coverage or the right targets in the plan is a common reason CI reports look incomplete.
+- Create via Product > Test Plan > New Test Plan, or convert a scheme's tests
+- Shared settings apply to all configurations; each configuration overrides some of them
+- Include or skip targets and individual tests per plan
+- Configurations can enable sanitizers, code coverage and test repetition to catch flaky tests
+- Run a specific plan from the command line with `-testPlan`
+- Keep plans in the repository so the team and CI use the same setup
+| Plan | Contents | When |
+| --- | --- | --- |
+| Unit | Fast unit tests, coverage on | Every push |
+| UI-Localized | UI tests in several languages | Before release |
+| Nightly | Everything, sanitizers, repetitions | Scheduled |
+? What advantage does a test plan configuration give over duplicating a scheme?
+```bash
+# List the test plans attached to a scheme
+xcodebuild -scheme MealApp -showTestPlans
+
+# Run one plan on a simulator and keep the results bundle
+xcodebuild test \
+  -scheme MealApp \
+  -testPlan Unit \
+  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  -resultBundlePath build/Unit.xcresult
+
+# Run only one configuration of a plan
+xcodebuild test -scheme MealApp -testPlan UI-Localized \
+  -only-test-configuration Arabic \
+  -destination 'platform=iOS Simulator,name=iPhone 16'
+```
+
 ##### App Store and Apple Developer Program {p2}
 > Shipping an app requires an Apple Developer Program membership, code signing, App Store Connect configuration and passing App Review. This module explains how certificates, identifiers and provisioning profiles prove who built the app, how TestFlight distributes beta builds, how to archive and upload a build and complete metadata, and what the review guidelines expect. Most signing problems come from mismatched identities, so it helps to understand the pieces even though Xcode automates most of them. Plan for review time and rejections in your release schedule.
 - The paid Apple Developer Program (annual fee) is required for TestFlight and the App Store
@@ -4967,6 +6468,38 @@ final class AddFavouriteUITests: XCTestCase {
 - Archive in Xcode, upload to App Store Connect, add metadata and submit for review
 - Review checks privacy, performance, content and use of public APIs only
 - Release in phases and monitor crash reports after launch
+
+###### Apple Developer Program: Membership, Tools and Enrollment {p2}
+> The Apple Developer Program is the paid annual membership that lets you distribute apps. Anyone can download Xcode, the SDKs, documentation and sample code with a free Apple ID, but membership adds beta software (pre-release Xcode and OS versions), services and capabilities (push notifications, iCloud and CloudKit, Sign in with Apple, Apple Pay, App Groups and more), distribution through the App Store, TestFlight and custom or ad-hoc channels, App Store Connect analytics, and support through events (WWDC, developer labs and sessions), the developer forums and code-level technical support requests. You enroll as an individual (apps appear under your personal name) or as an organization (apps appear under the company name and need a D-U-N-S number and legal authority to sign). Enrolling as an individual when you meant to publish as a company is a common mistake that is awkward to change later.
+- Free Apple ID: Xcode, documentation, running on your own devices
+- Paid membership: App Store and TestFlight distribution, advanced capabilities, beta software and analytics
+- Organization enrollment needs a legal entity, a D-U-N-S number and a website
+- Enrollment is done in the Apple Developer app or on the developer site, with two-factor authentication on the Apple ID
+- The membership renews yearly; apps are removed from sale if it lapses
+- App Store Connect manages apps, builds, pricing, testers and sales reports
+- Team roles (Admin, App Manager, Developer) control who can sign and submit
+| Benefit | Free account | Paid membership |
+| --- | --- | --- |
+| Xcode and SDKs | Yes | Yes |
+| Run on own device | Yes, short-lived profiles | Yes |
+| TestFlight and App Store | No | Yes |
+| Push, iCloud, Apple Pay capabilities | No | Yes |
+| Code-level technical support | No | Yes |
+? When should you enroll as an organization rather than an individual?
+```bash
+# Check which teams and signing identities your Mac can use after enrolling
+security find-identity -v -p codesigning
+
+# Show which development team the scheme signs with
+xcodebuild -showBuildSettings -scheme MealApp | grep DEVELOPMENT_TEAM
+
+# Archive with automatic signing for your team
+xcodebuild -scheme MealApp -configuration Release \
+  -destination 'generic/platform=iOS' \
+  -archivePath build/MealApp.xcarchive \
+  -allowProvisioningUpdates \
+  DEVELOPMENT_TEAM=ABCDE12345 archive
+```
 
 ###### Code Signing: Certificates, Identifiers and Profiles {p2}
 > iOS only runs apps that are signed by a trusted developer. A **certificate** identifies you or your team, an **App ID** (bundle identifier plus capabilities) identifies the app, and a **provisioning profile** ties them together, listing which certificate, app and (for development) devices are allowed. Xcode's automatic signing creates and renews these for you, and manual signing is used in CI or special setups. The classic failure is a profile that does not include the capability you enabled or the device you are testing on.
@@ -5088,6 +6621,22 @@ Push notifications are optional and requested after the first reminder is set.
 - Polymorphism lets callers use a supertype with varying behaviour.
 - Objects should be defined by behaviour, not just data.
 - Kotlin classes are `final` by default, which nudges you to design for inheritance deliberately.
+```swift
+protocol Shape { func area() -> Double }
+
+struct Circle: Shape {                                     // encapsulated field
+    private let r: Double
+    init(r: Double) { self.r = r }
+    func area() -> Double { .pi * r * r }
+}
+struct Rect: Shape {
+    private let w: Double, h: Double
+    init(w: Double, h: Double) { self.w = w; self.h = h }
+    func area() -> Double { w * h }
+}
+
+func totalArea(_ shapes: [any Shape]) -> Double { shapes.reduce(0) { $0 + $1.area() } }  // polymorphism
+```
 ```kotlin
 interface Shape { fun area(): Double }
 
@@ -5100,6 +6649,26 @@ class Rect(private val w: Double, private val h: Double) : Shape {
 
 fun totalArea(shapes: List<Shape>) = shapes.sumOf { it.area() }  // polymorphism
 ```
+```dart
+import 'dart:math';
+
+abstract class Shape { double area(); }
+
+class Circle implements Shape {                             // encapsulated field
+  Circle(this._r);
+  final double _r;
+  @override
+  double area() => pi * _r * _r;
+}
+class Rect implements Shape {
+  Rect(this._w, this._h);
+  final double _w, _h;
+  @override
+  double area() => _w * _h;
+}
+
+double totalArea(List<Shape> shapes) => shapes.fold(0, (sum, s) => sum + s.area());  // polymorphism
+```
 
 ###### Encapsulation and Visibility {p2}
 > Encapsulation bundles data with the operations on it and hides the internal representation, so the class can protect its invariants (rules that must always hold). Callers use methods rather than touching fields, which lets you change the internals without breaking them. Kotlin offers `private`, `protected`, `internal` and `public` visibility. The common mistake is exposing mutable state through public properties or getters that return mutable collections.
@@ -5109,6 +6678,7 @@ fun totalArea(shapes: List<Shape>) = shapes.sumOf { it.area() }  // polymorphism
 - `internal` limits visibility to the module, a good default for implementation classes.
 - A "tell, don't ask" design asks an object to do work instead of pulling data out of it.
 - Properties with a private setter let the class control changes: `var balance: Int private set`.
+- Swift uses `private`, `fileprivate`, `internal` (default) and `public`/`open`, with `private(set)` for read-only properties; Dart has only library-private names that start with `_`.
 | Modifier | Visible to |
 | --- | --- |
 | `private` | The class (or file for top-level) |
@@ -5116,6 +6686,26 @@ fun totalArea(shapes: List<Shape>) = shapes.sumOf { it.area() }  // polymorphism
 | `internal` | The same module |
 | `public` | Everyone (default) |
 
+```swift
+final class BankAccount {
+    private(set) var balance: Int                             // only this class can change it
+
+    init(initial: Int) {
+        precondition(initial >= 0, "Initial balance must be non-negative")
+        balance = initial
+    }
+
+    func withdraw(_ amount: Int) {
+        precondition(amount > 0)
+        precondition(amount <= balance, "Insufficient funds")   // invariant: balance >= 0
+        balance -= amount
+    }
+}
+
+let acc = BankAccount(initial: 100)
+acc.withdraw(30)
+print(acc.balance)   // 70; acc.balance = -5 does not compile
+```
 ```kotlin
 class BankAccount(initial: Int) {
     var balance: Int = initial
@@ -5136,6 +6726,28 @@ fun main() {
     println(acc.balance)   // 70; acc.balance = -5 does not compile
 }
 ```
+```dart
+class BankAccount {
+  BankAccount(int initial) : _balance = initial {
+    if (initial < 0) throw ArgumentError('Initial balance must be non-negative');
+  }
+
+  int _balance;                                               // private to this library (file)
+  int get balance => _balance;                                // read-only from outside
+
+  void withdraw(int amount) {
+    if (amount <= 0) throw ArgumentError('Amount must be positive');
+    if (amount > _balance) throw StateError('Insufficient funds');  // invariant: balance >= 0
+    _balance -= amount;
+  }
+}
+
+void main() {
+  final acc = BankAccount(100);
+  acc.withdraw(30);
+  print(acc.balance);   // 70; acc.balance = -5 does not compile
+}
+```
 
 ###### Abstraction: Interfaces and Abstract Classes {p2}
 > Abstraction lets callers depend on what something does while hiding how. In Kotlin you express it with interfaces (a contract with optional default methods) and abstract classes (a partial implementation with state). Interfaces are the default choice: a class can implement many, and they carry no state. Use an abstract class when subclasses share real state or a template of steps. The common mistake is creating an interface for every class with one implementation and no second use.
@@ -5152,6 +6764,26 @@ fun main() {
 | Constructor | No | Yes |
 | Best for | Capabilities and contracts | Shared base behaviour |
 
+```swift
+protocol Notifier {
+    func send(to: String, message: String)
+}
+extension Notifier {                                          // default implementation
+    func broadcast(users: [String], message: String) {
+        users.forEach { send(to: $0, message: message) }
+    }
+}
+
+struct EmailNotifier: Notifier {
+    func send(to: String, message: String) { print("Email to \(to): \(message)") }
+}
+
+func alertAll(_ notifier: any Notifier, users: [String]) {   // depends on abstraction
+    notifier.broadcast(users: users, message: "Maintenance tonight")
+}
+
+alertAll(EmailNotifier(), users: ["alice@example.com", "bob@example.com"])
+```
 ```kotlin
 interface Notifier {
     fun send(to: String, message: String)
@@ -5168,6 +6800,23 @@ fun alertAll(notifier: Notifier, users: List<String>) =      // depends on abstr
 
 fun main() = alertAll(EmailNotifier(), listOf("alice@example.com", "bob@example.com"))
 ```
+```dart
+abstract class Notifier {
+  void send(String to, String message);
+  void broadcast(List<String> users, String message) =>     // default implementation
+      users.forEach((u) => send(u, message));
+}
+
+class EmailNotifier extends Notifier {
+  @override
+  void send(String to, String message) => print('Email to $to: $message');
+}
+
+void alertAll(Notifier notifier, List<String> users) =>      // depends on abstraction
+    notifier.broadcast(users, 'Maintenance tonight');
+
+void main() => alertAll(EmailNotifier(), ['alice@example.com', 'bob@example.com']);
+```
 
 ###### Inheritance and When to Avoid It {p2}
 > Inheritance lets a subclass reuse and specialise a superclass and is meant to model an is-a relationship. It is the tightest form of coupling: the subclass depends on the superclass's implementation, so changes to the parent can break children (the fragile base class problem). Kotlin makes classes closed unless you mark them `open`. Use inheritance for true is-a hierarchies with a stable base; otherwise prefer composition.
@@ -5177,6 +6826,36 @@ fun main() = alertAll(EmailNotifier(), listOf("alice@example.com", "bob@example.
 - Overridable methods called from constructors can run before the subclass is initialised.
 - Sealed classes model a closed set of subtypes known at compile time.
 - If a subclass must disable or ignore parent behaviour, the hierarchy is wrong.
+- Swift classes can be subclassed unless marked `final` (structs never can); Dart classes can be extended unless marked `final`, `sealed` or `interface`.
+```swift
+class Employee {
+    let name: String
+    let baseSalary: Double
+    init(name: String, baseSalary: Double) { self.name = name; self.baseSalary = baseSalary }
+    func pay() -> Double { baseSalary }
+}
+
+final class Manager: Employee {                               // final: no further subclasses
+    private let bonus: Double
+    init(name: String, baseSalary: Double, bonus: Double) {
+        self.bonus = bonus
+        super.init(name: name, baseSalary: baseSalary)
+    }
+    override func pay() -> Double { super.pay() + bonus }     // extend parent behaviour
+}
+
+enum Result {                                                 // closed set of cases
+    case success(Int)
+    case failure(String)
+}
+
+func describe(_ r: Result) -> String {
+    switch r {                                                // exhaustive, no default needed
+    case .success(let value): return "ok \(value)"
+    case .failure(let error): return "error \(error)"
+    }
+}
+```
 ```kotlin
 open class Employee(val name: String, protected val baseSalary: Double) {
     open fun pay(): Double = baseSalary
@@ -5197,6 +6876,30 @@ fun describe(r: Result) = when (r) {                      // exhaustive, no else
     is Result.Failure -> "error ${r.error}"
 }
 ```
+```dart
+class Employee {
+  Employee(this.name, this.baseSalary);
+  final String name;
+  final double baseSalary;
+  double pay() => baseSalary;
+}
+
+class Manager extends Employee {
+  Manager(super.name, super.baseSalary, this._bonus);
+  final double _bonus;
+  @override
+  double pay() => super.pay() + _bonus;                       // extend parent behaviour
+}
+
+sealed class Result {}                                        // closed hierarchy
+class Success extends Result { Success(this.value); final int value; }
+class Failure extends Result { Failure(this.error); final String error; }
+
+String describe(Result r) => switch (r) {                    // exhaustive, no default needed
+      Success(:final value) => 'ok $value',
+      Failure(:final error) => 'error $error',
+    };
+```
 
 ###### Polymorphism: Subtype, Parametric and Ad Hoc {p2}
 > Polymorphism means one interface with many forms. Subtype polymorphism is the classic form: a call on `Shape` runs `Circle.area()` or `Rect.area()` chosen at runtime by dynamic dispatch. Generics give parametric polymorphism (`List<T>`), and overloading gives ad hoc polymorphism. Replacing type checks with polymorphic calls is the core refactoring behind open/closed design.
@@ -5212,6 +6915,19 @@ fun describe(r: Result) = when (r) {                      // exhaustive, no else
 | Parametric | `fun <T> first(l: List<T>)` | Compile time |
 | Overloading | `print(Int)` vs `print(String)` | Compile time |
 
+```swift
+protocol Animal { func sound() -> String }
+struct Dog: Animal { func sound() -> String { "Woof" } }
+struct Cat: Animal { func sound() -> String { "Meow" } }
+
+// Instead of: if a is Dog { "Woof" } else if a is Cat { "Meow" } ...
+func chorus(_ animals: [any Animal]) -> String { animals.map { $0.sound() }.joined(separator: " ") }
+
+func firstOrDefault<T>(_ items: [T], _ fallback: T) -> T { items.first ?? fallback }
+
+print(chorus([Dog(), Cat(), Dog()]))   // Woof Meow Woof
+print(firstOrDefault([], 42))          // 42
+```
 ```kotlin
 interface Animal { fun sound(): String }
 class Dog : Animal { override fun sound() = "Woof" }
@@ -5227,6 +6943,21 @@ fun main() {
     println(firstOrDefault(emptyList(), 42))       // 42
 }
 ```
+```dart
+abstract class Animal { String sound(); }
+class Dog implements Animal { @override String sound() => 'Woof'; }
+class Cat implements Animal { @override String sound() => 'Meow'; }
+
+// Instead of: if (a is Dog) 'Woof' else if (a is Cat) 'Meow' ...
+String chorus(List<Animal> animals) => animals.map((a) => a.sound()).join(' ');
+
+T firstOrDefault<T>(List<T> items, T fallback) => items.isEmpty ? fallback : items.first;
+
+void main() {
+  print(chorus([Dog(), Cat(), Dog()]));   // Woof Meow Woof
+  print(firstOrDefault(<int>[], 42));     // 42
+}
+```
 
 ##### Relationships Between Classes {p2}
 > Classes relate through association, aggregation, composition and inheritance. The type of relationship decides ownership and lifetime. This module distinguishes the relationships precisely, shows how to read them in UML, and explains why composition and delegation usually beat inheritance for reuse.
@@ -5237,6 +6968,20 @@ fun main() {
 - Delegation (`by`) in Kotlin forwards interface implementation to a member.
 - Dependencies point from the user to the used; keep them one-directional to avoid cycles.
 ? Is an `Engine` in a `Car` aggregation or composition, and why?
+```swift
+protocol Logger { func log(_ msg: String) }
+struct ConsoleLogger: Logger { func log(_ msg: String) { print(msg) } }
+
+// Composition: hold a Logger and forward to it (Swift has no `by`)
+struct OrderService: Logger {
+    private let logger: any Logger
+    init(logger: any Logger) { self.logger = logger }
+    func log(_ msg: String) { logger.log(msg) }
+    func place(id: Int) { log("Order \(id) placed") }
+}
+
+OrderService(logger: ConsoleLogger()).place(id: 7)
+```
 ```kotlin
 interface Logger { fun log(msg: String) }
 class ConsoleLogger : Logger { override fun log(msg: String) = println(msg) }
@@ -5247,6 +6992,21 @@ class OrderService(logger: Logger) : Logger by logger {
 }
 
 fun main() = OrderService(ConsoleLogger()).place(7)
+```
+```dart
+abstract class Logger { void log(String msg); }
+class ConsoleLogger implements Logger { @override void log(String msg) => print(msg); }
+
+// Composition: hold a Logger and forward to it (Dart has no `by`)
+class OrderService implements Logger {
+  OrderService(this._logger);
+  final Logger _logger;
+  @override
+  void log(String msg) => _logger.log(msg);
+  void place(int id) => log('Order $id placed');
+}
+
+void main() => OrderService(ConsoleLogger()).place(7);
 ```
 
 ###### Association, Aggregation and Composition {p2}
@@ -5263,6 +7023,17 @@ fun main() = OrderService(ConsoleLogger()).place(7)
 | Aggregation | Part outlives whole | Team - Player | Open diamond |
 | Composition | Part dies with whole | Order - OrderLine | Filled diamond |
 
+```swift
+struct Player { let name: String }                            // exists on its own
+
+struct Team { let players: [Player] }                         // aggregation: players passed in
+
+final class Order {                                           // composition: lines owned by order
+    struct OrderLine { let sku: String; let qty: Int }
+    private(set) var lines: [OrderLine] = []
+    func add(sku: String, qty: Int) { lines.append(OrderLine(sku: sku, qty: qty)) }
+}
+```
 ```kotlin
 class Player(val name: String)                                // exists on its own
 
@@ -5275,6 +7046,18 @@ class Order {                                                  // composition: l
     class OrderLine(val sku: String, val qty: Int)
 }
 ```
+```dart
+class Player { Player(this.name); final String name; }        // exists on its own
+
+class Team { Team(this.players); final List<Player> players; } // aggregation: players passed in
+
+class Order {                                                  // composition: lines owned by order
+  final _lines = <OrderLine>[];
+  List<OrderLine> get lines => List.unmodifiable(_lines);
+  void add(String sku, int qty) => _lines.add(OrderLine(sku, qty));
+}
+class OrderLine { OrderLine(this.sku, this.qty); final String sku; final int qty; }
+```
 
 ###### Composition over Inheritance and Delegation {p2}
 > Inheritance couples a subclass to its parent's internals and fixes the relationship at compile time. Composition builds behaviour by holding other objects and forwarding calls to them, which can be changed at runtime and tested with fakes. Kotlin's `by` keyword generates the forwarding for you. A classic example is a decorator: wrap an object that implements an interface to add behaviour. The common mistake is extending a class just to reuse a method, creating a false is-a.
@@ -5284,6 +7067,31 @@ class Order {                                                  // composition: l
 - Composition lets you swap collaborators at runtime (strategy pattern).
 - Decorators and wrappers add behaviour without subclass explosions.
 - Combining small interfaces with delegation gives mixin-like reuse.
+- Swift and Dart have no `by`: write the forwarding methods by hand, or share behaviour through protocol extensions (Swift) and mixins (Dart).
+```swift
+protocol Repository { func find(id: Int) -> String? }
+
+struct DbRepository: Repository {
+    func find(id: Int) -> String? { id == 1 ? "Alice" : nil }
+}
+
+// Decorator: wrap and forward to add caching without subclassing
+final class CachedRepository: Repository {
+    private let inner: any Repository
+    private var cache: [Int: String?] = [:]
+    init(inner: any Repository) { self.inner = inner }
+    func find(id: Int) -> String? {
+        if let hit = cache[id] { return hit }
+        let value = inner.find(id: id)
+        cache[id] = value
+        return value
+    }
+}
+
+let repo: any Repository = CachedRepository(inner: DbRepository())
+print(repo.find(id: 1) ?? "nil")   // Alice (computed)
+print(repo.find(id: 1) ?? "nil")   // Alice (from cache)
+```
 ```kotlin
 interface Repository { fun find(id: Int): String? }
 
@@ -5303,6 +7111,29 @@ fun main() {
     println(repo.find(1))    // Alice (from cache)
 }
 ```
+```dart
+abstract class Repository { String? find(int id); }
+
+class DbRepository implements Repository {
+  @override
+  String? find(int id) => id == 1 ? 'Alice' : null;
+}
+
+// Decorator: wrap and forward to add caching without subclassing
+class CachedRepository implements Repository {
+  CachedRepository(this._inner);
+  final Repository _inner;
+  final _cache = <int, String?>{};
+  @override
+  String? find(int id) => _cache.putIfAbsent(id, () => _inner.find(id));
+}
+
+void main() {
+  final Repository repo = CachedRepository(DbRepository());
+  print(repo.find(1));   // Alice (computed)
+  print(repo.find(1));   // Alice (from cache)
+}
+```
 
 ###### Dependencies, Coupling and Dependency Injection {p2}
 > A dependency exists when one class needs another to do its job. The question is who creates that other object. If a class constructs its collaborators with `new`/constructors, it is welded to concrete types. With dependency injection the collaborators are passed in (constructor injection is the default), so the class depends only on an interface and tests can supply fakes. A DI framework (Koin, Hilt) only automates the wiring; the principle works with plain constructors.
@@ -5312,6 +7143,25 @@ fun main() {
 - Depend on small interfaces owned by the consumer, not on the provider's concrete class.
 - Circular dependencies signal a missing abstraction or a misplaced responsibility.
 - Injection is what makes unit tests cheap: pass a fake instead of a real database or clock.
+- In UML, a dependency is a dashed arrow: the class uses another only briefly (a parameter, a local variable, a return type) without holding it as a field, which is weaker than association.
+- On iOS, injection is usually plain initialisers (or a library such as Swinject); in Flutter, constructors plus `get_it`, Provider or Riverpod play the role of Koin or Hilt.
+```swift
+import Foundation
+
+protocol Clock { func now() -> Int }
+struct SystemClock: Clock { func now() -> Int { Int(Date().timeIntervalSince1970 * 1000) } }
+struct FixedClock: Clock { let t: Int; func now() -> Int { t } }
+
+struct TokenService {                                          // dependency injected
+    let clock: any Clock
+    func isExpired(_ expiresAt: Int) -> Bool { clock.now() > expiresAt }
+}
+
+let prod = TokenService(clock: SystemClock())                  // wired at the composition root
+let test = TokenService(clock: FixedClock(t: 1_000))          // deterministic in tests
+print(test.isExpired(500))     // true
+print(test.isExpired(2_000))   // false
+```
 ```kotlin
 interface Clock { fun now(): Long }
 class SystemClock : Clock { override fun now() = System.currentTimeMillis() }
@@ -5328,6 +7178,178 @@ fun main() {
     println(test.isExpired(2_000))  // false
 }
 ```
+```dart
+abstract class Clock { int now(); }
+class SystemClock implements Clock { @override int now() => DateTime.now().millisecondsSinceEpoch; }
+class FixedClock implements Clock { FixedClock(this.t); final int t; @override int now() => t; }
+
+class TokenService {                                           // dependency injected
+  TokenService(this._clock);
+  final Clock _clock;
+  bool isExpired(int expiresAt) => _clock.now() > expiresAt;
+}
+
+void main() {
+  final prod = TokenService(SystemClock());                    // wired at the composition root
+  final test = TokenService(FixedClock(1000));                 // deterministic in tests
+  print(test.isExpired(500));    // true
+  print(test.isExpired(2000));   // false
+}
+```
+
+###### Generalization and Specialization {p2}
+> Generalization and specialization are two views of the same is-a relationship. Generalization works bottom-up: you notice that `Car` and `Motorcycle` share a plate number, a wheel count and a way to describe themselves, and lift that into a more general `Vehicle`. Specialization works top-down: starting from `Vehicle`, you derive a more specific subtype that adds or refines behaviour. In UML both are drawn as a solid line with a hollow triangle pointing at the general class. Done well it removes duplication and lets callers work with the general type; the common mistake is forcing unrelated classes under a shared parent just to reuse a method.
+- Generalization: find fields and methods repeated across classes and move them into a shared supertype.
+- Specialization: derive a subtype that adds data or behaviour, or overrides a general step.
+- Every subtype must truly be a kind of the supertype and keep its contract (see Liskov substitution).
+- The general type can be an abstract class (shared state and code) or an interface or protocol (shared capability only).
+- Keep the general type small and stable: it is the class the whole hierarchy depends on.
+- UML: solid line with a hollow triangle at the general end; realization uses a dashed line instead.
+| Direction | Starts from | Produces | Question to ask |
+| --- | --- | --- | --- |
+| Generalization | Several concrete classes | A shared supertype | What do these have in common? |
+| Specialization | One general class | A more specific subtype | What does this case add or change? |
+? Is a mutable `Square` a sound specialization of a mutable `Rectangle`? Why or why not?
+```swift
+// Generalization: Car and Motorcycle shared these, so they moved up into Vehicle
+class Vehicle {
+    let plate: String
+    let wheels: Int
+    init(plate: String, wheels: Int) { self.plate = plate; self.wheels = wheels }
+    func describe() -> String { "\(plate) has \(wheels) wheels" }
+    func maxSpeed() -> Int { fatalError("Subclasses must override") }   // Swift has no abstract classes
+}
+
+// Specialization: each subtype adds or refines behaviour
+final class Car: Vehicle {
+    init(plate: String) { super.init(plate: plate, wheels: 4) }
+    override func maxSpeed() -> Int { 180 }
+}
+final class Motorcycle: Vehicle {
+    init(plate: String) { super.init(plate: plate, wheels: 2) }
+    override func maxSpeed() -> Int { 140 }
+    func wheelie() { print("\(plate) pops a wheelie") }
+}
+
+let fleet: [Vehicle] = [Car(plate: "B 1234 XY"), Motorcycle(plate: "D 5678 ZZ")]
+fleet.forEach { print("\($0.describe()), max \($0.maxSpeed()) km/h") }
+```
+```kotlin
+// Generalization: Car and Motorcycle shared these, so they moved up into Vehicle
+abstract class Vehicle(val plate: String, val wheels: Int) {
+    fun describe() = "$plate has $wheels wheels"
+    abstract fun maxSpeed(): Int
+}
+
+// Specialization: each subtype adds or refines behaviour
+class Car(plate: String) : Vehicle(plate, 4) {
+    override fun maxSpeed() = 180
+}
+class Motorcycle(plate: String) : Vehicle(plate, 2) {
+    override fun maxSpeed() = 140
+    fun wheelie() = println("$plate pops a wheelie")
+}
+
+fun main() {
+    val fleet: List<Vehicle> = listOf(Car("B 1234 XY"), Motorcycle("D 5678 ZZ"))
+    fleet.forEach { println("${it.describe()}, max ${it.maxSpeed()} km/h") }
+}
+```
+```dart
+// Generalization: Car and Motorcycle shared these, so they moved up into Vehicle
+abstract class Vehicle {
+  Vehicle(this.plate, this.wheels);
+  final String plate;
+  final int wheels;
+  String describe() => '$plate has $wheels wheels';
+  int maxSpeed();
+}
+
+// Specialization: each subtype adds or refines behaviour
+class Car extends Vehicle {
+  Car(String plate) : super(plate, 4);
+  @override
+  int maxSpeed() => 180;
+}
+class Motorcycle extends Vehicle {
+  Motorcycle(String plate) : super(plate, 2);
+  @override
+  int maxSpeed() => 140;
+  void wheelie() => print('$plate pops a wheelie');
+}
+
+void main() {
+  final List<Vehicle> fleet = [Car('B 1234 XY'), Motorcycle('D 5678 ZZ')];
+  for (final v in fleet) {
+    print('${v.describe()}, max ${v.maxSpeed()} km/h');
+  }
+}
+```
+
+###### Realization: Implementing an Interface {p2}
+> Realization (also called implementation) is the relationship between an interface, which is only a contract, and a class that fulfils it by providing every operation the interface declares. Unlike generalization, nothing is inherited except obligations, so one class can realise several interfaces and completely unrelated classes can realise the same one. In UML it is a dashed line with a hollow triangle pointing at the interface. Realization is what makes polymorphism without inheritance, dependency inversion and test fakes possible. The common mistake is confusing it with inheritance and expecting shared state from an interface.
+- Kotlin writes `class CsvFormatter : Formatter`, Swift declares conformance `struct CsvFormatter: Formatter`, Dart writes `class CsvFormatter implements Formatter`.
+- The compiler checks that every required member is implemented.
+- A class can realise many interfaces, each describing one role it plays.
+- Unrelated classes that realise one interface are interchangeable wherever that interface is expected.
+- Default methods (Kotlin interface bodies, Swift protocol extensions) are conveniences, not shared state.
+- In Dart every class also defines an implicit interface, so `implements` works with any class but requires all its members again.
+| Relationship | What is shared | UML notation |
+| --- | --- | --- |
+| Generalization | State and behaviour | Solid line, hollow triangle |
+| Realization | Only the contract | Dashed line, hollow triangle |
+? Why can a class realise many interfaces but extend only one class?
+```swift
+protocol Formatter { func format(_ rows: [String]) -> String }
+
+struct CsvFormatter: Formatter {                                // realises Formatter
+    func format(_ rows: [String]) -> String { rows.joined(separator: ",") }
+}
+struct JsonFormatter: Formatter {                               // unrelated type, same contract
+    func format(_ rows: [String]) -> String { "[" + rows.map { "\"\($0)\"" }.joined(separator: ",") + "]" }
+}
+
+func save(_ formatter: any Formatter) { print(formatter.format(["a", "b"])) }
+
+save(CsvFormatter())    // a,b
+save(JsonFormatter())   // ["a","b"]
+```
+```kotlin
+interface Formatter { fun format(rows: List<String>): String }
+
+class CsvFormatter : Formatter {                                // realises Formatter
+    override fun format(rows: List<String>) = rows.joinToString(",")
+}
+class JsonFormatter : Formatter {                               // unrelated class, same contract
+    override fun format(rows: List<String>) = rows.joinToString(",", "[", "]") { "\"$it\"" }
+}
+
+fun save(formatter: Formatter) = println(formatter.format(listOf("a", "b")))
+
+fun main() {
+    save(CsvFormatter())    // a,b
+    save(JsonFormatter())   // ["a","b"]
+}
+```
+```dart
+abstract class Formatter { String format(List<String> rows); }
+
+class CsvFormatter implements Formatter {                       // realises Formatter
+  @override
+  String format(List<String> rows) => rows.join(',');
+}
+class JsonFormatter implements Formatter {                      // unrelated class, same contract
+  @override
+  String format(List<String> rows) => '[${rows.map((r) => '"$r"').join(',')}]';
+}
+
+void save(Formatter formatter) => print(formatter.format(['a', 'b']));
+
+void main() {
+  save(CsvFormatter());    // a,b
+  save(JsonFormatter());   // ["a","b"]
+}
+```
 
 ##### Software Design Principles {p2}
 > General principles complement SOLID: DRY, KISS, YAGNI and the notions of cohesion and coupling. They keep code simple and changeable. This module explains how to apply each with judgement, because each can be misused: DRY into bad abstractions, KISS into oversimplification, YAGNI into ignoring known needs.
@@ -5337,6 +7359,17 @@ fun main() {
 - High cohesion: a class has related responsibilities.
 - Low coupling: depend on abstractions and minimise knowledge of others.
 - Tools of the trade: small functions, meaningful names, tests that make refactoring safe.
+```swift
+// Tightly coupled
+final class ReportBad { private let db = MySqlDatabase() }
+
+// Loosely coupled: depends on an abstraction, injected from outside
+protocol Database { func query(_ sql: String) -> [String] }
+struct Report {
+    let db: any Database
+    func run() -> [String] { db.query("SELECT 1") }
+}
+```
 ```kotlin
 // Tightly coupled
 class ReportBad { private val db = MySqlDatabase() }
@@ -5345,6 +7378,18 @@ class ReportBad { private val db = MySqlDatabase() }
 interface Database { fun query(sql: String): List<String> }
 class Report(private val db: Database) {
     fun run() = db.query("SELECT 1")
+}
+```
+```dart
+// Tightly coupled
+class ReportBad { final _db = MySqlDatabase(); }
+
+// Loosely coupled: depends on an abstraction, injected from outside
+abstract class Database { List<String> query(String sql); }
+class Report {
+  Report(this._db);
+  final Database _db;
+  List<String> run() => _db.query('SELECT 1');
 }
 ```
 
@@ -5362,6 +7407,19 @@ class Report(private val db: Database) {
 | KISS | Simplest working design | Ignoring genuinely complex needs |
 | YAGNI | No speculative features | Ignoring known requirements |
 
+```swift
+// Real duplication of knowledge: the VAT rate appears in three places
+func priceWithVat1(_ p: Double) -> Double { p * 1.11 }
+func priceWithVat2(_ p: Double) -> Double { p * 1.11 }
+
+// DRY: a single source of truth
+private let vatRate = 0.11
+func withVat(_ price: Double) -> Double { price * (1 + vatRate) }
+
+// Accidental duplication: same shape, different reasons to change. Keep separate.
+func isValidUsername(_ s: String) -> Bool { (3...20).contains(s.count) }
+func isValidProductCode(_ s: String) -> Bool { (3...20).contains(s.count) }
+```
 ```kotlin
 // Real duplication of knowledge: the VAT rate appears in three places
 fun priceWithVat1(p: Double) = p * 1.11
@@ -5374,6 +7432,19 @@ fun withVat(price: Double) = price * (1 + VAT_RATE)
 // Accidental duplication: same shape, different reasons to change. Keep separate.
 fun isValidUsername(s: String) = s.length in 3..20
 fun isValidProductCode(s: String) = s.length in 3..20
+```
+```dart
+// Real duplication of knowledge: the VAT rate appears in three places
+double priceWithVat1(double p) => p * 1.11;
+double priceWithVat2(double p) => p * 1.11;
+
+// DRY: a single source of truth
+const _vatRate = 0.11;
+double withVat(double price) => price * (1 + _vatRate);
+
+// Accidental duplication: same shape, different reasons to change. Keep separate.
+bool isValidUsername(String s) => s.length >= 3 && s.length <= 20;
+bool isValidProductCode(String s) => s.length >= 3 && s.length <= 20;
 ```
 
 ###### Cohesion and Coupling {p2}
@@ -5389,6 +7460,21 @@ fun isValidProductCode(s: String) = s.length in 3..20
 | Cohesion | Focused, easy to name | God class, "Utils" |
 | Coupling | Hard to change, hard to test | Independent, replaceable |
 
+```swift
+// Train wreck: caller knows the structure of three objects
+let city = order.customer.address.city
+
+// Law of Demeter: ask the object that knows
+struct Order {
+    private let customer: Customer
+    func shippingCity() -> String { customer.city() }
+}
+struct Customer {
+    private let address: Address
+    func city() -> String { address.city }
+}
+struct Address { let city: String }
+```
 ```kotlin
 // Train wreck: caller knows the structure of three objects
 val city = order.customer.address.city
@@ -5400,6 +7486,23 @@ class Order(private val customer: Customer) {
 class Customer(private val address: Address) { fun city() = address.city }
 class Address(val city: String)
 ```
+```dart
+// Train wreck: caller knows the structure of three objects
+final city = order.customer.address.city;
+
+// Law of Demeter: ask the object that knows
+class Order {
+  Order(this._customer);
+  final Customer _customer;
+  String shippingCity() => _customer.city();
+}
+class Customer {
+  Customer(this._address);
+  final Address _address;
+  String city() => _address.city;
+}
+class Address { Address(this.city); final String city; }
+```
 
 ###### Code Smells and Refactoring Toward Design {p2}
 > Design problems show up as code smells: rigidity (one change needs many edits), fragility (changes break unrelated parts), immobility (cannot reuse) and viscosity (hacks are easier than good design). Specific smells map to principles: a God class breaks single responsibility, a long `when` on type breaks open/closed, an overridden method that throws breaks Liskov. Refactoring changes structure without changing behaviour, and only tests make it safe.
@@ -5409,6 +7512,7 @@ class Address(val city: String)
 - Introduce parameter object tames long parameter lists.
 - Replace inheritance with delegation fixes false is-a relationships.
 - Refactor when you must change the code, not as a separate big rewrite.
+- Design principles matter because requirements keep changing: without them code drifts into rigid, fragile and immobile designs where every change gets slower and riskier.
 | Smell | Symptom | Principle at stake |
 | --- | --- | --- |
 | God class | One class does everything | Single responsibility |
@@ -5417,6 +7521,18 @@ class Address(val city: String)
 | Fat interface | Empty or unused methods | Interface segregation |
 | `new` inside logic | Cannot test or swap | Dependency inversion |
 
+```swift
+// Before: parameter list grows with every feature
+func createUser(name: String, email: String, age: Int, country: String, newsletter: Bool) {}
+
+// After: introduce parameter object
+struct NewUser {
+    let name: String, email: String, age: Int
+    let country: String
+    var newsletter: Bool = false
+}
+func createUser(_ user: NewUser) { /* ... */ }
+```
 ```kotlin
 // Before: parameter list grows with every feature
 fun createUser(name: String, email: String, age: Int, country: String, newsletter: Boolean) {}
@@ -5428,6 +7544,21 @@ data class NewUser(
 )
 fun createUser(user: NewUser) { /* ... */ }
 ```
+```dart
+// Before: parameter list grows with every feature
+// void createUser(String name, String email, int age, String country, bool newsletter) {}
+
+// After: introduce parameter object
+class NewUser {
+  const NewUser({required this.name, required this.email, required this.age,
+      required this.country, this.newsletter = false});
+  final String name, email;
+  final int age;
+  final String country;
+  final bool newsletter;
+}
+void createUser(NewUser user) { /* ... */ }
+```
 
 ##### SOLID Principles {p2}
 > S, O, L, I and D: single responsibility, open/closed, Liskov substitution, interface segregation and dependency inversion. Together they yield code that is easy to extend and test. Each sub-topic below pairs the principle with the smell it removes and a before-and-after example. Remember that they are heuristics: apply them when change pressure shows up.
@@ -5438,6 +7569,21 @@ fun createUser(user: NewUser) { /* ... */ }
 - **D**: high-level modules depend on abstractions, not concrete details.
 - The principles reinforce each other: DIP and ISP supply the abstractions that OCP and LSP rely on.
 ? How would you refactor a `PaymentProcessor` with an `if` per payment method to satisfy OCP?
+```swift
+// OCP + DIP: add a new method by adding a type, no edits to the processor
+protocol PaymentMethod { func pay(_ amount: Double) -> Bool }
+struct Card: PaymentMethod { func pay(_ amount: Double) -> Bool { true } }
+struct Wallet: PaymentMethod { func pay(_ amount: Double) -> Bool { amount < 100 } }
+
+struct Checkout {                                            // depends on abstraction
+    let method: any PaymentMethod
+    func complete(_ total: Double) -> Bool { method.pay(total) }
+}
+
+// LSP violation example to avoid:
+class Bird { func fly() {} }
+final class Penguin: Bird { override func fly() { fatalError("Penguins cannot fly") } }
+```
 ```kotlin
 // OCP + DIP: add a new method by adding a class, no edits to the processor
 interface PaymentMethod { fun pay(amount: Double): Boolean }
@@ -5452,6 +7598,22 @@ class Checkout(private val method: PaymentMethod) {   // depends on abstraction
 open class Bird { open fun fly() {} }
 class Penguin : Bird() { override fun fly() = throw UnsupportedOperationException() }
 ```
+```dart
+// OCP + DIP: add a new method by adding a class, no edits to the processor
+abstract class PaymentMethod { bool pay(double amount); }
+class Card implements PaymentMethod { @override bool pay(double amount) => true; }
+class Wallet implements PaymentMethod { @override bool pay(double amount) => amount < 100; }
+
+class Checkout {                                             // depends on abstraction
+  Checkout(this._method);
+  final PaymentMethod _method;
+  bool complete(double total) => _method.pay(total);
+}
+
+// LSP violation example to avoid:
+class Bird { void fly() {} }
+class Penguin extends Bird { @override void fly() => throw UnsupportedError('Penguins cannot fly'); }
+```
 
 ###### Single Responsibility Principle {p2}
 > A class should have one reason to change, meaning it serves one actor or concern. A class that formats a report, queries the database and sends email changes whenever any of those three concerns changes, and each change risks breaking the others. Splitting it into focused classes makes each easier to name, test and reuse. The common mistake is reading "one responsibility" as "one method"; a responsibility is a cohesive reason to change, not a size limit.
@@ -5461,6 +7623,26 @@ class Penguin : Bird() { override fun fly() = throw UnsupportedOperationExceptio
 - Split along reasons to change, not simply to shrink the class.
 - Smaller classes need composing; the orchestrator can be a thin service.
 - Too much splitting produces anaemic fragments; keep related behaviour together.
+```swift
+// Before: three reasons to change (rules, storage, notification)
+struct InvoiceBad {
+    let items: [Double]
+    func total() -> Double { items.reduce(0, +) }
+    func save() { print("INSERT INTO invoices ...") }
+    func email() { print("Sending email ...") }
+}
+
+// After: one responsibility each
+struct Invoice { let items: [Double]; func total() -> Double { items.reduce(0, +) } }
+struct InvoiceRepository { func save(_ inv: Invoice) { print("INSERT INTO invoices ...") } }
+struct InvoiceMailer { func send(_ inv: Invoice) { print("Emailing total \(inv.total())") } }
+
+struct InvoiceService {
+    let repo: InvoiceRepository
+    let mailer: InvoiceMailer
+    func process(_ inv: Invoice) { repo.save(inv); mailer.send(inv) }
+}
+```
 ```kotlin
 // Before: three reasons to change (rules, storage, notification)
 class InvoiceBad(private val items: List<Double>) {
@@ -5481,6 +7663,32 @@ class InvoiceService(
     fun process(inv: Invoice) { repo.save(inv); mailer.send(inv) }
 }
 ```
+```dart
+// Before: three reasons to change (rules, storage, notification)
+class InvoiceBad {
+  InvoiceBad(this.items);
+  final List<double> items;
+  double total() => items.fold(0, (a, b) => a + b);
+  void save() => print('INSERT INTO invoices ...');
+  void email() => print('Sending email ...');
+}
+
+// After: one responsibility each
+class Invoice {
+  Invoice(this.items);
+  final List<double> items;
+  double total() => items.fold(0, (a, b) => a + b);
+}
+class InvoiceRepository { void save(Invoice inv) => print('INSERT INTO invoices ...'); }
+class InvoiceMailer { void send(Invoice inv) => print('Emailing total ${inv.total()}'); }
+
+class InvoiceService {
+  InvoiceService(this._repo, this._mailer);
+  final InvoiceRepository _repo;
+  final InvoiceMailer _mailer;
+  void process(Invoice inv) { _repo.save(inv); _mailer.send(inv); }
+}
+```
 
 ###### Open/Closed Principle {p2}
 > Software entities should be open for extension but closed for modification: you add new behaviour by writing new code, not by editing tested code. The usual violation is a `when` or `if` chain on a type or kind that must be edited for every new case. Putting the variation behind an interface (strategy) or a sealed type lets you add a class instead. Note that it does not mean never touching code; it means arranging the design so the common axis of change needs no edits.
@@ -5490,6 +7698,27 @@ class InvoiceService(
 - Use the strategy pattern or a list of rules injected into the class.
 - Do not add extension points speculatively; wait until the second variation appears.
 - Existing tests keep passing because you did not modify the tested code.
+```swift
+// Before: edit this function for every new discount
+func discountBad(_ type: String, _ price: Double) -> Double {
+    switch type {
+    case "regular": return price
+    case "member": return price * 0.9
+    default: fatalError("Unknown")
+    }
+}
+
+// After: add a type, leave the rest alone
+protocol DiscountPolicy { func apply(_ price: Double) -> Double }
+struct Regular: DiscountPolicy { func apply(_ price: Double) -> Double { price } }
+struct Member: DiscountPolicy { func apply(_ price: Double) -> Double { price * 0.9 } }
+struct BlackFriday: DiscountPolicy { func apply(_ price: Double) -> Double { price * 0.7 } }  // new, no edits elsewhere
+
+struct Cart {
+    let policy: any DiscountPolicy
+    func total(_ price: Double) -> Double { policy.apply(price) }
+}
+```
 ```kotlin
 // Before: edit this function for every new discount
 fun discountBad(type: String, price: Double) = when (type) {
@@ -5508,6 +7737,26 @@ class Cart(private val policy: DiscountPolicy) {
     fun total(price: Double) = policy.apply(price)
 }
 ```
+```dart
+// Before: edit this function for every new discount
+double discountBad(String type, double price) => switch (type) {
+      'regular' => price,
+      'member' => price * 0.9,
+      _ => throw ArgumentError('Unknown'),
+    };
+
+// After: add a class, leave the rest alone
+abstract class DiscountPolicy { double apply(double price); }
+class Regular implements DiscountPolicy { @override double apply(double price) => price; }
+class Member implements DiscountPolicy { @override double apply(double price) => price * 0.9; }
+class BlackFriday implements DiscountPolicy { @override double apply(double price) => price * 0.7; }  // new, no edits elsewhere
+
+class Cart {
+  Cart(this._policy);
+  final DiscountPolicy _policy;
+  double total(double price) => _policy.apply(price);
+}
+```
 
 ###### Liskov Substitution Principle {p2}
 > Objects of a subtype must be usable anywhere the supertype is expected without surprising the caller. Subtypes may do more but must not demand more or promise less: no stronger preconditions, no weaker postconditions, no broken invariants, no new exceptions. The classic case is a `Square` extending `Rectangle`: setting width then height behaves differently than callers of `Rectangle` expect. A subclass that throws `UnsupportedOperationException` or ignores a method is a red flag that the hierarchy is wrong.
@@ -5524,6 +7773,22 @@ class Cart(private val policy: DiscountPolicy) {
 | Invariants preserved | Subtype allows state the parent forbids |
 | No surprising exceptions | Override throws `UnsupportedOperationException` |
 
+```swift
+// Violation: Penguin cannot honour Bird's contract
+class Bird { func fly() { print("Flying") } }
+final class Penguin: Bird { override func fly() { fatalError("Unsupported") } }
+
+// Fix: model the capability separately
+protocol Bird2 { func eat() }
+protocol Flyer { func fly() }
+struct Sparrow: Bird2, Flyer {
+    func eat() { print("Eating") }
+    func fly() { print("Flying") }
+}
+struct Penguin2: Bird2 { func eat() { print("Eating fish") } }
+
+func migrate(_ flyers: [any Flyer]) { flyers.forEach { $0.fly() } }   // safe: only real flyers
+```
 ```kotlin
 // Violation: Penguin cannot honour Bird's contract
 open class Bird { open fun fly() = println("Flying") }
@@ -5540,6 +7805,22 @@ class Penguin2 : Bird2 { override fun eat() = println("Eating fish") }
 
 fun migrate(flyers: List<Flyer>) = flyers.forEach { it.fly() }   // safe: only real flyers
 ```
+```dart
+// Violation: Penguin cannot honour Bird's contract
+class Bird { void fly() => print('Flying'); }
+class Penguin extends Bird { @override void fly() => throw UnsupportedError('Unsupported'); }
+
+// Fix: model the capability separately
+abstract class Bird2 { void eat(); }
+abstract class Flyer { void fly(); }
+class Sparrow implements Bird2, Flyer {
+  @override void eat() => print('Eating');
+  @override void fly() => print('Flying');
+}
+class Penguin2 implements Bird2 { @override void eat() => print('Eating fish'); }
+
+void migrate(List<Flyer> flyers) => flyers.forEach((f) => f.fly());   // safe: only real flyers
+```
 
 ###### Interface Segregation Principle {p2}
 > Clients should not be forced to depend on methods they do not use. A fat interface with many unrelated methods makes every implementer provide all of them (often as empty stubs) and forces clients to recompile or change when unrelated methods change. Split it into small, role-focused interfaces, and let a class implement several. Kotlin's ability to implement multiple interfaces and to define small function types makes this cheap.
@@ -5549,6 +7830,27 @@ fun migrate(flyers: List<Flyer>) = flyers.forEach { it.fly() }   // safe: only r
 - A function type or single-method interface is the smallest possible interface.
 - A class can implement many small interfaces to offer a rich API without a fat one.
 - Splitting also helps tests: fake only the narrow interface a unit uses.
+```swift
+// Before: every worker must implement everything
+protocol Worker { func work(); func eat(); func sleep() }
+struct Robot: Worker {
+    func work() { print("Working") }
+    func eat() {}      // meaningless
+    func sleep() {}    // meaningless
+}
+
+// After: segregated roles
+protocol Workable { func work() }
+protocol Feedable { func eat() }
+
+struct Human: Workable, Feedable {
+    func work() { print("Working") }
+    func eat() { print("Eating") }
+}
+struct Robot2: Workable { func work() { print("Working") } }
+
+func runShift(_ workers: [any Workable]) { workers.forEach { $0.work() } }   // needs only Workable
+```
 ```kotlin
 // Before: every worker must implement everything
 interface Worker { fun work(); fun eat(); fun sleep() }
@@ -5570,6 +7872,27 @@ class Robot2 : Workable { override fun work() = println("Working") }
 
 fun runShift(workers: List<Workable>) = workers.forEach { it.work() }   // needs only Workable
 ```
+```dart
+// Before: every worker must implement everything
+abstract class Worker { void work(); void eat(); void sleep(); }
+class Robot implements Worker {
+  @override void work() => print('Working');
+  @override void eat() {}      // meaningless
+  @override void sleep() {}    // meaningless
+}
+
+// After: segregated roles
+abstract class Workable { void work(); }
+abstract class Feedable { void eat(); }
+
+class Human implements Workable, Feedable {
+  @override void work() => print('Working');
+  @override void eat() => print('Eating');
+}
+class Robot2 implements Workable { @override void work() => print('Working'); }
+
+void runShift(List<Workable> workers) => workers.forEach((w) => w.work());   // needs only Workable
+```
 
 ###### Dependency Inversion Principle {p2}
 > High-level policy (business rules) should not depend on low-level details (databases, HTTP, files); both should depend on abstractions. The abstraction is owned by the high-level module and the low-level detail implements it, so the dependency arrow is inverted compared with naive layering. This makes the core logic testable with fakes and lets you replace infrastructure without touching rules. It is related to, but different from, dependency injection: DIP is the design rule, DI is a technique for supplying the implementation.
@@ -5579,6 +7902,29 @@ fun runShift(workers: List<Workable>) = workers.forEach { it.work() }   // needs
 - Fakes and in-memory implementations make tests fast and deterministic.
 - Avoid leaking details through the abstraction (SQL types, HTTP codes) in the interface.
 - Do not invent an interface for stable, simple dependencies such as `String` or `List`.
+```swift
+// High-level policy owns the abstraction
+protocol UserRepository {
+    func findEmail(id: Int) -> String?
+}
+
+struct WelcomeService {                                       // depends on abstraction
+    let users: any UserRepository
+    func message(id: Int) -> String { users.findEmail(id: id).map { "Welcome, \($0)" } ?? "Unknown user" }
+}
+
+// Low-level detail implements it
+struct SqlUserRepository: UserRepository {
+    func findEmail(id: Int) -> String? { id == 1 ? "alice@example.com" : nil }  // imagine SQL here
+}
+struct FakeUserRepository: UserRepository {
+    let data: [Int: String]
+    func findEmail(id: Int) -> String? { data[id] }
+}
+
+print(WelcomeService(users: SqlUserRepository()).message(id: 1))                          // production wiring
+print(WelcomeService(users: FakeUserRepository(data: [7: "bob@example.com"])).message(id: 7)) // test wiring
+```
 ```kotlin
 // High-level policy owns the abstraction
 interface UserRepository {
@@ -5602,6 +7948,38 @@ fun main() {
     println(WelcomeService(FakeUserRepository(mapOf(7 to "bob@example.com"))).message(7)) // test wiring
 }
 ```
+```dart
+// High-level policy owns the abstraction
+abstract class UserRepository {
+  String? findEmail(int id);
+}
+
+class WelcomeService {                                        // depends on abstraction
+  WelcomeService(this._users);
+  final UserRepository _users;
+  String message(int id) {
+    final email = _users.findEmail(id);
+    return email == null ? 'Unknown user' : 'Welcome, $email';
+  }
+}
+
+// Low-level detail implements it
+class SqlUserRepository implements UserRepository {
+  @override
+  String? findEmail(int id) => id == 1 ? 'alice@example.com' : null;  // imagine SQL here
+}
+class FakeUserRepository implements UserRepository {
+  FakeUserRepository(this._data);
+  final Map<int, String> _data;
+  @override
+  String? findEmail(int id) => _data[id];
+}
+
+void main() {
+  print(WelcomeService(SqlUserRepository()).message(1));                        // production wiring
+  print(WelcomeService(FakeUserRepository({7: 'bob@example.com'})).message(7)); // test wiring
+}
+```
 
 ###### Applying SOLID Together: Refactoring an Order Service {p2}
 > The principles are most useful combined on a real problem. Take an `OrderProcessor` that checks stock, charges a card, writes to a database and sends email in one class with an `if` per payment type. Single responsibility splits the tasks, open/closed and Liskov turn payment types into interchangeable strategies, interface segregation keeps each collaborator narrow, and dependency inversion lets the processor depend only on abstractions. The result is easy to extend and to test with fakes.
@@ -5618,6 +7996,36 @@ fun main() {
 | One huge interface for all tasks | ISP | Small role interfaces |
 | Constructs `MySqlDatabase` directly | DIP | Inject `OrderRepository` |
 
+```swift
+protocol PaymentMethod { func charge(_ amount: Double) -> Bool }
+protocol OrderRepository { func save(id: Int, total: Double) }
+protocol Notifier { func confirm(id: Int) }
+
+struct OrderProcessor {
+    let payment: any PaymentMethod
+    let repo: any OrderRepository
+    let notifier: any Notifier
+
+    func process(id: Int, total: Double) -> Bool {
+        guard payment.charge(total) else { return false }
+        repo.save(id: id, total: total)
+        notifier.confirm(id: id)
+        return true
+    }
+}
+
+// Test with fakes: no database, no network
+struct AlwaysOk: PaymentMethod { func charge(_ amount: Double) -> Bool { true } }
+final class MemoryRepo: OrderRepository {
+    var saved: [Int: Double] = [:]
+    func save(id: Int, total: Double) { saved[id] = total }
+}
+struct NoopNotifier: Notifier { func confirm(id: Int) {} }
+
+let repo = MemoryRepo()
+print(OrderProcessor(payment: AlwaysOk(), repo: repo, notifier: NoopNotifier()).process(id: 1, total: 50))  // true
+print(repo.saved)                                                                                      // [1: 50.0]
+```
 ```kotlin
 interface PaymentMethod { fun charge(amount: Double): Boolean }
 interface OrderRepository { fun save(id: Int, total: Double) }
@@ -5648,6 +8056,40 @@ fun main() {
     val repo = MemoryRepo()
     println(OrderProcessor(AlwaysOk(), repo, NoopNotifier()).process(1, 50.0))  // true
     println(repo.saved)                                                         // {1=50.0}
+}
+```
+```dart
+abstract class PaymentMethod { bool charge(double amount); }
+abstract class OrderRepository { void save(int id, double total); }
+abstract class Notifier { void confirm(int id); }
+
+class OrderProcessor {
+  OrderProcessor(this._payment, this._repo, this._notifier);
+  final PaymentMethod _payment;
+  final OrderRepository _repo;
+  final Notifier _notifier;
+
+  bool process(int id, double total) {
+    if (!_payment.charge(total)) return false;
+    _repo.save(id, total);
+    _notifier.confirm(id);
+    return true;
+  }
+}
+
+// Test with fakes: no database, no network
+class AlwaysOk implements PaymentMethod { @override bool charge(double amount) => true; }
+class MemoryRepo implements OrderRepository {
+  final saved = <int, double>{};
+  @override
+  void save(int id, double total) => saved[id] = total;
+}
+class NoopNotifier implements Notifier { @override void confirm(int id) {} }
+
+void main() {
+  final repo = MemoryRepo();
+  print(OrderProcessor(AlwaysOk(), repo, NoopNotifier()).process(1, 50.0));  // true
+  print(repo.saved);                                                         // {1: 50.0}
 }
 ```
 
@@ -5707,6 +8149,53 @@ print(invoice.total) // 222.0
 var scores = [3, 1, 2]
 scores.sort()               // mutates
 let ranked = scores.sorted(by: >) // returns a new array
+```
+
+###### Code Style: Formatting, Whitespace and Organization {p3}
+> A style guide is the team's agreement on how code looks, so every file reads the same and reviews focus on behaviour, not formatting. Teams usually adopt a published Swift style guide and adjust it, covering naming, formatting, spacing and file organization. Formatting rules include 4-space indentation, opening braces on the same line, one statement per line and a line-length limit. Horizontal whitespace rules put a space after a colon in type annotations and dictionaries (`let x: Int`, `["a": 1]`), spaces around binary operators and none inside parentheses. Organization means one main type per file, `// MARK: -` sections, and protocol conformances in separate extensions. Mixing styles across a codebase creates noisy diffs and merge conflicts, which is why the rules are enforced by tools rather than memory.
+- Pick one published style guide as a base and document deviations
+- Indent with 4 spaces; keep lines under about 120 characters
+- Colons attach to the left: `name: String`, `[String: Int]`; ternary and operators have spaces on both sides
+- Prefer trailing closures and omit `self.` unless required
+- Order a type's members: properties, initializers, lifecycle, public methods, private helpers
+- Put each protocol conformance in its own `extension` with a `// MARK: - ProtocolName` comment
+- Remove unused code and commented-out blocks instead of keeping them "just in case"
+| Rule | Prefer | Avoid |
+| --- | --- | --- |
+| Type annotation | `let count: Int` | `let count:Int` |
+| Dictionary literal | `["id": 1]` | `["id" : 1]` |
+| Operators | `a + b` | `a+b` |
+| Braces | `if ok {` | `if ok\n{` |
+? Why are protocol conformances placed in separate extensions?
+```swift
+import UIKit
+
+final class MealListViewController: UIViewController {
+
+    // MARK: - Properties
+    private let tableView = UITableView()
+    private var meals: [String] = []
+
+    // MARK: - Lifecycle
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.dataSource = self
+        meals = ["Soup", "Salad"]
+    }
+}
+
+// MARK: - UITableViewDataSource
+extension MealListViewController: UITableViewDataSource {
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        meals.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        cell.textLabel?.text = meals[indexPath.row]
+        return cell
+    }
+}
 ```
 
 ###### Small Functions, Guard and Early Exit {p3}
@@ -5808,6 +8297,76 @@ do {
 } catch {
     print("Unexpected: \(error)")
 }
+```
+
+###### Installing Libraries: SPM, CocoaPods and Carthage {p3}
+> Third-party libraries such as linters, networking or reactive frameworks are added through a dependency manager rather than by copying source files. Swift Package Manager is built into Xcode and Swift: you add a package URL and a version rule, and Xcode resolves and builds it, recording exact versions in `Package.resolved`. CocoaPods uses a `Podfile`, runs `pod install` and generates an `.xcworkspace` that integrates the pods. Carthage reads a `Cartfile`, builds the dependencies into binary frameworks (XCFrameworks) and leaves integration to you, so it changes the project the least. Whatever you use, commit the lock file so every machine builds the same versions; the common mistake with CocoaPods is opening the `.xcodeproj` instead of the workspace.
+- SPM: File > Add Package Dependencies, or `dependencies:` in `Package.swift`
+- Version rules: up to next major (`from: "5.0.0"`), exact, branch or revision
+- CocoaPods: `pod init`, edit the `Podfile`, `pod install`, then open the `.xcworkspace`
+- Carthage: `carthage update --use-xcframeworks`, then drag the XCFrameworks into the target
+- Lock files: `Package.resolved`, `Podfile.lock`, `Cartfile.resolved`
+- Prefer SPM for new projects; keep CocoaPods or Carthage when a library only supports them
+| Manager | Config file | Integration | Lock file |
+| --- | --- | --- | --- |
+| Swift Package Manager | `Package.swift` or Xcode UI | Built into Xcode | `Package.resolved` |
+| CocoaPods | `Podfile` | Generated workspace | `Podfile.lock` |
+| Carthage | `Cartfile` | Manual, prebuilt frameworks | `Cartfile.resolved` |
+? Why should lock files be committed to the repository?
+```bash
+# CocoaPods: a Podfile with one dependency
+cat > Podfile <<'POD'
+platform :ios, '15.0'
+target 'MealApp' do
+  use_frameworks!
+  pod 'Alamofire', '~> 5.9'
+end
+POD
+pod install                 # then open MealApp.xcworkspace
+
+# Carthage: build binary XCFrameworks
+echo 'github "Alamofire/Alamofire" ~> 5.9' > Cartfile
+carthage update --use-xcframeworks --platform iOS
+
+# SPM: resolve packages declared in the Xcode project
+xcodebuild -resolvePackageDependencies -project MealApp.xcodeproj
+```
+
+###### SwiftLint: Installation and Rules {p3}
+> A linter is a static analysis tool that checks source code against rules without running it, catching style violations and risky constructs such as force unwrapping before review. SwiftLint is the standard linter for Swift. Install it with Homebrew, as a Swift Package plugin, or as a CocoaPod, then run it on every build through a Run Script build phase or the build tool plugin so warnings appear inline in Xcode. Rules are configured in `.swiftlint.yml` at the project root: disable rules that do not fit, opt in to stricter ones, set thresholds for warnings and errors, and exclude generated or third-party code. Adopting it on a large existing codebase with all rules at once floods the team with warnings; start with defaults and tighten gradually.
+- Install: `brew install swiftlint`, the SwiftLint build tool plugin via SPM, or `pod 'SwiftLint'`
+- Run script phase: `swiftlint` (or `"${PODS_ROOT}/SwiftLint/swiftlint"`) after compile sources
+- `disabled_rules`, `opt_in_rules` and `only_rules` choose the rule set
+- Thresholds such as `line_length: warning: 120, error: 200` tune severity
+- `excluded` skips `Pods`, `Carthage` and generated code
+- `swiftlint --fix` auto-corrects many style violations
+- Silence a justified case locally with `// swiftlint:disable:next rule_name`
+? Why exclude the `Pods` folder from linting?
+```yaml
+# .swiftlint.yml
+disabled_rules:
+  - trailing_whitespace
+opt_in_rules:
+  - force_unwrapping
+  - empty_count
+  - closure_spacing
+excluded:
+  - Pods
+  - Carthage
+  - MealApp/Generated
+line_length:
+  warning: 120
+  error: 200
+type_body_length:
+  warning: 300
+  error: 500
+identifier_name:
+  min_length: 2
+  excluded:
+    - id
+    - x
+    - y
+force_cast: error
 ```
 
 ##### Design Patterns {p3}
@@ -5969,6 +8528,61 @@ final class CartScreenV2 {
 }
 ```
 
+###### Facade and Adapter Patterns {p3}
+> Both patterns put a simpler or more suitable interface in front of existing code. A facade offers one easy entry point to a complicated subsystem: instead of every screen coordinating the network client, the cache and the database, they call `MealService.loadMeals()` and the facade does the orchestration. An adapter converts one interface into another that clients expect: a third-party analytics SDK or an old callback API is wrapped so it conforms to your own protocol. Adapters keep vendor types out of your code, so swapping libraries touches only one class. The mistake with facades is letting them grow into a god object that knows everything.
+- Facade: simplifies; it hides several collaborators behind a few high-level methods
+- Adapter: translates; it implements your protocol by delegating to an incompatible type
+- Define the target protocol first, from the caller's point of view
+- Adapters isolate third-party SDKs so tests can substitute fakes
+- Keep facades thin: orchestration only, no business rules
+- Adapter and facade are both structural patterns; they change interfaces, not behaviour
+| Pattern | Problem | Solution |
+| --- | --- | --- |
+| Facade | Subsystem is complex to use | One simple entry point |
+| Adapter | Interface does not match what you need | Wrapper that converts calls |
+? How does an adapter make a third-party SDK easier to replace?
+```swift
+import Foundation
+
+// Adapter: make a vendor SDK fit our protocol
+protocol AnalyticsTracking {
+    func track(_ event: String, properties: [String: String])
+}
+
+final class VendorAnalyticsSDK {                       // third-party API we cannot change
+    func logEvent(name: String, params: NSDictionary) { print("vendor:", name, params) }
+}
+
+struct VendorAnalyticsAdapter: AnalyticsTracking {
+    let sdk: VendorAnalyticsSDK
+    func track(_ event: String, properties: [String: String]) {
+        sdk.logEvent(name: event, params: properties as NSDictionary)
+    }
+}
+
+// Facade: one entry point over several collaborators
+struct MealAPI { func fetch() -> [String] { ["Soup", "Salad"] } }
+final class MealCache { var meals: [String] = [] }
+
+struct MealService {
+    let api: MealAPI
+    let cache: MealCache
+    let analytics: AnalyticsTracking
+
+    func loadMeals() -> [String] {
+        if !cache.meals.isEmpty { return cache.meals }
+        let meals = api.fetch()
+        cache.meals = meals
+        analytics.track("meals_loaded", properties: ["count": "\(meals.count)"])
+        return meals
+    }
+}
+
+let service = MealService(api: MealAPI(), cache: MealCache(),
+                          analytics: VendorAnalyticsAdapter(sdk: VendorAnalyticsSDK()))
+print(service.loadMeals())
+```
+
 ##### Architecture Patterns {p3}
 > Architecture patterns organize an app into layers with clear responsibilities, so features can grow without turning into one giant file. This module follows the usual progression on iOS: MVC, which Apple's frameworks assume, then MVVM, which pulls presentation logic out of view controllers, and finally Clean Architecture, which also isolates business rules and data access. Each step trades a little more structure for more testability.
 - MVC is the default in UIKit, but view controllers tend to grow into "massive view controllers".
@@ -6088,6 +8702,78 @@ struct RemoteMealRepository: MealRepository {
 }
 ```
 
+###### VIPER {p3}
+> VIPER splits each screen (module) into five roles: View, Interactor, Presenter, Entity and Router. The View displays what the Presenter tells it and forwards user actions; the Presenter holds presentation logic and talks to the Interactor and Router; the Interactor contains the use-case business logic and works with Entities (plain data models); the Router handles navigation and builds the module. Every connection is a protocol, so each part can be tested in isolation. VIPER brings Clean Architecture's separation to the screen level, at the cost of many files per screen; it pays off in large teams and complex screens but is heavy for small apps. Strong references in both directions between View and Presenter are the usual source of leaks; the Presenter holds the View weakly.
+- View: `UIViewController` that renders and forwards events; no logic
+- Interactor: business rules and data access through repositories
+- Presenter: formats data for the view and decides what happens on each action
+- Entity: plain models used by the Interactor
+- Router (Wireframe): creates the module and navigates to others
+- Communication flows through protocols; the Presenter holds a `weak` reference to the View
+- Templates or code generators reduce the boilerplate of creating modules
+| Role | Knows about | Responsibility |
+| --- | --- | --- |
+| View | Presenter | Display and user input |
+| Interactor | Entities, repositories | Business logic |
+| Presenter | View, Interactor, Router | Presentation logic |
+| Entity | Nothing | Data |
+| Router | View controllers | Navigation and assembly |
+? Why does the Presenter hold the View weakly?
+```swift
+import UIKit
+
+struct Meal { let name: String }                                   // Entity
+
+protocol MealListView: AnyObject { func show(titles: [String]) }
+protocol MealListInteracting { func fetchMeals() -> [Meal] }
+protocol MealListRouting { func openDetail(for meal: Meal) }
+
+final class MealListInteractor: MealListInteracting {              // Interactor
+    func fetchMeals() -> [Meal] { [Meal(name: "Soup"), Meal(name: "Salad")] }
+}
+
+final class MealListPresenter {                                    // Presenter
+    weak var view: MealListView?
+    private let interactor: MealListInteracting
+    private let router: MealListRouting
+    private var meals: [Meal] = []
+
+    init(interactor: MealListInteracting, router: MealListRouting) {
+        self.interactor = interactor; self.router = router
+    }
+    func viewDidLoad() {
+        meals = interactor.fetchMeals()
+        view?.show(titles: meals.map { $0.name.uppercased() })
+    }
+    func didSelect(index: Int) { router.openDetail(for: meals[index]) }
+}
+
+final class MealListViewController: UIViewController, MealListView {   // View
+    var presenter: MealListPresenter!
+    override func viewDidLoad() { super.viewDidLoad(); presenter.viewDidLoad() }
+    func show(titles: [String]) { print(titles) }
+}
+
+final class MealListRouter: MealListRouting {                      // Router
+    weak var viewController: UIViewController?
+
+    static func makeModule() -> UIViewController {
+        let router = MealListRouter()
+        let presenter = MealListPresenter(interactor: MealListInteractor(), router: router)
+        let view = MealListViewController()
+        view.presenter = presenter
+        presenter.view = view
+        router.viewController = view
+        return view
+    }
+    func openDetail(for meal: Meal) {
+        let detail = UIViewController()
+        detail.title = meal.name
+        viewController?.navigationController?.pushViewController(detail, animated: true)
+    }
+}
+```
+
 ###### Repositories and Coordinators {p3}
 > A repository is the domain's single entry point to data; it hides whether results come from the network, a database or memory, and can combine them, for example serving a cache first and refreshing in the background. A coordinator is a separate object that owns navigation, so view controllers stop pushing other view controllers directly and can be reused. Together they remove the two most common reasons for bloated controllers: data access and routing.
 - A repository protocol is defined in the domain and implemented in the data layer.
@@ -6096,6 +8782,8 @@ struct RemoteMealRepository: MealRepository {
 - Child coordinators handle sub-flows such as onboarding or checkout.
 - Navigation goes through a protocol or closures, not through the next view controller class.
 - In SwiftUI, a `NavigationStack` path owned by a router object plays a similar role.
+- Because the data source sits behind a protocol, replacing `URLSession` with a library such as Alamofire (`AF.request(url).serializingDecodable(T.self)`) changes only the remote data source class.
+- Adding a local database (Core Data, SwiftData or Realm) means a new local data source; the repository decides when to read the cache and when to fetch, and use cases stay untouched.
 ```swift
 protocol Coordinator: AnyObject { func start() }
 
@@ -6134,6 +8822,88 @@ final class MealsCoordinator: Coordinator {
 | Consumer | `Subscriber` (`sink`, `assign`) | Receives values |
 | Handle | `AnyCancellable` | Cancels the subscription |
 | State holder | `@Published`, `CurrentValueSubject` | Publishes the latest value |
+
+###### RxSwift: Observables, Schedulers and DisposeBag {p3}
+> RxSwift is the Swift implementation of ReactiveX and was the standard reactive library on iOS before Apple shipped Combine; many existing apps still use it. An `Observable<Element>` is a stream that emits `next` events and ends with `completed` or `error`; you subscribe with `subscribe(onNext:onError:onCompleted:)`, which returns a `Disposable`. Operators such as `map`, `filter` and `debounce` transform streams. Schedulers decide where work runs: `subscribe(on:)` moves the subscription and upstream work to a scheduler such as `ConcurrentDispatchQueueScheduler`, and `observe(on: MainScheduler.instance)` delivers events on the main thread for UI. Every subscription must be disposed; adding it to a `DisposeBag` ties it to the owner's lifetime. Forgetting to dispose leaks memory and keeps work running after a screen closes.
+- Observables are lazy (cold) until subscribed; each subscriber gets its own sequence
+- Create streams with `Observable.just`, `.of`, `.from`, or `Observable.create` for custom sources
+- A stream terminates after `error` or `completed`; no further events arrive
+- `subscribe(on:)` affects where subscription work starts; `observe(on:)` affects everything downstream
+- `.disposed(by: disposeBag)` disposes automatically when the bag is deallocated
+- Use `[weak self]` in subscription closures stored by `self`
+- RxCocoa adds UI bindings such as `textField.rx.text` and `button.rx.tap`
+? What is the difference between `subscribe(on:)` and `observe(on:)`?
+```swift
+import Foundation
+import RxSwift
+
+final class SearchViewModel {
+    private let disposeBag = DisposeBag()
+
+    func run() {
+        Observable.of(1, 2, 3, 4)
+            .map { $0 * 10 }
+            .filter { $0 > 10 }
+            .subscribe(onNext: { print("value", $0) },
+                       onCompleted: { print("completed") })
+            .disposed(by: disposeBag)                          // 20 30 40 completed
+
+        let slowWork = Observable<String>.create { observer in
+            observer.onNext("loaded on \(Thread.isMainThread ? "main" : "background")")
+            observer.onCompleted()
+            return Disposables.create()                        // cleanup when disposed
+        }
+
+        slowWork
+            .subscribe(on: ConcurrentDispatchQueueScheduler(qos: .userInitiated)) // work off main
+            .observe(on: MainScheduler.instance)               // deliver on main for UI
+            .subscribe(onNext: { print($0) })
+            .disposed(by: disposeBag)
+    }
+}
+```
+
+###### RxSwift: Subjects, Relays and flatMap {p3}
+> A subject is both an observer and an observable, which bridges imperative code into a stream: you call `onNext` on it and subscribers receive the value. `PublishSubject` emits only new events to current subscribers, `BehaviorSubject` holds a current value and replays it to new subscribers, `ReplaySubject` replays a buffer of past events, and `AsyncSubject` emits only the last value on completion. Relays from RxRelay (`PublishRelay`, `BehaviorRelay`) wrap subjects but can never error or complete, which makes them safe for UI state; you send values with `accept`. For continuations, `flatMap` maps each value to a new observable and merges the results, for example a search term into a network request, while `flatMapLatest` disposes the previous inner stream so only the latest request counts.
+- `BehaviorRelay(value:)` exposes `.value` and `accept(_:)`; ideal for view model state
+- Expose subjects to the outside as `Observable` with `asObservable()` so only the owner can emit
+- `flatMap` keeps all inner streams alive; results can arrive out of order
+- `flatMapLatest` cancels outdated inner streams, the right choice for search-as-you-type
+- `concatMap` runs inner streams one at a time in order
+- An error inside an inner observable terminates the outer stream unless caught (`catchAndReturn`)
+| Type | Replays to new subscribers | Can terminate |
+| --- | --- | --- |
+| `PublishSubject` | Nothing | Yes |
+| `BehaviorSubject` | Latest value | Yes |
+| `ReplaySubject` | Buffer of N values | Yes |
+| `BehaviorRelay` | Latest value | No |
+? Why is `flatMapLatest` better than `flatMap` for a search field?
+```swift
+import RxSwift
+import RxRelay
+
+func search(_ term: String) -> Observable<[String]> {
+    Observable.just(["\(term) soup", "\(term) salad"])          // stands in for a network call
+}
+
+let disposeBag = DisposeBag()
+let query = PublishSubject<String>()
+let isLoading = BehaviorRelay(value: false)
+
+query
+    .do(onNext: { _ in isLoading.accept(true) })
+    .flatMapLatest { term in search(term) }                      // only the latest term's result
+    .do(onNext: { _ in isLoading.accept(false) })
+    .subscribe(onNext: { print("results:", $0) })
+    .disposed(by: disposeBag)
+
+isLoading
+    .subscribe(onNext: { print("loading:", $0) })               // prints current value first
+    .disposed(by: disposeBag)
+
+query.onNext("tomato")
+query.onNext("pumpkin")
+```
 
 ###### Publishers, Subscribers and Cancellables {p3}
 > A Combine pipeline starts with a publisher such as `Just`, `[1,2,3].publisher`, a `URLSession.dataTaskPublisher` or a `@Published` property. A subscriber attaches with `sink` (closures for values and completion) or `assign(to:on:)`. Nothing happens until there is a subscriber, and the subscription is tied to the `AnyCancellable` returned, which cancels it when deallocated. Store cancellables in a `Set<AnyCancellable>` owned by the object. The classic mistake is not storing it, so the pipeline silently dies immediately.
@@ -6246,6 +9016,44 @@ final class PostsViewModel {
             .store(in: &cancellables)
     }
 }
+```
+
+###### RxSwift vs Combine {p3}
+> RxSwift and Combine implement the same reactive ideas with different names and trade-offs. Combine is Apple's first-party framework (iOS 13+), has typed errors in every publisher (`Publisher<Output, Failure>`), integrates with SwiftUI and Foundation (`@Published`, `URLSession.dataTaskPublisher`, `NotificationCenter.publisher`) and supports back-pressure through demand. RxSwift is a third-party dependency that works on older iOS versions, has a larger operator set, the RxCocoa UI bindings and a mature testing library (RxTest), and its knowledge transfers to RxJava and RxJS. New code usually prefers Combine or async sequences to avoid a dependency; existing RxSwift code is often kept and bridged rather than rewritten. Mixing both carelessly in one feature doubles the concepts the team must know.
+- Choose Combine for new apps targeting iOS 13+ and for SwiftUI integration
+- Keep RxSwift where it is established; migrate feature by feature if at all
+- Combine errors are typed; RxSwift observables can emit any `Error`
+- RxSwift `DisposeBag` corresponds to a `Set<AnyCancellable>` in Combine
+- Subjects map directly: `PublishSubject` to `PassthroughSubject`, `BehaviorSubject` to `CurrentValueSubject`
+- Both can be bridged to async/await with `values` sequences
+| RxSwift | Combine |
+| --- | --- |
+| `Observable` | `Publisher` (`AnyPublisher`) |
+| `subscribe(onNext:)` | `sink(receiveValue:)` |
+| `Disposable` / `DisposeBag` | `AnyCancellable` / `Set<AnyCancellable>` |
+| `PublishSubject` | `PassthroughSubject` |
+| `BehaviorSubject` / `BehaviorRelay` | `CurrentValueSubject` |
+| `observe(on:)` | `receive(on:)` |
+| `flatMapLatest` | `map` + `switchToLatest` |
+? Which RxSwift type corresponds to Combine's `CurrentValueSubject`?
+```swift
+import Combine
+import RxSwift
+
+// The same pipeline in both libraries
+let disposeBag = DisposeBag()
+Observable.of("a", "bb", "ccc")
+    .map(\.count)
+    .filter { $0 > 1 }
+    .subscribe(onNext: { print("Rx:", $0) })                 // Rx: 2, Rx: 3
+    .disposed(by: disposeBag)
+
+var cancellables = Set<AnyCancellable>()
+["a", "bb", "ccc"].publisher
+    .map(\.count)
+    .filter { $0 > 1 }
+    .sink { print("Combine:", $0) }                          // Combine: 2, Combine: 3
+    .store(in: &cancellables)
 ```
 
 ###### Testing Reactive Code and Bridging to async/await {p3}
@@ -6371,6 +9179,50 @@ struct MealsApp: App {
 }
 ```
 
+###### Service Locator and Dependency Inversion {p3}
+> A service locator is a registry that objects ask for their dependencies (`ServiceLocator.shared.resolve(MealRepository.self)`), instead of receiving them. It is easy to add, but dependencies become hidden inside method bodies, the code compiles even when a registration is missing, and tests must remember to reset global state. Dependency injection is the opposite: an object declares what it needs in its initializer and someone else supplies it. Dependency inversion, the "D" in SOLID, is a design principle rather than a technique: high-level policy should depend on abstractions (protocols), and low-level details implement them. Injection is one way to apply inversion, but injecting a concrete class still violates the principle; inverting without injecting (a class that creates its own protocol-typed dependency) still couples it to the concrete type.
+- Service locator: pull model, global registry, dependencies invisible in the API
+- Dependency injection: push model, dependencies visible in initializers
+- Dependency inversion principle: depend on abstractions; ownership of the protocol sits with the high-level module
+- DI is a technique; dependency inversion is a principle; inversion of control is the broader idea of letting a framework or container create objects
+- A locator is acceptable at the composition root, not deep in feature code
+- Missing registrations in a locator fail at runtime; missing initializer arguments fail at compile time
+| Concept | Kind | Question it answers |
+| --- | --- | --- |
+| Dependency injection | Technique | Who supplies my dependencies? |
+| Dependency inversion | Principle | What should I depend on? |
+| Service locator | Pattern | Where do I look up dependencies? |
+? Why does a missing registration in a service locator only fail at runtime?
+```swift
+protocol MealRepository { func meals() -> [String] }
+struct RemoteMealRepository: MealRepository { func meals() -> [String] { ["Soup"] } }
+
+// Service locator: dependencies are pulled from a global registry
+final class ServiceLocator {
+    static let shared = ServiceLocator()
+    private var factories: [ObjectIdentifier: () -> Any] = [:]
+    func register<T>(_ type: T.Type, factory: @escaping () -> T) { factories[ObjectIdentifier(type)] = factory }
+    func resolve<T>(_ type: T.Type) -> T {
+        guard let service = factories[ObjectIdentifier(type)]?() as? T else { fatalError("\(T.self) not registered") }
+        return service
+    }
+}
+
+final class LocatorViewModel {
+    func load() -> [String] { ServiceLocator.shared.resolve(MealRepository.self).meals() } // hidden dependency
+}
+
+// Dependency injection + inversion: the dependency is visible and abstract
+final class InjectedViewModel {
+    private let repository: MealRepository              // depends on the protocol
+    init(repository: MealRepository) { self.repository = repository }
+    func load() -> [String] { repository.meals() }
+}
+
+ServiceLocator.shared.register(MealRepository.self) { RemoteMealRepository() }
+print(LocatorViewModel().load(), InjectedViewModel(repository: RemoteMealRepository()).load())
+```
+
 ###### Dependency Injection in SwiftUI and Containers {p3}
 > SwiftUI offers `@Environment` and `EnvironmentValues` to inject values into a whole subtree without passing them through every initializer; define a custom `EnvironmentKey` for your own services. For larger graphs, a container library such as Swinject or Factory registers how to build each type and resolves it on demand, cutting boilerplate. The trade-off is that resolving from a container inside classes is a service locator, which hides dependencies again. Use a container only at the composition root, and keep passing dependencies explicitly below it.
 - Custom environment keys inject services into a view subtree.
@@ -6402,6 +9254,109 @@ struct MealsScreen: View {
 #Preview {
     MealsScreen().environment(\.mealRepository, StubMealRepository())
 }
+```
+
+###### Swinject: Containers, Scopes and Assemblies {p3}
+> Swinject is a popular DI container for Swift. You register a factory closure for each service type in a `Container`, and the container builds the object graph when you call `resolve`, passing itself to each factory so they can resolve their own dependencies. Object scopes control lifetime: `.graph` (default) shares an instance within one resolution, `.transient` always creates a new one, `.container` keeps a singleton for the container's life, and `.weak` shares it while someone holds it. Named registrations distinguish several implementations of one protocol, and runtime arguments can be passed to `resolve`. Assemblies group registrations by feature and are combined in an `Assembler`. Calling `resolve` from inside feature code turns the container back into a service locator, so resolve only at the composition root.
+- `container.register(Protocol.self) { r in Concrete(dep: r.resolve(Dep.self)!) }`
+- `.inObjectScope(.container)` for shared services such as an API client
+- Named registrations: `register(..., name: "mock")` and `resolve(..., name: "mock")`
+- Arguments: `register(X.self) { (r, id: Int) in X(id: id) }` then `resolve(X.self, argument: 5)`
+- `Assembly` types plus `Assembler([...])` organize registrations per module
+- SwinjectStoryboard injects storyboard view controllers via `storyboardInitCompleted`
+| Scope | Instance lifetime |
+| --- | --- |
+| `.transient` | New instance every resolve |
+| `.graph` | Shared within one object graph (default) |
+| `.container` | Singleton for the container |
+| `.weak` | Shared while strongly referenced elsewhere |
+? Why should `resolve` be called only at the composition root?
+```swift
+import Foundation
+import Swinject
+
+protocol MealRepository { func meals() -> [String] }
+struct RemoteMealRepository: MealRepository {
+    let session: URLSession
+    func meals() -> [String] { ["Soup", "Salad"] }
+}
+final class MealListViewModel {
+    let repository: MealRepository
+    init(repository: MealRepository) { self.repository = repository }
+}
+
+final class DataAssembly: Assembly {
+    func assemble(container: Container) {
+        container.register(URLSession.self) { _ in URLSession(configuration: .default) }
+            .inObjectScope(.container)                              // one shared session
+        container.register(MealRepository.self) { r in
+            RemoteMealRepository(session: r.resolve(URLSession.self)!)
+        }
+    }
+}
+
+final class PresentationAssembly: Assembly {
+    func assemble(container: Container) {
+        container.register(MealListViewModel.self) { r in
+            MealListViewModel(repository: r.resolve(MealRepository.self)!)
+        }                                                           // .graph scope by default
+    }
+}
+
+// Composition root
+let assembler = Assembler([DataAssembly(), PresentationAssembly()])
+let viewModel = assembler.resolver.resolve(MealListViewModel.self)!
+print(viewModel.repository.meals())
+```
+
+###### Cleanse and Choosing a DI Approach {p3}
+> Cleanse is a DI framework from Square, inspired by Dagger, that builds the object graph from type-safe bindings. You describe bindings in modules (`binder.bind(Type.self).to(factory:)`), group them in a root component that declares the `Root` type to build, and create it with `ComponentFactory.of(Component.self).build(...)`. Scopes such as `Singleton` with `sharedInScope()` keep one instance per component, and `Provider<T>` injects a factory instead of an instance. Its strength is that the graph is validated when the component is built, giving clear errors for missing bindings, but it is no longer actively developed, so weigh that for new projects. Comparing approaches: manual injection needs no library and is fully compile-time checked but grows verbose; Swinject is flexible and widely used but resolves at runtime with force-unwraps; Cleanse validates the graph at component creation and supports scopes and providers, at the cost of more ceremony.
+- A `Cleanse.Module` groups bindings; `binder.include(module:)` composes modules
+- `RootComponent` declares `Root` and `configureRoot` returns its binding
+- `.sharedInScope()` in a `Binder<Singleton>` makes a binding a singleton
+- Inject `Provider<T>` to create new instances lazily
+- Start with manual injection; add a container only when wiring code becomes a burden
+| Approach | Checked | Library | Best for |
+| --- | --- | --- | --- |
+| Manual injection | Compile time | None | Small to medium apps, clarity |
+| Swinject | Runtime, on resolve | Yes | Flexible registration, large graphs |
+| Cleanse | When the component is built | Yes | Dagger-style modules and scopes |
+? What is the main trade-off between manual injection and a container?
+```swift
+import Cleanse
+import Foundation
+
+protocol MealRepository { func meals() -> [String] }
+struct RemoteMealRepository: MealRepository {
+    let session: URLSession
+    func meals() -> [String] { ["Soup"] }
+}
+struct MealListViewModel {
+    let repository: MealRepository
+}
+
+struct NetworkModule: Cleanse.Module {
+    static func configure(binder: Binder<Singleton>) {
+        binder.bind(URLSession.self)
+            .sharedInScope()                                       // one session per component
+            .to(factory: { URLSession(configuration: .default) })
+        binder.bind(MealRepository.self)
+            .to(factory: { (session: URLSession) -> MealRepository in RemoteMealRepository(session: session) })
+    }
+}
+
+struct AppComponent: Cleanse.RootComponent {
+    typealias Root = MealListViewModel
+    static func configure(binder: Binder<Singleton>) {
+        binder.include(module: NetworkModule.self)
+    }
+    static func configureRoot(binder bind: ReceiptBinder<MealListViewModel>) -> BindingReceipt<MealListViewModel> {
+        bind.to(factory: MealListViewModel.init)
+    }
+}
+
+let viewModel = try! ComponentFactory.of(AppComponent.self).build(())   // graph validated here
+print(viewModel.repository.meals())
 ```
 
 ##### Test Driven Development {p3}
@@ -6563,6 +9518,56 @@ final class LoginUITests: XCTestCase {
 | SwiftLint | Enforce style and catch smells |
 | Fastlane | Automate test, signing, beta uploads |
 | GitHub Actions | Run the pipeline on macOS runners |
+
+###### CI Services, Pipeline Flow and Codemagic {p3}
+> Continuous integration means every change is merged often and automatically built and tested on a clean machine. iOS CI needs macOS runners with Xcode, which hosted services provide: Xcode Cloud, GitHub Actions, Bitrise, Codemagic, CircleCI, or a self-hosted Jenkins. The flow is the same everywhere: a push or pull request triggers a workflow, the runner checks out the code, installs dependencies, builds, lints and runs tests, then reports status back to the repository and optionally signs and distributes a build. Codemagic connects to a GitHub repository, detects the Xcode project and runs workflows defined in the UI or in a `codemagic.yaml` file committed at the root. A pipeline that passes locally but fails on CI usually reveals an unshared scheme, a missing secret or a different Xcode version.
+- Connect the repository (GitHub, GitLab, Bitbucket) and grant the service access
+- Share the scheme (Manage Schemes > Shared) so CI can see it
+- Trigger on pushes and pull requests to the main branch
+- Pin the Xcode version and simulator in the workflow file
+- Store signing certificates and API keys in the service's encrypted environment variables
+- Publish results: status checks on the pull request, test reports, email or chat notifications
+| Service | Hosted by | Configuration |
+| --- | --- | --- |
+| Xcode Cloud | Apple | Xcode and App Store Connect |
+| GitHub Actions | GitHub | `.github/workflows/*.yml` |
+| Codemagic | Codemagic | Web UI or `codemagic.yaml` |
+| Bitrise | Bitrise | Web UI or `bitrise.yml` |
+| Jenkins | Self-hosted | `Jenkinsfile` |
+? Why must the Xcode scheme be shared for CI to build it?
+```yaml
+# codemagic.yaml at the repository root
+workflows:
+  ios-tests:
+    name: iOS build and test
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Lint
+        script: swiftlint --strict
+      - name: Run unit tests
+        script: |
+          xcodebuild test \
+            -project MealApp.xcodeproj \
+            -scheme MealApp \
+            -destination 'platform=iOS Simulator,name=iPhone 15' \
+            -resultBundlePath build/MealApp.xcresult
+    artifacts:
+      - build/**/*.xcresult
+    publishing:
+      email:
+        recipients:
+          - team@example.com
+```
 
 ###### Building and Testing with xcodebuild {p3}
 > `xcodebuild test` is the command that builds your scheme and runs its tests, so the same command works on a laptop and in CI. You choose the scheme, a simulator destination and a result bundle path where Xcode writes logs, screenshots and coverage. Because simulators and Xcode versions differ, pin both in the pipeline. Common failures are an unavailable simulator name or an unshared scheme; the scheme must be marked shared so CI can see it.
@@ -6732,6 +9737,40 @@ let package = Package(
 )
 ```
 
+###### Framework Modules with CocoaPods {p3}
+> Before Swift packages were common, apps were modularized as frameworks distributed with CocoaPods, and many codebases still work this way. A module is described by a `.podspec`: its name, version, source files, resources, deployment target and dependencies. `pod lib create` scaffolds a module with an example app and tests; during development the app references it as a development pod with `pod 'MealCore', :path => '../MealCore'`, so changes are picked up without publishing. A framework can be dynamic (loaded at launch, can hold its own resources) or a static library (linked into the app binary, faster launch). Each module must expose its API as `public`, and modules communicate through protocols defined in a shared module, never by importing each other in a cycle.
+- `pod lib create MealCore` scaffolds a pod with a podspec, example app and tests
+- `source_files` and `resource_bundles` decide what is compiled and bundled
+- `s.dependency 'Alamofire', '~> 5.9'` declares the module's own dependencies
+- Development pods use `:path`; published pods use a version or `:git` with a tag
+- `use_frameworks! :linkage => :static` builds pods as static frameworks
+- `pod lib lint` validates the podspec before publishing
+| Kind | Linked | Launch cost | Resources |
+| --- | --- | --- | --- |
+| Static library | At build time into the app | None | Need a separate bundle |
+| Dynamic framework | At launch | Grows with count | Inside the framework |
+? What is the advantage of a development pod during module work?
+```ruby
+# MealCore.podspec
+Pod::Spec.new do |s|
+  s.name             = 'MealCore'
+  s.version          = '1.0.0'
+  s.summary          = 'Domain models and networking shared by meal features.'
+  s.homepage         = 'https://github.com/example/MealCore'
+  s.license          = { :type => 'MIT', :file => 'LICENSE' }
+  s.author           = { 'Example Team' => 'dev@example.com' }
+  s.source           = { :git => 'https://github.com/example/MealCore.git', :tag => s.version.to_s }
+  s.ios.deployment_target = '15.0'
+  s.swift_version    = '5.9'
+  s.source_files     = 'MealCore/Classes/**/*.swift'
+  s.resource_bundles = { 'MealCoreResources' => ['MealCore/Assets/**/*'] }
+  s.dependency 'Alamofire', '~> 5.9'
+end
+
+# In the app's Podfile during development:
+#   pod 'MealCore', :path => '../MealCore'
+```
+
 ###### Access Control and Public API Design {p3}
 > Swift's access levels create the boundary of a module. By default declarations are `internal`, visible only inside their module, so anything another module needs must be marked `public` (or `open` to allow subclassing and overriding). Treat every `public` symbol as a contract: smaller is better, because each exposed type is something you must keep stable. A common surprise is that a `public` struct needs an explicit `public init`, since the memberwise initializer is internal. Expose protocols and factories and keep implementations internal.
 - `internal` is the default: visible within the module only.
@@ -6771,6 +9810,7 @@ final class MealsViewController: UIViewController {
 - Cycles are compile errors in SwiftPM; they signal a missing abstraction.
 - Changes at the bottom of the graph rebuild everything above, so keep Core stable.
 - Visualize the graph with `swift package show-dependencies` to review it.
+- Two approaches: horizontal modules split by layer (Core, Domain, Data, UI) and vertical modules split by feature; large apps combine them, with features on top of shared layer modules.
 ? How do two feature modules communicate without importing each other?
 ```swift
 // Domain module: shared contract
@@ -6793,9 +9833,51 @@ final class AppRouter: ProfileRouting {
 }
 ```
 
+###### Resources Across Modules: Images, Fonts and Localization {p3}
+> Once code moves into modules, so do its images, fonts and strings, and `Bundle.main` no longer finds them: resources live in the module's own bundle. In a Swift package declare `resources: [.process("Resources")]` and load with `Bundle.module`; in a CocoaPods or framework module use `Bundle(for: SomeClassInModule.self)` or the named resource bundle. Custom fonts in a module are not registered through the app's `Info.plist`, so register them at runtime with `CTFontManagerRegisterFontsForURL`. Localized strings need the module bundle too: `String(localized:bundle:)` or `NSLocalizedString(_:bundle:comment:)` with a `Localizable.strings` or string catalog inside the module. Forgetting the bundle parameter is the classic cause of missing images and untranslated keys.
+- SPM: `.process` optimizes resources (asset catalogs, strings); `.copy` keeps folders as-is
+- Images: `UIImage(named: "logo", in: .module, with: nil)` or `Image("logo", bundle: .module)`
+- Fonts: register each `.ttf`/`.otf` URL from the module bundle once at startup
+- Strings: set `defaultLocalization: "en"` in `Package.swift` and pass `bundle: .module`
+- Expose a small public API (`DesignSystem.registerFonts()`, `Asset.logo`) so callers never deal with bundles
+- A shared design-system module avoids duplicating assets across features
+? Why does `UIImage(named:)` without a bundle fail for an image inside a module?
+```swift
+// In a Swift package module "DesignSystem" with resources: [.process("Resources")]
+import CoreText
+import SwiftUI
+import UIKit
+
+public enum DesignSystem {
+    public static func registerFonts() {
+        for name in ["Inter-Regular", "Inter-Bold"] {
+            guard let url = Bundle.module.url(forResource: name, withExtension: "ttf") else { continue }
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)   // once at startup
+        }
+    }
+
+    public static var logo: UIImage? {
+        UIImage(named: "logo", in: .module, with: nil)                    // module bundle, not main
+    }
+
+    public static func localized(_ key: String.LocalizationValue) -> String {
+        String(localized: key, bundle: .module)                           // module's string catalog
+    }
+}
+
+public struct BrandTitle: View {
+    let text: String
+    public init(_ text: String) { self.text = text }
+    public var body: some View {
+        Text(text).font(.custom("Inter-Bold", size: 22, relativeTo: .title))
+    }
+}
+```
+
 ###### Build Times, Testing and Migration Strategy {p3}
 > Modules help build times because Xcode can rebuild only changed modules and their dependents, and tests can run for one module without launching the app. Splitting a legacy app is best done gradually: extract the most stable, leaf-like code first (utilities, networking, design system), then domain, then one feature at a time, keeping the app shippable throughout. Protect the result with CI that builds each package and checks that no forbidden dependency has appeared. Premature over-splitting creates overhead, so measure build times before and after.
 - Extract bottom-up: utilities and design system first, features last.
+- Modularize when build times hurt, several teams touch the same code, features must be reused across apps, or boundaries keep eroding; a small app with one developer rarely needs it.
 - Keep the app releasable after every extraction; avoid a long-running refactor branch.
 - Run `swift test` per package for fast feedback in CI.
 - Enforce rules automatically, for example by failing CI when a feature imports another feature.
@@ -6813,6 +9895,37 @@ xcodebuild build -scheme MyApp \
 
 # print the module dependency graph
 swift package --package-path Packages/MealsFeature show-dependencies
+```
+
+###### Publishing Modules: CocoaPods, Carthage and SPM {p3}
+> A module that several apps or teams share is published from its own Git repository, and every dependency manager relies on Git tags with semantic versions (`1.2.0`). For Swift Package Manager, the repository needs a `Package.swift` at its root; pushing a tag is the release, and consumers add the repository URL with a version rule. For Carthage, the repository must contain a shared framework scheme so `carthage` can build it, and consumers add `github "org/Repo" ~> 1.2` to their `Cartfile`. For CocoaPods, the podspec's `source` points to the Git URL and tag; consumers can reference the repository directly with `:git` and `:tag`, or you push the spec to a private or public specs repository with `pod repo push` or `pod trunk push`. Moving a tag after release breaks everyone's builds, so always cut a new version instead.
+- Follow semantic versioning: major for breaking changes, minor for features, patch for fixes
+- SPM: `Package.swift` at the root, tag, push; private repositories work with Git credentials
+- Carthage: share the framework scheme and tag the release; optionally attach prebuilt XCFrameworks
+- CocoaPods: `pod lib lint`, tag matching `s.version`, then `pod trunk push` or `pod repo push`
+- Consumers pin versions; lock files record the exact resolved tag
+- Keep a changelog so consumers know what each version changes
+| Manager | What the repository needs | Consumer declares |
+| --- | --- | --- |
+| SPM | `Package.swift` and a tag | `.package(url:from:)` |
+| Carthage | Shared framework scheme and a tag | `github "org/Repo" ~> 1.2` |
+| CocoaPods | Podspec and a matching tag | `pod 'Name', '~> 1.2'` or `:git`/`:tag` |
+? Why should a released tag never be moved?
+```bash
+# Release version 1.2.0 of a module repository
+git add .
+git commit -m "MealCore 1.2.0"
+git tag 1.2.0
+git push origin main --tags          # SPM and Carthage consumers can now resolve 1.2.0
+
+# CocoaPods: validate and publish the podspec for the same tag
+pod lib lint MealCore.podspec
+pod trunk push MealCore.podspec      # or: pod repo push my-private-specs MealCore.podspec
+
+# Consumers
+#   SPM:       .package(url: "https://github.com/example/MealCore.git", from: "1.2.0")
+#   Carthage:  github "example/MealCore" ~> 1.2
+#   CocoaPods: pod 'MealCore', '~> 1.2'
 ```
 
 ### Android Developer {p1}
@@ -6896,6 +10009,8 @@ fun main() {
 - `package` declares a namespace; `import` brings names in; `import ... as` creates an alias.
 - Line comments use `//`, block comments `/* */` and KDoc comments `/** */`.
 - Command-line arguments arrive in `args` and are always strings.
+- Errors come in three kinds: compile errors (bad syntax or types, caught before running), runtime exceptions (crash while running) and logic bugs (the program runs but gives wrong results).
+- Follow the official coding conventions: 4-space indentation, opening brace on the same line, PascalCase for classes and camelCase for functions; IntelliJ's Reformat Code applies them.
 ```kotlin
 package com.example.app
 
@@ -7628,6 +10743,31 @@ kotlin { jvmToolchain(17) }
 application { mainClass.set("MainKt") }   // class generated from Main.kt
 ```
 
+###### Installing IntelliJ IDEA and Touring the IDE {p1}
+> IntelliJ IDEA from JetBrains is the IDE built by the creators of Kotlin, and its free Community Edition includes everything a console Kotlin project needs: the Kotlin plugin, Gradle support, a bundled JDK download and a debugger. Install it from the official installer or JetBrains Toolbox, then create a project with New Project, choose Kotlin, Gradle (Kotlin DSL) and a JDK. Knowing the main parts of the window, from the Project tool window to the editor, Run panel and terminal, makes everyday work faster. A common beginner mistake is having no JDK selected, which leaves the project unable to build.
+- Community Edition is free and sufficient; Ultimate adds web and enterprise frameworks.
+- JetBrains Toolbox installs and updates several IDEs and versions side by side.
+- The New Project wizard can download a JDK for you; pick a current LTS such as 17 or 21.
+- Shift twice opens Search Everywhere; Alt+Enter shows quick-fixes for the code under the caret.
+- Tool windows can be toggled and docked; File > Settings (Preferences on macOS) holds plugins, themes and keymaps.
+| Part of the window | Purpose |
+| --- | --- |
+| Project tool window | Browse files and packages of the project |
+| Editor | Write code with highlighting, completion and inspections |
+| Gutter | Run icons, breakpoints and line numbers |
+| Run / Debug window | Program output, stack traces and debugger controls |
+| Gradle tool window | Run Gradle tasks and reload the build |
+| Terminal | Shell inside the project folder |
+
+? Where in the IDE would you look to see the output of `println`?
+```kotlin
+// src/main/kotlin/Main.kt, created by the New Project wizard
+fun main() {
+    val name = "Kotlin"
+    println("Hello, $name!")   // click the green run icon in the gutter; output appears in the Run window
+}
+```
+
 ###### Project Layout and the Gradle Build File {p1}
 > A Kotlin console project created in IntelliJ IDEA uses Gradle as its build tool. Source code lives under `src/main/kotlin`, tests under `src/test/kotlin`, and `build.gradle.kts` describes how to build it. The build file applies the Kotlin JVM plugin, declares repositories where dependencies are downloaded from, lists dependencies, and picks the JVM version through a toolchain. The Gradle wrapper (`gradlew`) pins the Gradle version so every machine builds the same way.
 - `settings.gradle.kts` names the project and lists modules; `build.gradle.kts` configures one module.
@@ -7676,6 +10816,30 @@ fun main(args: Array<String>) {
     val numbers = args.map { it.toInt() }
     println("Average = ${average(numbers)}")
 }
+```
+
+###### How Kotlin Builds and Runs a Program {p1}
+> When you press Run, several steps happen. Gradle invokes the Kotlin compiler (`kotlinc`), which parses and type-checks the `.kt` source files and emits `.class` files containing JVM bytecode. Those classes, together with the Kotlin standard library and other dependencies, can be packaged into a `.jar`. Finally the JVM loads the classes, verifies them and runs `main`, with its just-in-time compiler turning hot bytecode into machine code. Understanding this chain explains why compile errors appear before anything runs, and why a program built on one machine runs on any machine with a JVM.
+- Source (`.kt`) is compiled to bytecode (`.class`), not straight to machine code.
+- Top-level functions in `Main.kt` end up in a generated class `MainKt`.
+- A runnable jar needs the Kotlin runtime: bundle it (`-include-runtime`) or put `kotlin-stdlib` on the classpath.
+- Incremental compilation recompiles only the files that changed, so later builds are faster.
+- The JVM's JIT compiler optimises frequently run code at runtime.
+| Step | Tool | Output |
+| --- | --- | --- |
+| Compile | `kotlinc` (driven by Gradle) | `.class` bytecode |
+| Package | Gradle `jar` task | `.jar` archive |
+| Run | JVM (`java`) | Running program |
+
+? Why can a compiled Kotlin jar run on Windows, macOS and Linux without recompiling?
+```bash
+# Compile a single file and run it without an IDE
+kotlinc Main.kt -include-runtime -d app.jar
+java -jar app.jar
+
+# Same steps through Gradle
+./gradlew build      # compile + test + package into build/libs
+./gradlew run        # compile and run main
 ```
 
 ###### Unit Tests and Reading Errors {p1}
@@ -7746,6 +10910,8 @@ fun main() {
 - `lateinit var` for non-null properties set later (DI, tests); `by lazy { }` for values computed on first use.
 - Secondary constructors use `constructor(...) : this(...)`; every one must delegate to the primary.
 - Instantiate without `new`: `val u = User("Ana", 20)`.
+- A class is the blueprint and an object is one instance of it; OOP models a program as objects with state (properties) and behaviour (functions).
+- OOP rests on four pillars: encapsulation (hide state), inheritance (reuse a base class), polymorphism (one call, many implementations) and abstraction (expose only the essential contract).
 ```kotlin
 class Account(val owner: String, initialBalance: Double = 0.0) {
     var balance: Double = initialBalance
@@ -7781,6 +10947,7 @@ fun main() {
 - Never call an `open` member from a constructor; the subclass is not yet initialised.
 - `super.method()` and `super<Interface>.method()` resolve which implementation to call.
 - `is` and `as` check and cast runtime types; smart casts remove the cast after the check.
+- Overloading means several functions with the same name but different parameter lists, chosen at compile time; overriding replaces an inherited implementation, chosen at runtime.
 ```kotlin
 open class Shape(val name: String) {
     open fun area(): Double = 0.0               // may be overridden
@@ -8282,6 +11449,7 @@ fun main() = runBlocking {
 - Coroutines are not threads; many coroutines run on one thread and one coroutine can hop between threads.
 - Add `org.jetbrains.kotlinx:kotlinx-coroutines-core` (plus `-android` on Android) to use the library.
 - Blocking calls inside a coroutine (such as `Thread.sleep`) still block the thread; use suspending alternatives or `Dispatchers.IO`.
+- Asynchronous code starts a task and continues without waiting for it; concurrency means several tasks make progress in overlapping time (even on one thread), while parallelism means they run at the same instant on several cores.
 | Approach | Waiting costs | Readability | Cancellation |
 | --- | --- | --- | --- |
 | Blocking threads | A thread per wait | Sequential | Hard (interrupt) |
@@ -8512,6 +11680,63 @@ android {
 }
 ```
 
+###### The Android Platform and Its Architecture {p1}
+> Android is an open-source operating system led by Google, built on the Linux kernel and running on phones, tablets, watches, TVs and cars. Its software stack has layers: the Linux kernel handles drivers, memory and security; a hardware abstraction layer exposes devices such as the camera; the Android Runtime (ART) runs app code compiled from Kotlin or Java bytecode into DEX; native C/C++ libraries provide graphics and media; and the Java API framework gives apps building blocks such as activities, views and notifications. Each platform release has a version name and an API level, and the API level is what your code and build files care about. Ignoring the spread of API levels in use is a common reason an app crashes on older phones.
+- Apps run in their own sandbox (a separate Linux user and process), so one app cannot read another's data.
+- Kotlin source is compiled to JVM bytecode, then converted to DEX, which ART runs with ahead-of-time and just-in-time compilation.
+- The four app components are Activity, Service, BroadcastReceiver and ContentProvider.
+- Each release adds an API level (for example Android 14 is API 34); new APIs are guarded with `Build.VERSION.SDK_INT` checks.
+- Google Play distributes most apps, but Android also allows other stores and direct installs.
+- Kotlin is Google's preferred language for Android since 2019.
+| Layer | Role |
+| --- | --- |
+| Linux kernel | Drivers, processes, memory, security |
+| Hardware abstraction layer | Standard interfaces to camera, sensors, audio |
+| Android Runtime (ART) | Runs DEX bytecode for each app |
+| Native libraries | Graphics, media, SQLite in C/C++ |
+| Java API framework | Activities, views, resources, notifications |
+| System apps | Phone, contacts, browser and your own app |
+
+? Why must an app check the API level before calling a method added in a recent Android version?
+```kotlin
+import android.os.Build
+
+fun describeDevice(): String {
+    val api = Build.VERSION.SDK_INT                       // API level of the running device
+    val notificationPermissionNeeded = api >= Build.VERSION_CODES.TIRAMISU   // API 33+
+    return "Android ${Build.VERSION.RELEASE} (API $api), " +
+        "model ${Build.MODEL}, asks for notification permission: $notificationPermissionNeeded"
+}
+```
+
+###### Installing Android Studio and the SDK {p1}
+> Android Studio is the official IDE for Android and bundles everything needed to build an app: the editor, the Android SDK, build tools, the emulator and Gradle integration. Install it from the official site for Windows, macOS or Linux, run the setup wizard to download the SDK and a system image, then create a project from a template such as Empty Views Activity. The SDK Manager installs extra platform versions and tools later. Check system requirements first: the emulator needs hardware virtualisation and plenty of RAM, and a slow machine can use a physical phone instead.
+- A recent 64-bit OS, at least 8 GB RAM (16 GB recommended) and several GB of disk for SDK and emulator images.
+- The setup wizard installs the SDK into a folder referenced by `sdk.dir` in `local.properties`, which is not committed.
+- SDK Manager has two tabs: SDK Platforms (API levels) and SDK Tools (build tools, emulator, platform-tools).
+- `platform-tools` contains `adb`, the command-line bridge to devices and emulators.
+- Android Studio ships its own JDK, so a separate Java install is usually unnecessary.
+- New project choices: template, name, package name (`applicationId`), language Kotlin and minimum SDK.
+? Why is `local.properties` excluded from version control?
+```kotlin
+// settings.gradle.kts, generated by the New Project wizard
+pluginManagement {
+    repositories {
+        google()               // Android Gradle Plugin and AndroidX
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "MyFirstApp"
+include(":app")                // the app module
+```
+
 ###### Project Folders and the Resource System {p1}
 > An Android app module splits code from resources. Kotlin files live under `src/main/java` (or `kotlin`) and everything that is not code lives under `src/main/res`, in folders named by type: `layout`, `drawable`, `values`, `mipmap`, `menu` and so on. At build time every resource gets an integer id in the generated `R` class, so code refers to `R.layout.activity_main` or `R.string.app_name` instead of file paths. Resource folders accept qualifiers such as `-night`, `-id` or `-sw600dp`, and Android picks the best match for the device at runtime, which is how one app supports many languages, themes and screen sizes.
 - `res/values/strings.xml`, `colors.xml`, `dimens.xml` and `themes.xml` hold simple values.
@@ -8626,6 +11851,41 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
+###### Building a Signed APK and Android App Bundle {p1}
+> To share an app outside Android Studio you build a release artifact. An APK (Android Package) is a single installable file containing code, resources and the manifest, and can be installed directly on a device. An Android App Bundle (AAB) is a publishing format uploaded to Google Play, which then generates optimised APKs for each device's screen density, CPU and language, so downloads are smaller; Google Play requires AAB for new apps. Release builds must be signed with your own upload key through Build > Generate Signed App Bundle or APK. Losing the keystore or its password means you cannot ship updates under the same signing identity, so back it up safely.
+- Debug builds are signed with an automatic debug key and are not accepted by Google Play.
+- The keystore (`.jks`) holds a key alias and passwords; never commit it or its passwords to the repository.
+- Increase `versionCode` for every release; `versionName` is the label users see.
+- Enable `isMinifyEnabled = true` in the release build type to shrink and obfuscate code with R8.
+- Output lands in `app/build/outputs/apk/` or `app/build/outputs/bundle/`.
+- `./gradlew assembleRelease` builds an APK and `./gradlew bundleRelease` builds an AAB from the command line.
+| Format | Installs directly | Used for |
+| --- | --- | --- |
+| APK | Yes | Testing, sideloading, other stores |
+| AAB | No (Play generates APKs) | Publishing on Google Play |
+
+? Why does an AAB usually produce a smaller download than a universal APK?
+```kotlin
+// app/build.gradle.kts
+android {
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("KEYSTORE_PATH") ?: "release.jks")
+            storePassword = System.getenv("KEYSTORE_PASSWORD")   // keep secrets out of the file
+            keyAlias = "upload"
+            keyPassword = System.getenv("KEY_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+}
+```
+
 ##### Activity Basics {p1}
 > An Activity is a single screen with a UI. Its lifecycle callbacks tell you when the screen is created, visible, interactive or destroyed, and the system can destroy it at any time to reclaim memory or after a configuration change such as rotation. This module covers creating an activity and its layout, the lifecycle callbacks, handling configuration changes and saved state, and the back stack with task behaviour.
 - `onCreate` inflates the layout; `onStart`/`onResume` make it visible and interactive.
@@ -8663,6 +11923,7 @@ class MainActivity : AppCompatActivity() {
 - ViewBinding is null-safe and type-safe; it replaces the old Kotlin synthetics.
 - Do not keep a reference to a destroyed activity in long-lived objects; it leaks memory.
 - Use `enableEdgeToEdge()` and window insets to handle system bars on newer Android versions.
+- Learn to read the official API reference: each class page shows its inheritance chain, public methods, the API level where each was added and deprecation notes, while the guides explain concepts with samples.
 ```kotlin
 class GreetingActivity : AppCompatActivity() {
     private lateinit var binding: ActivityGreetingBinding
@@ -9130,6 +12391,56 @@ class EditNameActivity : AppCompatActivity() {
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
+```
+
+###### RelativeLayout and TableLayout {p1}
+> `RelativeLayout` positions each child relative to its parent or to sibling views by id, for example below a title or aligned to the parent's end. It flattens some nested `LinearLayout`s, but it measures children twice and is now largely replaced by `ConstraintLayout`, so you meet it mostly in older code. `TableLayout` arranges children in rows of `TableRow`s, with columns sized by the widest cell; it suits simple forms and grids of labels and values. Knowing both helps you read existing layouts and choose the simplest container that fits a design.
+- Parent rules: `layout_alignParentTop`, `layout_alignParentEnd`, `layout_centerInParent`.
+- Sibling rules: `layout_below`, `layout_toEndOf`, `layout_alignBaseline` referencing `@id/...`.
+- A sibling must have an id to be referenced, and circular references are not allowed.
+- `TableLayout` children are `TableRow`s; each view inside a row is one cell.
+- `android:stretchColumns="1"` lets a column fill remaining width; `shrinkColumns` lets it wrap.
+- `layout_span` makes a cell cover several columns.
+| Container | Arranges children | Best for |
+| --- | --- | --- |
+| `LinearLayout` | In one row or column | Simple stacks |
+| `RelativeLayout` | Relative to parent and siblings | Legacy layouts |
+| `FrameLayout` | On top of each other | Overlays, containers |
+| `TableLayout` | In rows and columns | Simple forms and grids |
+| `ConstraintLayout` | By constraints | Complex flat screens |
+
+? Why does a view referenced by `layout_below` need an id?
+```xml
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:text="@string/profile" />
+
+    <TableLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/title"
+        android:stretchColumns="1">
+
+        <TableRow>
+            <TextView android:text="@string/name_label" />
+            <TextView android:text="@string/sample_name" />
+        </TableRow>
+
+        <TableRow>
+            <TextView android:text="@string/email_label" />
+            <TextView android:text="@string/sample_email" />
+        </TableRow>
+    </TableLayout>
+</RelativeLayout>
 ```
 
 ###### ConstraintLayout {p1}
@@ -9608,6 +12919,33 @@ class HeroDetailActivity : AppCompatActivity() {
 }
 ```
 
+###### Android Libraries and Loading Images with Glide {p1}
+> A library is reusable code that someone else wrote and maintains, added to your app as a Gradle dependency instead of copied in. Android relies on two kinds: Jetpack (AndroidX) libraries from Google, such as AppCompat, RecyclerView and Lifecycle, and third-party libraries such as Glide for images or Retrofit for networking. Glide downloads, decodes, resizes and caches images in memory and on disk, and cancels requests automatically when a recycled item view is rebound, which makes it ideal inside a RecyclerView. Adding libraries carelessly increases app size and risk, so prefer well-maintained ones and keep their versions up to date.
+- Add a library with `implementation("group:artifact:version")` in the module build file, then sync Gradle.
+- A version catalog (`libs.versions.toml`) keeps versions in one place: `implementation(libs.glide)`.
+- `Glide.with(context).load(url).into(imageView)` is the basic call; `with` ties the request to a lifecycle.
+- `placeholder()` shows an image while loading, `error()` when loading fails, `circleCrop()` or `centerCrop()` transform it.
+- Loading an image from the internet needs the `INTERNET` permission in the manifest.
+- Always load in `onBindViewHolder` for every item, so a recycled view never keeps the previous item's image.
+? Why is setting an image with Glide in `onBindViewHolder` safe even when views are recycled?
+```kotlin
+// app/build.gradle.kts: implementation("com.github.bumptech.glide:glide:4.16.0")
+
+class HeroViewHolder(private val binding: ItemHeroBinding) :
+    RecyclerView.ViewHolder(binding.root) {
+
+    fun bind(hero: Hero) {
+        binding.name.text = hero.name
+        Glide.with(binding.root.context)
+            .load(hero.photoUrl)                   // remote URL, cached after the first load
+            .placeholder(R.drawable.ic_placeholder)
+            .error(R.drawable.ic_broken_image)
+            .circleCrop()
+            .into(binding.photo)                   // cancels any earlier request for this view
+    }
+}
+```
+
 #### Android App Fundamentals {p2} {#course-android-app-fundamentals}
 > A complete mid-level Android curriculum: fragments, navigation, networking, Architecture Components, testing, local persistence and background work. After it you can build an app that fetches remote data, caches it locally and is covered by tests. (Intermediate level.)
 - Structure UI with Fragments and the Navigation component inside a single-activity app.
@@ -9642,6 +12980,7 @@ class HeroDetailActivity : AppCompatActivity() {
 - `android:exported="true"` makes a component reachable by other apps; default to `false`.
 - The process can be killed at any time, so never keep state only in fields of a component.
 - Prefer one Activity with many Fragments or destinations over many Activities.
+- An Activity moves through `onCreate`, `onStart`, `onResume`, `onPause`, `onStop` and `onDestroy`; start work in the callback that matches when it is needed and stop it in the mirror callback.
 - `Context` is the handle to system services and resources; Activity, Service and Application are Contexts.
 ? Why must components with an intent filter declare `android:exported` on Android 12+?
 ```xml
@@ -9693,6 +13032,63 @@ class HeroDetailActivity : AppCompatActivity() {
         android:textSize="20sp"
         android:text="@string/home_title" />
 </LinearLayout>
+```
+
+###### Views, Styles, RecyclerView and Libraries in Brief {p2}
+> Every screen is a tree of `View`s (widgets such as `TextView`, `Button`, `ImageView`) arranged by `ViewGroup`s (containers such as `LinearLayout`, `FrameLayout` and `ConstraintLayout`) declared in XML layouts. Styles bundle repeated view attributes and themes apply attributes to a whole activity or app, so colours and typography change in one place. Long or dynamic lists use `RecyclerView`, which recycles a small pool of item views through an Adapter and ViewHolder instead of creating one view per item. Third-party libraries such as Glide are added as Gradle dependencies to avoid rewriting common work like image loading.
+- `ConstraintLayout` keeps hierarchies flat; deep nesting of `LinearLayout`s slows measuring.
+- A style applies to one view (`style="@style/Title"`); a theme applies to everything under it (`android:theme`).
+- Reference theme attributes such as `?attr/colorPrimary` instead of hard-coded colours so dark mode works.
+- `RecyclerView` needs an Adapter, a ViewHolder and a `LayoutManager` (linear, grid or staggered).
+- `ListAdapter` with `DiffUtil` updates only the rows that changed.
+- Add libraries with `implementation(...)`; Glide loads and caches images with `Glide.with(view).load(url).into(imageView)`.
+| Building block | Role |
+| --- | --- |
+| View | One widget that draws and handles input |
+| ViewGroup | Container that measures and positions children |
+| Style | Reusable attribute set for a view |
+| Theme | Attributes applied to an activity or app |
+| RecyclerView | Efficient scrolling list of recycled item views |
+
+? What is the difference between applying a style and applying a theme?
+```xml
+<!-- res/values/themes.xml -->
+<resources>
+    <style name="Theme.App" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+    </style>
+
+    <style name="TextAppearance.App.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+</resources>
+
+<!-- res/layout/activity_main.xml -->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.App.Title"
+        android:text="@string/app_name"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/list"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintTop_toBottomOf="@id/title"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>
 ```
 
 ###### ViewBinding and Event Handling {p2}
@@ -9963,6 +13359,7 @@ class Counter : ViewModel() {
 > A navigation graph is an XML resource listing destinations (fragments, dialogs, activities), the actions between them and a start destination. The Activity layout contains a `FragmentContainerView` with `android:name="androidx.navigation.fragment.NavHostFragment"` and `app:navGraph`, which swaps destinations in and out. You get a `NavController` from the host, from a fragment with `findNavController()`, or from a view. Navigating by action id or direction object keeps fragments decoupled from each other.
 - `app:defaultNavHost="true"` lets the host intercept the system Back button.
 - Each action may define animations, `popUpTo` behaviour and arguments.
+- Transition animations are set per action with `app:enterAnim`, `app:exitAnim`, `app:popEnterAnim` and `app:popExitAnim`, pointing to `res/anim` resources such as `@anim/slide_in_right`.
 - `findNavController()` works from any fragment or view inside the host.
 - Dialog destinations (`<dialog>`) use the same navigation API.
 - A destination's fragment is created and destroyed by the controller, not by you.
@@ -10029,6 +13426,46 @@ findNavController().navigate(R.id.homeFragment, null, navOptions {
 })
 ```
 
+###### App Bar, Options Menu and SearchView {p2}
+> The app bar (a `MaterialToolbar` set as the support action bar) shows the screen title, the Up button and action items. Its actions come from a menu resource: each `<item>` has an id, title, icon and `app:showAsAction` that decides whether it appears as an icon or in the overflow menu. Activities inflate it in `onCreateOptionsMenu`, while fragments use the `MenuProvider` API tied to their view lifecycle. A search action can host a `SearchView` that reports text changes and submissions, and Material 3 offers `SearchBar` with `SearchView` for a full-screen search experience.
+- `app:showAsAction="ifRoom"` shows an icon when space allows, `never` puts the item in the overflow.
+- Handle clicks in `onOptionsItemSelected` (activity) or `onMenuItemSelected` (`MenuProvider`).
+- `requireActivity().addMenuProvider(provider, viewLifecycleOwner)` removes the menu when the fragment view is destroyed.
+- `app:actionViewClass="androidx.appcompat.widget.SearchView"` embeds a search field in the app bar.
+- `OnQueryTextListener.onQueryTextSubmit` fires on enter; `onQueryTextChange` on each keystroke, so debounce network searches.
+- `setupActionBarWithNavController` keeps the title and Up arrow in sync with navigation.
+? Why should a fragment use `MenuProvider` with `viewLifecycleOwner` rather than adding menu items permanently?
+```kotlin
+// res/menu/main_menu.xml: item @+id/search (actionViewClass = SearchView, showAsAction = ifRoom|collapseActionView)
+//                         item @+id/settings (showAsAction = never)
+class HomeFragment : Fragment(R.layout.fragment_home) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        requireActivity().addMenuProvider(object : MenuProvider {
+            override fun onCreateMenu(menu: Menu, inflater: MenuInflater) {
+                inflater.inflate(R.menu.main_menu, menu)
+                val searchView = menu.findItem(R.id.search).actionView as SearchView
+                searchView.queryHint = getString(R.string.search_users)
+                searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                    override fun onQueryTextSubmit(query: String): Boolean {
+                        viewModel.search(query)          // run the search once on submit
+                        searchView.clearFocus()
+                        return true
+                    }
+                    override fun onQueryTextChange(newText: String): Boolean = false
+                })
+            }
+
+            override fun onMenuItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+                R.id.settings -> { findNavController().navigate(R.id.settingsFragment); true }
+                else -> false
+            }
+        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
+
+    private val viewModel: SearchViewModel by viewModels()
+}
+```
+
 ###### Bottom Navigation and Navigation Drawer {p2}
 > `NavigationUI` links a menu to a NavController: the menu item ids must match the destination ids, and `setupWithNavController` handles selection, highlighting and navigation. For a bottom bar each tab keeps its own back stack when state saving is enabled. `AppBarConfiguration` lists the top-level destinations, which show a drawer or no Up arrow, while others show Up. Hooking `onSupportNavigateUp` to the controller makes the toolbar's back arrow work.
 - Menu `android:id` equals the destination id in the graph.
@@ -10058,6 +13495,35 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSupportNavigateUp() =
         navController.navigateUp(appBarConfig) || super.onSupportNavigateUp()
+}
+```
+
+###### Tabs with TabLayout and ViewPager2 {p2}
+> Tabs let users swipe between sibling screens of equal importance, such as "Followers" and "Following". `ViewPager2` is a swipeable container built on `RecyclerView` that shows one page at a time, and its pages are usually fragments supplied by a `FragmentStateAdapter`. `TabLayout` draws the tab strip, and `TabLayoutMediator` links the two so selecting a tab scrolls the pager and swiping updates the selected tab. Each page fragment receives its own arguments, for example the tab position or a username, so one fragment class can serve several tabs.
+- `FragmentStateAdapter(fragment)` needs `getItemCount()` and `createFragment(position)`.
+- Use the child `Fragment` constructor of the adapter inside fragments so page fragments are owned correctly.
+- `TabLayoutMediator(tabs, pager) { tab, pos -> tab.text = titles[pos] }.attach()` sets labels.
+- Pass data to each page with `arguments` / `bundleOf`, never through constructor parameters.
+- `offscreenPageLimit` keeps neighbouring pages alive; leave the default unless pages are expensive to recreate.
+- Use tabs for 2 to 5 peer sections; use bottom navigation for top-level destinations.
+? Why does `createFragment` return a new instance instead of reusing a stored one?
+```kotlin
+class SectionsPagerAdapter(host: Fragment, private val username: String) : FragmentStateAdapter(host) {
+    override fun getItemCount() = 2
+    override fun createFragment(position: Int): Fragment = FollowFragment().apply {
+        arguments = bundleOf(FollowFragment.ARG_POSITION to position, FollowFragment.ARG_USERNAME to username)
+    }
+}
+
+class DetailFragment : Fragment(R.layout.fragment_detail) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val binding = FragmentDetailBinding.bind(view)
+        binding.viewPager.adapter = SectionsPagerAdapter(this, username = "octocat")
+        val titles = listOf(R.string.followers, R.string.following)
+        TabLayoutMediator(binding.tabs, binding.viewPager) { tab, position ->
+            tab.text = getString(titles[position])
+        }.attach()
+    }
 }
 ```
 
@@ -10145,6 +13611,42 @@ class ReportViewModel(private val repo: ReportRepository) : ViewModel() {
             repo.buildLargeReport()
         }
         _text.value = result                            // back on Main
+    }
+}
+```
+
+###### Web APIs, JSON and Manual Parsing {p2}
+> A Web API exposes data over HTTP: the app sends a request (method, URL, headers, optional body) and receives a status code and a body, usually JSON. JSON has objects in braces, arrays in brackets and values that are strings, numbers, booleans or null. Before reaching for a converter library, it helps to parse JSON by hand with `JSONObject` and `JSONArray`, because you see exactly how keys map to fields. Network calls must run off the main thread, the app needs the `INTERNET` permission, and cleartext `http://` is blocked by default.
+- Common methods: `GET` reads, `POST` creates, `PUT`/`PATCH` updates, `DELETE` removes.
+- Status codes: 2xx success, 4xx client error (bad request, unauthorised, not found), 5xx server error.
+- `getString`, `getInt` and `getJSONArray` throw if a key is missing; `optString` and `optInt` return defaults.
+- Wrap parsing in `try`/`catch (e: JSONException)` and show an error state instead of crashing.
+- Manual parsing is fine for tiny responses; converters such as Gson or Moshi scale better.
+- Use HTTPS; API keys in the app can be extracted, so keep secrets on a server.
+| Part | Example |
+| --- | --- |
+| Method and URL | `GET https://api.example.com/quotes?limit=10` |
+| Header | `Authorization: token abc` |
+| Status | `200 OK` |
+| Body | `{"quotes":[{"text":"...","author":"..."}]}` |
+
+? What happens if you call `getString("author")` on an object that has no such key?
+```kotlin
+data class Quote(val text: String, val author: String)
+
+suspend fun fetchQuotes(): List<Quote> = withContext(Dispatchers.IO) {   // never on the main thread
+    val connection = URL("https://api.example.com/quotes").openConnection() as HttpURLConnection
+    try {
+        val body = connection.inputStream.bufferedReader().use { it.readText() }
+        val array = JSONObject(body).getJSONArray("quotes")
+        List(array.length()) { i ->
+            val item = array.getJSONObject(i)
+            Quote(item.getString("text"), item.optString("author", "Unknown"))
+        }
+    } catch (e: JSONException) {
+        emptyList()                                    // malformed response
+    } finally {
+        connection.disconnect()
     }
 }
 ```
@@ -10256,6 +13758,45 @@ suspend fun loadUser(id: Int) = safeCall { api.getUser(id) }
 | Repository | Single source of data | Network, database |
 | Data sources | Retrofit, Room | Nothing above |
 
+###### Android Jetpack and Modern Android Development {p2}
+> Modern Android Development is Google's recommended approach: Kotlin first, Android Studio, a layered app architecture and the Jetpack libraries. Jetpack is a suite of AndroidX libraries, released separately from the OS so they work the same on old and new devices, grouped into foundation (AppCompat, Android KTX, testing), architecture (ViewModel, LiveData, Room, Navigation, WorkManager, DataStore), behaviour (notifications, permissions, sharing) and UI (fragments, layouts, Compose). Android Architecture Components are the architecture part of Jetpack. Android KTX adds Kotlin extensions that make the platform and Jetpack APIs shorter and safer to call.
+- AndroidX packages start with `androidx.` and replace the old Support Library.
+- Jetpack libraries are versioned independently, so you upgrade them without waiting for an OS release.
+- `activity-ktx` and `fragment-ktx` provide `by viewModels()` and `by activityViewModels()` delegates.
+- `core-ktx` adds helpers such as `bundleOf`, `view.isVisible` and `sharedPreferences.edit { }`.
+- `lifecycle-*-ktx` adds `viewModelScope` and `lifecycleScope` for coroutines.
+- `fragment-ktx` adds `supportFragmentManager.commit { }` for transactions.
+| Category | Example libraries |
+| --- | --- |
+| Foundation | AppCompat, Android KTX, Test |
+| Architecture | ViewModel, LiveData, Room, Navigation, WorkManager |
+| Behaviour | Notifications, Permissions, Sharing |
+| UI | Fragment, Layout, Compose |
+
+? Why do Jetpack libraries ship separately from the Android OS?
+```kotlin
+// build.gradle.kts: implementation("androidx.activity:activity-ktx:1.9.3")
+//                   implementation("androidx.fragment:fragment-ktx:1.8.5")
+class MainActivity : AppCompatActivity() {
+    private val viewModel: MainViewModel by viewModels()        // activity-ktx delegate
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        val progress = findViewById<View>(R.id.progress)
+        viewModel.loading.observe(this) { progress.isVisible = it }   // core-ktx extension
+
+        supportFragmentManager.commit {                          // fragment-ktx extension
+            replace(R.id.container, DetailFragment::class.java, bundleOf("id" to 7))
+        }
+    }
+}
+
+class DetailFragment : Fragment(R.layout.fragment_detail) {
+    private val sharedViewModel: MainViewModel by activityViewModels()   // fragment-ktx delegate
+}
+```
+
 ###### ViewModel and Configuration Changes {p2}
 > A `ViewModel` is stored in a `ViewModelStore` owned by the Activity or Fragment, which survives configuration changes, so a rotation hands the new Activity the same instance. It is destroyed (and `onCleared()` runs) only when the owner finishes for good. It does not survive process death, so keep small essentials in `SavedStateHandle`. The `by viewModels()` delegate creates one lazily, and a `ViewModelProvider.Factory` supplies constructor arguments.
 - The ViewModel's lifetime is longer than the Activity instance but shorter than the process.
@@ -10293,6 +13834,7 @@ class CounterFragment : Fragment(R.layout.fragment_counter) {
 - `Transformations.map` and `switchMap` derive LiveData from other LiveData.
 - `MediatorLiveData` merges several sources.
 - Replayed values make LiveData a poor fit for events such as "show snackbar".
+- For one-off events wrap the value in an `Event<T>` class whose `getContentIfNotHandled()` returns it only once, so a re-subscribing observer after rotation gets null and does nothing.
 - LiveData has no built-in threading or operators; Flow is richer.
 ? Why can a Snackbar appear again after rotation if its trigger is a LiveData value?
 ```kotlin
@@ -10355,6 +13897,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 - Return `Flow` for data that changes, `suspend` for one-shot operations.
 - Inject the repository through the constructor, manually, with a factory, or with Hilt.
 - One repository per data type, not one giant class.
+- Without a DI framework, a small `Injection` object (manual dependency injection) builds the API service, DAO and repository in one place and hands them to the ViewModel factory.
 ? How does a repository make the ViewModel easier to test?
 ```kotlin
 interface UserRepository {
@@ -10644,6 +14187,7 @@ class CartTest {
 - MockK is Kotlin-first: `mockk<T>()`, `every { }` for plain functions, `coEvery { }` for suspend.
 - `verify { }` and `coVerify { }` check that a call occurred; use sparingly.
 - Mockito needs `mockito-kotlin` or the inline mock maker for final classes.
+- Mockito equivalents: `mock(Repo::class.java)`, `` `when`(repo.get()).thenReturn(data) `` to stub and `verify(repo).get()` to check a call; JUnit's `@Before` sets up the subject for every test.
 - Never mock types you do not own (Android framework classes); wrap them first.
 - Stubs return canned data, spies wrap real objects, fakes work in memory.
 
@@ -10749,6 +14293,37 @@ class LoginScreenTest {
 | Room | Relational, queryable data | Suspend, Flow | Yes |
 | Files | Large blobs, media | Streams | No |
 
+###### Reading and Writing Files {p2}
+> The simplest persistence is a file. App-specific internal storage (`context.filesDir`) is private to your app, needs no permission and is deleted when the app is uninstalled. You write with `openFileOutput` and read with `openFileInput`, or use `File(filesDir, name)` with Kotlin's `writeText` and `readText`. Cache files go in `cacheDir`, which the system may clear when space runs low. Shared files that the user should keep, such as photos or downloads, belong in shared storage through MediaStore or the Storage Access Framework, not in raw paths.
+- `Context.MODE_PRIVATE` is the only mode to use; world-readable modes are removed.
+- `fileList()` lists the app's files; `deleteFile(name)` removes one.
+- File I/O blocks, so run it on `Dispatchers.IO`.
+- Always close streams; Kotlin's `use { }` does it for you.
+- External app-specific storage (`getExternalFilesDir`) also needs no permission on modern Android.
+- Store structured data in Room and key-value settings in DataStore; files suit documents and blobs.
+| Location | Private | Cleared when |
+| --- | --- | --- |
+| `filesDir` | Yes | App uninstalled |
+| `cacheDir` | Yes | Low storage or uninstall |
+| `getExternalFilesDir()` | App-specific | App uninstalled |
+| MediaStore | Shared | User deletes it |
+
+? Why does writing to `filesDir` need no storage permission?
+```kotlin
+class NoteFileStore(private val context: Context) {
+    suspend fun save(name: String, content: String) = withContext(Dispatchers.IO) {
+        context.openFileOutput(name, Context.MODE_PRIVATE).use { it.write(content.toByteArray()) }
+    }
+
+    suspend fun load(name: String): String? = withContext(Dispatchers.IO) {
+        val file = File(context.filesDir, name)
+        if (file.exists()) file.readText() else null
+    }
+
+    fun list(): List<String> = context.fileList().toList()
+}
+```
+
 ###### SharedPreferences vs DataStore {p2}
 > SharedPreferences is a simple key-value file API, but its calls are synchronous, `apply()` can still block on the main thread at certain moments, and it has no error signalling. DataStore stores the same kind of small data but reads through a `Flow` and writes in a suspend `edit {}` block, so it never blocks the UI and updates transactionally. Preferences DataStore uses typed keys; Proto DataStore uses a protobuf schema for full type safety. Neither is meant for large or relational data.
 - Create it once per process with the `preferencesDataStore` property delegate on `Context`.
@@ -10770,6 +14345,75 @@ class SettingsRepository(private val context: Context) {
     suspend fun setDarkMode(enabled: Boolean) {
         context.dataStore.edit { prefs -> prefs[DARK_MODE] = enabled }   // transactional write
     }
+}
+```
+
+###### Settings Screens with PreferenceFragmentCompat {p2}
+> The AndroidX Preference library builds a standard settings screen from an XML resource instead of hand-made layouts. Each preference, such as `SwitchPreferenceCompat`, `EditTextPreference` or `ListPreference`, has a key and is saved automatically to the default `SharedPreferences` when the user changes it. A `PreferenceFragmentCompat` inflates the XML in `onCreatePreferences`, and the rest of the app reads the values by key. Summary providers show the current value under each item, so users see their choices without opening them.
+- Add `androidx.preference:preference-ktx` and put the screen in `res/xml/preferences.xml`.
+- Group related items with `PreferenceCategory`; the root element is `PreferenceScreen`.
+- `app:useSimpleSummaryProvider="true"` shows the current value as the summary.
+- Read values with `PreferenceManager.getDefaultSharedPreferences(context)` and the same key.
+- Listen to `setOnPreferenceChangeListener` to react immediately, for example to switch dark mode.
+- Keep keys in string resources to avoid typos between XML and code.
+? Where does a `SwitchPreferenceCompat` store its value?
+```kotlin
+// res/xml/preferences.xml:
+// <PreferenceScreen> <SwitchPreferenceCompat app:key="dark_mode" app:title="Dark mode" />
+//   <ListPreference app:key="sort" app:title="Sort by" app:entries="@array/sort_labels"
+//     app:entryValues="@array/sort_values" app:useSimpleSummaryProvider="true" /> </PreferenceScreen>
+class SettingsFragment : PreferenceFragmentCompat() {
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        setPreferencesFromResource(R.xml.preferences, rootKey)
+        findPreference<SwitchPreferenceCompat>("dark_mode")?.setOnPreferenceChangeListener { _, value ->
+            AppCompatDelegate.setDefaultNightMode(
+                if (value as Boolean) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+            )
+            true                                         // accept and persist the new value
+        }
+    }
+}
+
+fun sortOrder(context: Context): String =
+    PreferenceManager.getDefaultSharedPreferences(context).getString("sort", "date") ?: "date"
+```
+
+###### SQL Basics and SQLite with SQLiteOpenHelper {p2}
+> SQLite is a small relational database built into every Android device. Data lives in tables of rows and columns, and SQL statements manipulate it: `CREATE TABLE` defines the structure, `INSERT`, `SELECT`, `UPDATE` and `DELETE` (CRUD) change and read rows, and `WHERE` and `ORDER BY` filter and sort. The low-level API is `SQLiteOpenHelper`, which creates the database in `onCreate` and upgrades it in `onUpgrade`, with `ContentValues` for writes and a `Cursor` for reads. It works but needs a lot of boilerplate and gives no compile-time query checks, which is why Room is built on top of it.
+- A primary key (`_id INTEGER PRIMARY KEY AUTOINCREMENT`) identifies each row.
+- Always pass user input as `?` arguments, never by string concatenation, to prevent SQL injection.
+- `writableDatabase.insert(table, null, values)` returns the new row id or -1.
+- Iterate a `Cursor` with `moveToNext()` and close it, preferably with `use { }`.
+- Bump the database version and handle `onUpgrade` whenever the schema changes.
+- Database calls block, so run them off the main thread.
+| Statement | Purpose |
+| --- | --- |
+| `CREATE TABLE` | Define a table and its columns |
+| `INSERT INTO` | Add a row |
+| `SELECT ... WHERE ... ORDER BY` | Read and filter rows |
+| `UPDATE ... SET ... WHERE` | Change rows |
+| `DELETE FROM ... WHERE` | Remove rows |
+
+? Why are `?` placeholders safer than building the query string yourself?
+```kotlin
+class NoteDbHelper(context: Context) : SQLiteOpenHelper(context, "notes.db", null, 1) {
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE note (_id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, date TEXT)")
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        db.execSQL("DROP TABLE IF EXISTS note")
+        onCreate(db)
+    }
+
+    fun insert(title: String, date: String): Long =
+        writableDatabase.insert("note", null, contentValuesOf("title" to title, "date" to date))
+
+    fun search(term: String): List<String> =
+        readableDatabase.query("note", arrayOf("title"), "title LIKE ?", arrayOf("%$term%"), null, null, "date DESC")
+            .use { cursor ->
+                buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
+            }
 }
 ```
 
@@ -10928,6 +14572,157 @@ val upload = OneTimeWorkRequestBuilder<UploadWorker>()
     .build()
 ```
 
+###### BroadcastReceivers for System and Custom Events {p2}
+> A `BroadcastReceiver` reacts to messages broadcast by the system (battery low, airplane mode, an incoming SMS) or by apps (your own custom action). You register one statically in the manifest, which can start the app, or dynamically in code with `registerReceiver`, which lives only while registered. `onReceive` runs on the main thread and must finish in about 10 seconds, so hand longer work to WorkManager or `goAsync()`. Since Android 8 most implicit system broadcasts can no longer be received by manifest receivers, and since Android 14 dynamic receivers must declare whether they are exported.
+- Pair `registerReceiver` with `unregisterReceiver` in matching lifecycle callbacks (`onStart`/`onStop`).
+- Use `ContextCompat.registerReceiver(context, receiver, filter, RECEIVER_NOT_EXPORTED)` for app-internal broadcasts.
+- A custom broadcast is just `sendBroadcast(Intent("com.example.ACTION_DONE").setPackage(packageName))`.
+- Receiving SMS needs the `RECEIVE_SMS` dangerous permission and a manifest receiver for `android.provider.Telephony.SMS_RECEIVED`.
+- Read SMS content with `Telephony.Sms.Intents.getMessagesFromIntent(intent)`.
+- Do not use broadcasts for in-app communication between screens; use a shared ViewModel or Flow.
+? Why must `onReceive` return quickly?
+```kotlin
+class DownloadReceiver(private val onDone: (String) -> Unit) : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_DOWNLOAD_DONE) {
+            onDone(intent.getStringExtra(EXTRA_FILE).orEmpty())     // keep it short
+        }
+    }
+    companion object {
+        const val ACTION_DOWNLOAD_DONE = "com.example.ACTION_DOWNLOAD_DONE"
+        const val EXTRA_FILE = "file"
+    }
+}
+
+class MainActivity : AppCompatActivity() {
+    private val receiver = DownloadReceiver { file -> Toast.makeText(this, "Saved $file", Toast.LENGTH_SHORT).show() }
+
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(this, receiver,
+            IntentFilter(DownloadReceiver.ACTION_DOWNLOAD_DONE), ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        unregisterReceiver(receiver)
+    }
+
+    fun simulateDownload() = sendBroadcast(
+        Intent(DownloadReceiver.ACTION_DOWNLOAD_DONE).setPackage(packageName).putExtra(DownloadReceiver.EXTRA_FILE, "report.pdf")
+    )
+}
+```
+
+###### Notifications, Channels and PendingIntent {p2}
+> A notification shows information outside the app's UI, in the status bar and notification drawer. You build it with `NotificationCompat.Builder` (small icon, title, text, priority) and post it with `NotificationManagerCompat.notify(id, notification)`. On Android 8+ every notification belongs to a channel that you create once and the user can mute, and on Android 13+ you must request the `POST_NOTIFICATIONS` runtime permission. A `PendingIntent` wraps an intent so the system can later start your activity when the user taps the notification, with your app's identity.
+- Create channels at app start with `NotificationChannel(id, name, importance)`; recreating one is harmless.
+- Reusing the same notification id updates the existing notification instead of adding another.
+- `setAutoCancel(true)` dismisses the notification when tapped.
+- Use `PendingIntent.FLAG_IMMUTABLE` unless the receiver must fill in the intent (`FLAG_MUTABLE`).
+- Styles such as `BigTextStyle` and `InboxStyle` expand the content; actions add buttons.
+- Respect the user: use low importance for non-urgent updates and avoid notification spam.
+| Importance | Behaviour |
+| --- | --- |
+| `IMPORTANCE_HIGH` | Sound and heads-up pop-up |
+| `IMPORTANCE_DEFAULT` | Sound, no pop-up |
+| `IMPORTANCE_LOW` | No sound |
+| `IMPORTANCE_MIN` | No sound, collapsed in the shade |
+
+? Why does a notification need a `PendingIntent` rather than a plain `Intent`?
+```kotlin
+const val CHANNEL_ID = "reminders"
+
+fun createChannel(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val channel = NotificationChannel(CHANNEL_ID, "Reminders", NotificationManager.IMPORTANCE_DEFAULT)
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+}
+
+fun showReminder(context: Context, message: String) {
+    val tapIntent = PendingIntent.getActivity(
+        context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+    )
+    val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        .setSmallIcon(R.drawable.ic_notification)
+        .setContentTitle("Reminder")
+        .setContentText(message)
+        .setContentIntent(tapIntent)                 // opens the app when tapped
+        .setAutoCancel(true)
+        .build()
+    if (ActivityCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+        == PackageManager.PERMISSION_GRANTED || Build.VERSION.SDK_INT < 33) {
+        NotificationManagerCompat.from(context).notify(1, notification)
+    }
+}
+```
+
+###### Tasks, the Back Stack and TaskStackBuilder {p2}
+> A task is the stack of activities the user sees as one app session, and the back stack is that stack ordered by when activities were opened; Back pops the top one. Launch modes (`standard`, `singleTop`, `singleTask`, `singleInstance`) and intent flags such as `FLAG_ACTIVITY_CLEAR_TOP` change how new activities join a task. When a notification opens a detail screen directly, the user would normally exit the app on Back; `TaskStackBuilder` builds a synthetic back stack so Back goes to the parent screen as if the user had navigated there. Parents are declared with `android:parentActivityName` in the manifest.
+- `singleTop` reuses the top instance and delivers the new intent to `onNewIntent`.
+- `singleTask` keeps one instance in a task and clears activities above it.
+- `FLAG_ACTIVITY_NEW_TASK` is required when starting an activity from a non-activity context.
+- `TaskStackBuilder.addNextIntentWithParentStack(intent)` adds the parent chain from the manifest.
+- `getPendingIntent(requestCode, flags)` turns the whole stack into one `PendingIntent` for a notification.
+- With the Navigation component, `NavDeepLinkBuilder` builds the equivalent stack for destinations.
+| Launch mode | New instance when one exists? |
+| --- | --- |
+| `standard` | Always |
+| `singleTop` | Not if it is already on top |
+| `singleTask` | No, existing one is brought forward |
+| `singleInstance` | No, and it lives alone in its task |
+
+? What does the user see after pressing Back on a detail screen opened from a notification built with `TaskStackBuilder`?
+```kotlin
+// Manifest: <activity android:name=".DetailActivity" android:parentActivityName=".MainActivity" />
+fun detailPendingIntent(context: Context, itemId: Long): PendingIntent? {
+    val detail = Intent(context, DetailActivity::class.java).putExtra("item_id", itemId)
+    return TaskStackBuilder.create(context)
+        .addNextIntentWithParentStack(detail)       // MainActivity below DetailActivity
+        .getPendingIntent(itemId.toInt(), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+}
+```
+
+###### AlarmManager: One-Time, Repeating and Cancelling {p2}
+> `AlarmManager` asks the system to fire a `PendingIntent` at a given time, even when the app is not running, which suits alarm clocks, reminders and calendar events. A one-time alarm uses `set` or, for exact timing, `setExactAndAllowWhileIdle`; a repeating alarm uses `setRepeating` or the battery-friendlier `setInexactRepeating`. The `PendingIntent` usually targets a `BroadcastReceiver` that shows a notification. To cancel, rebuild an identical `PendingIntent` (same component, action and request code) and pass it to `cancel`. Alarms are cleared when the device reboots, so restore them from a `BOOT_COMPLETED` receiver if they must persist.
+- Exact alarms need `SCHEDULE_EXACT_ALARM` (or `USE_EXACT_ALARM` for alarm-clock apps) on Android 12+; check `canScheduleExactAlarms()`.
+- Since Android 4.4 repeating alarms are inexact; for exact repeats schedule the next one-time alarm each time it fires.
+- Use `RTC_WAKEUP` for wall-clock times and `ELAPSED_REALTIME_WAKEUP` for intervals.
+- Different alarms need different request codes, or one will replace the other.
+- `PendingIntent.getBroadcast(..., FLAG_NO_CREATE)` returns null when no such alarm is set, which tells you if it is active.
+- Prefer WorkManager for deferrable work; alarms are for user-facing times.
+? How do you cancel an alarm you scheduled earlier?
+```kotlin
+class AlarmScheduler(private val context: Context) {
+    private val alarmManager = context.getSystemService(AlarmManager::class.java)
+
+    private fun pendingIntent(requestCode: Int, message: String = "") = PendingIntent.getBroadcast(
+        context, requestCode,
+        Intent(context, AlarmReceiver::class.java).putExtra("message", message),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    fun setOneTime(atMillis: Long, message: String) =
+        alarmManager.set(AlarmManager.RTC_WAKEUP, atMillis, pendingIntent(ONE_TIME, message))
+
+    fun setDaily(firstAtMillis: Long, message: String) =
+        alarmManager.setInexactRepeating(
+            AlarmManager.RTC_WAKEUP, firstAtMillis, AlarmManager.INTERVAL_DAY, pendingIntent(REPEATING, message)
+        )
+
+    fun cancelDaily() = alarmManager.cancel(pendingIntent(REPEATING))   // same request code and target
+
+    companion object { const val ONE_TIME = 100; const val REPEATING = 101 }
+}
+
+class AlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        showReminder(context, intent.getStringExtra("message").orEmpty())   // post a notification
+    }
+}
+```
+
 ###### WorkManager Workers and Requests {p2}
 > You implement the work in a `Worker` (blocking) or `CoroutineWorker` (suspend `doWork()`), return a `Result` and enqueue a `WorkRequest`. `Result.success()` marks it done, `Result.retry()` asks for another attempt with backoff, and `Result.failure()` stops it for good. Input is passed with `workDataOf` and read through `inputData`, and the worker can return output data. WorkManager stores the request in its own database so it survives restarts. Workers run on a background thread with a 10 minute limit per run.
 - `CoroutineWorker` runs on `Dispatchers.Default` and is cancelled by the system if needed.
@@ -11064,6 +14859,7 @@ class DownloadService : Service() {
 - Save and restore state with `onSaveInstanceState` and `onRestoreInstanceState`, and give the view an id.
 - Compound views: `LayoutInflater.from(context).inflate(R.layout.view_rating, this, true)`.
 - Views are created on the main thread and should be updated only there.
+- To tweak a stock widget, extend `AppCompatButton` or `AppCompatEditText` (not the platform `Button`/`EditText`) so tinting and theming still work, e.g. an EditText that validates input and shows a clear icon.
 ? Why is a view's width 0 inside `init`?
 ```kotlin
 class RatingBar2 @JvmOverloads constructor(
@@ -11125,6 +14921,7 @@ class SquareView @JvmOverloads constructor(
 - Set `setLayerType(LAYER_TYPE_HARDWARE, null)` only when animating a complex view; it uses GPU memory.
 - `invalidate()` marks the whole view dirty; call it only when something changed.
 - Text uses `Paint.textSize` in pixels, so convert from `sp`.
+- Clipping limits where later drawing appears: `clipRect`, `clipPath` and `clipOutRect` (API 26+) cut the drawable region, and `save()`/`restore()` undo the clip for the next shapes.
 ? Why does allocating a Paint inside onDraw hurt animation smoothness?
 ```kotlin
 class ProgressRing @JvmOverloads constructor(
@@ -11243,6 +15040,120 @@ class ProgressRing @JvmOverloads constructor(
         info.rangeInfo = AccessibilityNodeInfo.RangeInfo.obtain(
             AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_PERCENT, 0f, 100f, progress * 100f
         )
+    }
+}
+```
+
+###### Home Screen App Widgets and Click Actions {p3}
+> An app widget is a small view of your app that lives on the home screen, such as a clock, a to-do count or a weather card. The launcher, not your app, hosts it, so you describe its UI with `RemoteViews` (a limited set of layouts and views) and update it from an `AppWidgetProvider`, which is a `BroadcastReceiver` that gets `onUpdate`, `onEnabled`, `onDisabled` and `onDeleted` callbacks. Metadata in `res/xml` sets its size, preview, resize mode and update interval. Clicks cannot run code directly; you attach a `PendingIntent` that opens an activity or sends a broadcast back to the provider. A common mistake is a short `updatePeriodMillis`: the system enforces at least 30 minutes, so use WorkManager for frequent refreshes.
+- Declare the provider in the manifest with the `android.appwidget.action.APPWIDGET_UPDATE` intent filter and the metadata XML.
+- `RemoteViews` supports layouts such as `LinearLayout`, `FrameLayout` and `RelativeLayout` and views such as `TextView`, `ImageView`, `Button` and `ListView`/`StackView`, not custom views.
+- `AppWidgetManager.updateAppWidget(id, views)` pushes new content; one provider can serve many widget instances.
+- `setOnClickPendingIntent(R.id.button, pendingIntent)` adds an action; use a broadcast with a custom action to handle it in `onReceive`.
+- Use `PendingIntent.FLAG_IMMUTABLE` and a distinct request code per widget id.
+- Jetpack Glance lets you write widgets with Compose-style code that is translated to `RemoteViews`.
+? Why can't a widget's button run a click listener in your app's process directly?
+```kotlin
+class CounterWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { id -> manager.updateAppWidget(id, buildViews(context, id)) }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_REFRESH) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, CounterWidget::class.java))
+            onUpdate(context, manager, ids)
+        }
+    }
+
+    private fun buildViews(context: Context, id: Int) = RemoteViews(context.packageName, R.layout.widget_counter).apply {
+        setTextViewText(R.id.value, "Random: ${(0..100).random()}")
+        val refresh = PendingIntent.getBroadcast(
+            context, id, Intent(context, CounterWidget::class.java).setAction(ACTION_REFRESH),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        setOnClickPendingIntent(R.id.refresh, refresh)        // click sends a broadcast to this provider
+    }
+
+    companion object { const val ACTION_REFRESH = "com.example.widget.REFRESH" }
+}
+```
+
+###### Collection Widgets with StackView {p3}
+> A collection widget shows many items, as a `ListView`, `GridView` or a swipeable `StackView` of cards. Because the launcher cannot run your adapter, you provide a `RemoteViewsService` that returns a `RemoteViewsFactory`, which plays the role of an adapter: it loads data in `onDataSetChanged` and builds one `RemoteViews` per item in `getViewAt`. The provider connects the collection view to the service with `setRemoteAdapter` and shows an empty view when there is nothing to display. Item clicks use one shared `PendingIntent` template plus a per-item fill-in intent, because creating a pending intent per item is not allowed.
+- Declare the service with `android:permission="android.permission.BIND_REMOTEVIEWS"` so only the launcher can bind it.
+- `onDataSetChanged` runs on a binder thread and may do blocking work such as a database query.
+- `AppWidgetManager.notifyAppWidgetViewDataChanged(ids, R.id.stack_view)` triggers a reload.
+- `setPendingIntentTemplate` on the collection plus `setOnClickFillInIntent` on each item handle clicks.
+- `setEmptyView(R.id.stack_view, R.id.empty_view)` shows a placeholder when the list is empty.
+- Android 12+ also offers `RemoteViews.RemoteCollectionItems` for small, static lists without a service.
+? Why does a collection widget use a fill-in intent per item rather than its own `PendingIntent`?
+```kotlin
+class StackWidgetService : RemoteViewsService() {
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = StackFactory(applicationContext)
+}
+
+class StackFactory(private val context: Context) : RemoteViewsService.RemoteViewsFactory {
+    private var items: List<String> = emptyList()
+
+    override fun onCreate() {}
+    override fun onDataSetChanged() { items = listOf("Banner 1", "Banner 2", "Banner 3") }   // may block
+    override fun onDestroy() { items = emptyList() }
+    override fun getCount() = items.size
+    override fun getViewAt(position: Int) = RemoteViews(context.packageName, R.layout.widget_item).apply {
+        setTextViewText(R.id.caption, items[position])
+        setOnClickFillInIntent(R.id.caption, Intent().putExtra("position", position))
+    }
+    override fun getLoadingView(): RemoteViews? = null
+    override fun getViewTypeCount() = 1
+    override fun getItemId(position: Int) = position.toLong()
+    override fun hasStableIds() = true
+}
+
+// In the AppWidgetProvider:
+// views.setRemoteAdapter(R.id.stack_view, Intent(context, StackWidgetService::class.java))
+// views.setEmptyView(R.id.stack_view, R.id.empty_view)
+// views.setPendingIntentTemplate(R.id.stack_view, clickTemplatePendingIntent)
+```
+
+###### Displaying Web Content with WebView {p3}
+> `WebView` renders web pages inside your app using the system's Chromium engine. It suits showing your own HTML content, help pages or a site you control, while links to arbitrary websites are better opened with Custom Tabs, which share the browser's cookies and security UI. JavaScript is disabled by default; enable it only for trusted content. A `WebViewClient` keeps navigation inside the WebView and reports page events, and a `WebChromeClient` handles progress, titles and JavaScript dialogs. Exposing Kotlin objects to JavaScript with `addJavascriptInterface` on untrusted pages is a serious security risk.
+- Add the `INTERNET` permission; load with `loadUrl(url)` or `loadDataWithBaseURL` for local HTML.
+- Override `shouldOverrideUrlLoading` to decide which links stay in the WebView and which open externally.
+- Handle Back with `if (webView.canGoBack()) webView.goBack()` before finishing the screen.
+- `onPageFinished` and `WebChromeClient.onProgressChanged` drive a loading indicator.
+- Call `webView.destroy()` when the screen is destroyed to free memory.
+- Restrict JavaScript, file access and mixed content unless the page needs them.
+? When is a Custom Tab a better choice than a WebView?
+```kotlin
+class HelpActivity : AppCompatActivity() {
+    private lateinit var webView: WebView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        webView = WebView(this)
+        setContentView(webView)
+        webView.settings.javaScriptEnabled = true              // trusted, first-party content only
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                request.url.host != "help.example.com"          // other hosts are not loaded here
+
+            override fun onPageFinished(view: WebView, url: String) {
+                title = view.title
+            }
+        }
+        webView.loadUrl("https://help.example.com")
+
+        onBackPressedDispatcher.addCallback(this) {
+            if (webView.canGoBack()) webView.goBack() else finish()
+        }
+    }
+
+    override fun onDestroy() {
+        webView.destroy()
+        super.onDestroy()
     }
 }
 ```
@@ -11426,6 +15337,42 @@ fun View.fadeIn() {
         <item quantity="other">%d item</item>
     </plurals>
 </resources>
+```
+
+###### Adaptive Layouts for Multiple Screen Sizes {p3}
+> Android runs on phones, foldables, tablets and desktops, and a layout stretched from a phone wastes space on a large screen. Adaptive layouts provide alternative resources selected by qualifiers such as smallest width (`layout-sw600dp`), available width (`layout-w840dp`) and orientation (`layout-land`), so the system picks the best layout for the current window. Window size classes (compact, medium, expanded) give the same breakpoints in code, which is useful for choosing between a bottom bar and a navigation rail, or between one pane and list-detail. Since windows can be resized at any time in multi-window mode, base decisions on window size, not on the device type.
+- `sw600dp` targets 7-inch tablets and larger; `sw720dp` targets 10-inch tablets.
+- Keep the same view ids across layout variants so code works with any of them.
+- Use `dimens.xml` per qualifier for margins and column counts instead of hard-coding values.
+- Compute size classes with `WindowSizeClass` from `androidx.window` or Material 3 adaptive libraries.
+- `ConstraintLayout` guidelines and `layout_constraintWidth_max` stop content from becoming too wide.
+- Test with the resizable emulator and in landscape, split-screen and foldable postures.
+| Width class | Width | Typical navigation |
+| --- | --- | --- |
+| Compact | Under 600dp | Bottom navigation, single pane |
+| Medium | 600 to 839dp | Navigation rail |
+| Expanded | 840dp and up | Rail or drawer, list-detail panes |
+
+? Why are layout decisions based on window width rather than on "is this a tablet"?
+```kotlin
+// res/layout/activity_main.xml         -> single pane
+// res/layout-sw600dp/activity_main.xml -> list and detail side by side
+// res/values/integers.xml: <integer name="grid_columns">2</integer>
+// res/values-sw600dp/integers.xml: <integer name="grid_columns">4</integer>
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)                   // system picks the variant
+        val columns = resources.getInteger(R.integer.grid_columns)
+        findViewById<RecyclerView>(R.id.list).layoutManager = GridLayoutManager(this, columns)
+
+        val isTwoPane = findViewById<View?>(R.id.detail_container) != null   // only in sw600dp layout
+        if (isTwoPane) showDetailInPane() else hideDetail()
+    }
+
+    private fun showDetailInPane() {}
+    private fun hideDetail() {}
+}
 ```
 
 ###### Locale-Aware Formats and Right-to-Left Layouts {p3}
@@ -11675,6 +15622,53 @@ WorkManager.getInstance(context).enqueueUniqueWork("export", ExistingWorkPolicy.
 - Compress images before upload and use `FileProvider` to share files.
 - Decoders, cameras and microphones are shared hardware: acquire late, release early.
 
+###### SoundPool and MediaPlayer {p3}
+> Android has three main audio tools. `SoundPool` preloads short clips (button clicks, game effects) into memory and plays them instantly, even several at once. `MediaPlayer` is the built-in player for a single longer audio or video source, such as a song or a raw resource, and follows a state machine: idle, initialised, prepared, started, paused, stopped and released. ExoPlayer (Media3) is the recommended choice for streaming and advanced playback. With `MediaPlayer`, calling a method in the wrong state throws `IllegalStateException`, and forgetting `release()` leaks the native player.
+- `SoundPool.Builder().setMaxStreams(n)` limits simultaneous sounds; `load()` is asynchronous, so play after `setOnLoadCompleteListener`.
+- `MediaPlayer.create(context, R.raw.song)` creates and prepares a local resource in one call.
+- For network sources use `setDataSource(url)` with `prepareAsync()` and start in `setOnPreparedListener`.
+- Set `AudioAttributes` (usage and content type) so the system routes and ducks audio correctly.
+- Release both `SoundPool` and `MediaPlayer` in `onStop` or `onDestroy`.
+- Request audio focus for longer playback so other apps pause or lower their volume.
+| Tool | Best for | Notes |
+| --- | --- | --- |
+| `SoundPool` | Short effects | Low latency, many at once |
+| `MediaPlayer` | Simple local playback | State machine, built in |
+| ExoPlayer | Streaming, playlists | Library, most flexible |
+
+? Why must you wait for `setOnLoadCompleteListener` before playing a `SoundPool` sound?
+```kotlin
+class SoundActivity : AppCompatActivity() {
+    private lateinit var soundPool: SoundPool
+    private var clickId = 0
+    private var loaded = false
+    private var player: MediaPlayer? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_sound)
+        soundPool = SoundPool.Builder().setMaxStreams(4).build()
+        soundPool.setOnLoadCompleteListener { _, _, status -> loaded = status == 0 }
+        clickId = soundPool.load(this, R.raw.click, 1)
+
+        findViewById<Button>(R.id.click).setOnClickListener {
+            if (loaded) soundPool.play(clickId, 1f, 1f, 0, 0, 1f)   // left, right, priority, loop, rate
+        }
+        findViewById<Button>(R.id.music).setOnClickListener {
+            val p = player ?: MediaPlayer.create(this, R.raw.song).also { player = it }
+            if (p.isPlaying) p.pause() else p.start()
+        }
+    }
+
+    override fun onDestroy() {
+        soundPool.release()
+        player?.release()
+        player = null
+        super.onDestroy()
+    }
+}
+```
+
 ###### Playing Media with Media3 ExoPlayer {p3}
 > ExoPlayer is the Media3 player that plays local files and streams, including adaptive formats such as HLS and DASH that switch quality with bandwidth. You build one with `ExoPlayer.Builder`, attach it to a `PlayerView`, set a `MediaItem`, call `prepare()` and set `playWhenReady`. The player holds hardware decoders, so it must be released when the UI is not visible. Listen to `Player.Listener` for state (`STATE_BUFFERING`, `STATE_READY`, `STATE_ENDED`) and errors.
 - `MediaItem.fromUri(url)` accepts HTTP, HTTPS and file or content URIs.
@@ -11755,6 +15749,7 @@ class PlaybackService : MediaSessionService() {
 - `ImageCapture.takePicture(options, executor, callback)` is asynchronous.
 - Use a background executor for `ImageAnalysis` and close each `ImageProxy`.
 - Set `setTargetRotation` or rely on `PreviewView` to keep the orientation right.
+- When you only need a photo, skip CameraX and launch the system camera with `ActivityResultContracts.TakePicture()`, passing a `FileProvider` URI where the full-size image is written.
 ? What does bindToLifecycle do that raw Camera2 code would make you do yourself?
 ```kotlin
 private fun startCamera() {
@@ -11973,6 +15968,52 @@ suspend fun addressFor(location: Location): String? = withContext(Dispatchers.IO
 // AndroidManifest: <meta-data android:name="com.google.android.geo.API_KEY" android:value="${MAPS_API_KEY}" />
 ```
 
+###### Geofencing {p3}
+> A geofence is a virtual circle around a location (latitude, longitude and radius) that triggers an event when the device enters, exits or dwells inside it. The `GeofencingClient` from Google Play services monitors geofences efficiently in the background using the fused location provider, so the app does not need to poll for location. Events arrive through a `PendingIntent`, usually to a `BroadcastReceiver` that shows a notification or enqueues work. Geofences need fine location and, to trigger while the app is closed, background location permission, which must be requested separately and justified to users.
+- Build each with `Geofence.Builder().setRequestId().setCircularRegion(lat, lng, radius).setExpirationDuration().setTransitionTypes()`.
+- Transition types: `GEOFENCE_TRANSITION_ENTER`, `EXIT` and `DWELL` (with `setLoiteringDelay`).
+- `GeofencingRequest.Builder().setInitialTrigger(INITIAL_TRIGGER_ENTER)` fires immediately if already inside.
+- Use a radius of at least 100 to 150 metres for reliable triggers; responses can take a few minutes.
+- The receiver's `PendingIntent` must be `FLAG_MUTABLE` because the system fills in the event details.
+- Up to 100 geofences per app; geofences are removed on reboot and must be re-registered.
+? Why does a geofence `PendingIntent` need to be mutable?
+```kotlin
+class GeofenceHelper(private val context: Context) {
+    private val client = LocationServices.getGeofencingClient(context)
+
+    private val pendingIntent: PendingIntent by lazy {
+        PendingIntent.getBroadcast(
+            context, 0, Intent(context, GeofenceReceiver::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE   // system adds event data
+        )
+    }
+
+    @SuppressLint("MissingPermission")        // fine + background location checked before calling
+    fun addOffice(lat: Double, lng: Double) {
+        val fence = Geofence.Builder()
+            .setRequestId("office")
+            .setCircularRegion(lat, lng, 150f)
+            .setExpirationDuration(Geofence.NEVER_EXPIRE)
+            .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_EXIT)
+            .build()
+        val request = GeofencingRequest.Builder()
+            .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
+            .addGeofence(fence)
+            .build()
+        client.addGeofences(request, pendingIntent)
+    }
+}
+
+class GeofenceReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val event = GeofencingEvent.fromIntent(intent) ?: return
+        if (event.hasError()) return
+        val entered = event.geofenceTransition == Geofence.GEOFENCE_TRANSITION_ENTER
+        Log.d("Geofence", "${event.triggeringGeofences?.map { it.requestId }} entered=$entered")
+    }
+}
+```
+
 ##### Advanced Testing {p3}
 > Beyond basics, reliable tests isolate dependencies and handle asynchronous code deterministically. This module covers faking the network with MockWebServer, controlling coroutine dispatchers, testing Flows, synchronising Espresso with background work, testing Room with an in-memory database, and testing Paging. The common theme is that a test must control every source of time, threads and I/O.
 - Use `MockWebServer` to test Retrofit code against canned responses.
@@ -11989,6 +16030,58 @@ suspend fun addressFor(location: Location): String? = withContext(Dispatchers.IO
 | DAO and migrations | In-memory Room, MigrationTestHelper | Device or Robolectric |
 | UI with async work | Espresso + IdlingResource | Device |
 | Paging adapter | `AsyncPagingDifferTest` / `PagingSource` tests | JVM |
+
+###### Test-Driven Development and Test Doubles {p3}
+> Test-driven development (TDD) writes a failing test first, then the minimum code to make it pass, then refactors while the tests stay green: red, green, refactor. Writing the test first forces small, testable units with clear inputs and outputs, and leaves a regression suite behind. Units rarely live alone, so tests replace real collaborators with test doubles: dummies fill parameters, stubs return canned answers, fakes are working lightweight implementations (an in-memory repository), mocks verify interactions and spies wrap real objects. Over-mocking couples tests to implementation details, so prefer fakes for your own data layers.
+- Each cycle is short: one behaviour, one failing assertion, then just enough code.
+- Name tests after behaviour (`returns error when network fails`) and follow Arrange, Act, Assert.
+- A fake repository implements the same interface as the real one, backed by a list or map.
+- Use mocks when the interaction itself is the behaviour, for example "analytics event sent once".
+- Tests must be fast, isolated and repeatable; no real network, clock or shared state.
+- TDD does not replace design thinking; it gives fast feedback on it.
+| Double | What it does |
+| --- | --- |
+| Dummy | Passed but never used |
+| Stub | Returns fixed answers |
+| Fake | Simplified working implementation |
+| Mock | Records and verifies calls |
+| Spy | Wraps a real object and records calls |
+
+? In TDD, why must you see the test fail before writing the code?
+```kotlin
+interface NewsRepository { suspend fun latest(): Result<List<String>> }
+
+class FakeNewsRepository : NewsRepository {                 // fake: works, in memory
+    var shouldFail = false
+    private val items = mutableListOf("Kotlin 2.1 released")
+    override suspend fun latest() =
+        if (shouldFail) Result.failure(IOException("offline")) else Result.success(items.toList())
+}
+
+class NewsViewModel(private val repo: NewsRepository) : ViewModel() {
+    var headline: String = ""
+        private set
+    suspend fun load() {
+        headline = repo.latest().getOrNull()?.firstOrNull() ?: "No news"
+    }
+}
+
+class NewsViewModelTest {
+    private val repo = FakeNewsRepository()
+    private val viewModel = NewsViewModel(repo)
+
+    @Test fun `shows first headline`() = runTest {
+        viewModel.load()
+        assertEquals("Kotlin 2.1 released", viewModel.headline)
+    }
+
+    @Test fun `shows fallback when repository fails`() = runTest {
+        repo.shouldFail = true
+        viewModel.load()
+        assertEquals("No news", viewModel.headline)
+    }
+}
+```
 
 ###### Faking the Network with MockWebServer {p3}
 > `MockWebServer` from OkHttp starts a local HTTP server inside your test, queues scripted responses and records the requests it receives. You point Retrofit at `server.url("/")` and test your real networking code, including serialisation, headers, error codes and timeouts, with no internet. After the call you can assert on the recorded request (path, method, body, headers) with `takeRequest()`. It is a more realistic check than mocking the Retrofit interface, because it exercises the converter and OkHttp stack.
@@ -12034,6 +16127,7 @@ class ApiTest {
 - Debounce and timeout logic is testable without waiting.
 - `backgroundScope` in `runTest` hosts coroutines that are cancelled at the end.
 - Inject `CoroutineDispatcher` through constructors for production code.
+- To unit test LiveData, add `InstantTaskExecutorRule` so `setValue` runs synchronously and read values with a `getOrAwaitValue()` helper that observes once with a latch and a timeout.
 ? What does runTest do with a delay(10_000) call?
 ```kotlin
 class SearchViewModelTest {
@@ -12206,6 +16300,7 @@ class StoryPagingSourceTest {
 - Rethrow `CancellationException`; catch only I/O and HTTP errors.
 - Room DAOs can return `PagingSource<Int, Entity>` directly.
 - A `PagingSource` is single-use: invalidate and create a new one via the factory.
+- Older code uses Paging 2: a DAO returns `DataSource.Factory<Int, Entity>`, `LivePagedListBuilder` creates `LiveData<PagedList<T>>` and a `PagedListAdapter` shows it; migrate to Paging 3 for coroutines, load states and network support.
 ? Why call cachedIn(viewModelScope) on the Pager flow?
 ```kotlin
 class StoryPagingSource(private val api: ApiService) : PagingSource<Int, Story>() {
@@ -12330,6 +16425,40 @@ data class UserWithStories(
 }
 ```
 
+###### Pre-Populating a Room Database {p3}
+> Some apps ship with data from day one, such as a dictionary, a product catalogue or a list of provinces. Room can copy a prepared SQLite file the first time the database is created with `createFromAsset("database/app.db")` or `createFromFile(file)`. Alternatively, a `RoomDatabase.Callback` runs `onCreate` once when the database is first created, where you can insert seed rows, for example parsed from a JSON asset. The prepackaged schema must match your entities exactly, or Room throws a validation error at open time.
+- Put the prepared file under `src/main/assets/` and build it with the same table and column definitions as the entities.
+- Export the schema (`exportSchema = true`) and compare it when creating the asset file.
+- `onCreate` in a callback runs only once per install; `onOpen` runs every time the database opens.
+- Insert seed data on a background thread, for example in a coroutine launched from the callback.
+- `fallbackToDestructiveMigration()` with a prepackaged database re-copies the asset on version change.
+- Keep the asset small; large datasets increase APK size, so consider downloading them instead.
+? What happens if the prepackaged database's columns differ from your entity definitions?
+```kotlin
+@Database(entities = [Province::class], version = 1, exportSchema = true)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun provinceDao(): ProvinceDao
+
+    companion object {
+        @Volatile private var instance: AppDatabase? = null
+
+        fun get(context: Context, scope: CoroutineScope): AppDatabase = instance ?: synchronized(this) {
+            instance ?: Room.databaseBuilder(context, AppDatabase::class.java, "app.db")
+                .createFromAsset("database/provinces.db")            // option 1: copy a prepared file
+                .addCallback(object : Callback() {                   // option 2: seed in code
+                    override fun onCreate(db: SupportSQLiteDatabase) {
+                        scope.launch(Dispatchers.IO) {
+                            instance?.provinceDao()?.insert(Province(id = 99, name = "Sample"))
+                        }
+                    }
+                })
+                .build()
+                .also { instance = it }
+        }
+    }
+}
+```
+
 ###### Migrations, Type Converters and Schema Evolution {p3}
 > Real apps change schema across releases, and users upgrade from any old version, so every version step needs a `Migration` that transforms existing data. SQLite cannot drop or alter many column properties, so Room-style migrations create a new table, copy the data, drop the old table and rename. `@AutoMigration` handles additive changes and renames with `@RenameColumn` specs, and exported schema JSON files let tests verify the result. `@TypeConverter` stores types such as `Instant` or lists as primitives, and converters are part of the schema contract, so changing them can require a migration too.
 - Keep schema JSON in version control and run `MigrationTestHelper` tests for each step.
@@ -12360,6 +16489,44 @@ class Converters {
 val db = Room.databaseBuilder(context, AppDb::class.java, "app.db")
     .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
     .build()
+```
+
+###### Dynamic Sorting and Filtering with RawQuery {p3}
+> Room checks every `@Query` at compile time, but the SQL is fixed, and you cannot bind column names or sort directions as parameters. When users choose the sort order or combine filters at runtime, a `@RawQuery` DAO method accepts a `SupportSQLiteQuery` built in code. You lose compile-time checking, so build the query from a whitelist of known columns and still bind values with `?` arguments. The `observedEntities` attribute tells Room which tables to watch so a `Flow`, `LiveData` or `PagingSource` result updates when data changes.
+- `@RawQuery(observedEntities = [Note::class]) fun observe(query: SupportSQLiteQuery): Flow<List<Note>>`.
+- Build with `SimpleSQLiteQuery(sql, args)`; values go in `args`, never concatenated.
+- Map a UI enum (`NEWEST`, `OLDEST`, `TITLE`) to a fixed `ORDER BY` clause.
+- `@RawQuery` is for read queries only; writes still go through `@Insert`, `@Update`, `@Delete` or `@Query`.
+- Alternatively, write several `@Query` methods or a `CASE` expression when the options are few.
+- Raw queries also return a `PagingSource` for sorted paged lists.
+| Sort option | ORDER BY clause |
+| --- | --- |
+| Newest | `createdAt DESC` |
+| Oldest | `createdAt ASC` |
+| Title | `title COLLATE NOCASE ASC` |
+
+? Why can't a column name for `ORDER BY` be passed as a `?` argument?
+```kotlin
+enum class SortType(val orderBy: String) {
+    NEWEST("createdAt DESC"), OLDEST("createdAt ASC"), TITLE("title COLLATE NOCASE ASC")
+}
+
+@Dao
+interface NoteDao {
+    @RawQuery(observedEntities = [Note::class])
+    fun observe(query: SupportSQLiteQuery): Flow<List<Note>>
+}
+
+fun buildNotesQuery(sort: SortType, search: String?): SupportSQLiteQuery {
+    val args = mutableListOf<Any>()
+    val sql = StringBuilder("SELECT * FROM note")
+    if (!search.isNullOrBlank()) {
+        sql.append(" WHERE title LIKE ?")
+        args += "%$search%"                         // bound value, safe from injection
+    }
+    sql.append(" ORDER BY ").append(sort.orderBy)   // only whitelisted clauses
+    return SimpleSQLiteQuery(sql.toString(), args.toTypedArray())
+}
 ```
 
 ##### Firebase for Android {p3}
@@ -12442,6 +16609,46 @@ fun authState(): Flow<FirebaseUser?> = callbackFlow {
 // Suspending style (kotlinx-coroutines-play-services)
 suspend fun register(email: String, pass: String) =
     auth.createUserWithEmailAndPassword(email, pass).await().user
+```
+
+###### Firebase Realtime Database {p3}
+> The Realtime Database stores all data as one large JSON tree and synchronises it to every connected client within milliseconds, which suits chat, presence and live counters. You reference a path with `Firebase.database.reference.child("messages")`, write with `setValue` or `push()` for generated keys, and read with listeners that fire on every change. FirebaseUI's `FirebaseRecyclerAdapter` binds a query straight to a RecyclerView. Because the tree is flat JSON, design shallow, denormalised paths; deep nesting downloads far more data than needed. Security rules, not client code, decide who may read and write each path.
+- `push()` creates a chronologically ordered unique key; `setValue(obj)` writes a data class with a no-arg constructor.
+- `addValueEventListener` fires with the full snapshot on every change; `addChildEventListener` reports added, changed and removed children.
+- Remove listeners in the matching lifecycle callback, or use FirebaseUI with `startListening`/`stopListening`.
+- `setPersistenceEnabled(true)` caches data offline and queues writes until reconnect.
+- Queries such as `orderByChild("timestamp").limitToLast(50)` keep downloads small.
+- Rules like `".read": "auth != null"` restrict access to signed-in users.
+| Aspect | Realtime Database | Cloud Firestore |
+| --- | --- | --- |
+| Data model | One JSON tree | Collections of documents |
+| Queries | Simple, one sort or filter | Rich, compound with indexes |
+| Best for | Low-latency sync, presence | Structured app data at scale |
+
+? Why should Realtime Database data be kept shallow?
+```kotlin
+data class Message(val text: String = "", val name: String = "", val timestamp: Long = 0)
+
+class ChatRepository {
+    private val messages = Firebase.database.reference.child("messages")
+
+    fun send(text: String, name: String) {
+        messages.push().setValue(Message(text, name, System.currentTimeMillis()))
+    }
+
+    fun observe(onChange: (List<Message>) -> Unit): ValueEventListener {
+        val listener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                onChange(snapshot.children.mapNotNull { it.getValue(Message::class.java) })
+            }
+            override fun onCancelled(error: DatabaseError) {
+                Log.e("Chat", "Read failed", error.toException())
+            }
+        }
+        messages.orderByChild("timestamp").limitToLast(50).addValueEventListener(listener)
+        return listener                       // remove it later with removeEventListener
+    }
+}
 ```
 
 ###### Cloud Firestore and Security Rules {p3}
@@ -12564,6 +16771,90 @@ Firebase.analytics.logEvent("story_shared", bundleOf("method" to "link"))
 | Domain | Entities, use cases, repository interfaces | Nothing (pure Kotlin) |
 | Data | Repository implementations, Retrofit, Room, mappers | Domain |
 
+###### Design Patterns: Creational, Structural and Behavioral {p3}
+> A design pattern is a named, proven solution to a recurring design problem, which gives a team a shared vocabulary. The classic catalogue groups them in three families. Creational patterns control how objects are made (Singleton, Builder, Factory). Structural patterns compose classes and objects into larger structures (Adapter, Facade, Decorator). Behavioral patterns describe how objects communicate and share responsibilities (Observer, Strategy, Command). Android code uses them everywhere, from `RecyclerView.Adapter` to `LiveData` observers, but forcing a pattern where a plain function would do only adds indirection.
+- Singleton: one shared instance; in Kotlin an `object` or a DI-scoped binding, never a mutable global.
+- Builder: step-by-step construction of complex objects, e.g. `Retrofit.Builder()` and `NotificationCompat.Builder`; default arguments often replace it in Kotlin.
+- Factory: hides which concrete class is created, e.g. `ViewModelProvider.Factory`.
+- Adapter converts one interface into another (a RecyclerView adapter turns a list into views); Facade gives a simple front to a complex subsystem (a repository).
+- Observer pushes changes to subscribers (LiveData, Flow); Strategy swaps algorithms behind an interface.
+- Pick a pattern because the problem needs it, not to tick a box.
+| Family | Question it answers | Android examples |
+| --- | --- | --- |
+| Creational | How is the object created? | `object` singleton, `Retrofit.Builder`, `ViewModelProvider.Factory` |
+| Structural | How are objects composed? | RecyclerView Adapter, repository as Facade, OkHttp interceptors as Decorator |
+| Behavioral | How do objects interact? | LiveData/Flow Observer, sort Strategy, click Command |
+
+? Which pattern does a RecyclerView adapter implement, and why is it named that way?
+```kotlin
+// Strategy (behavioral): interchangeable sorting rules behind one interface
+fun interface SortStrategy { fun sort(items: List<Product>): List<Product> }
+
+val byPrice = SortStrategy { it.sortedBy(Product::price) }
+val byName = SortStrategy { it.sortedBy(Product::name) }
+
+// Factory (creational): callers do not know the concrete class
+object SortFactory {
+    fun create(key: String): SortStrategy = when (key) {
+        "price" -> byPrice
+        else -> byName
+    }
+}
+
+// Observer (behavioral): subscribers are notified of changes
+class Catalog {
+    private val listeners = mutableListOf<(List<Product>) -> Unit>()
+    fun observe(listener: (List<Product>) -> Unit) { listeners += listener }
+    fun publish(items: List<Product>, sort: SortStrategy) = listeners.forEach { it(sort.sort(items)) }
+}
+
+data class Product(val name: String, val price: Int)
+
+fun main() {
+    val catalog = Catalog()
+    catalog.observe { println(it.map(Product::name)) }
+    catalog.publish(listOf(Product("Pen", 3), Product("Book", 12)), SortFactory.create("price"))
+}
+```
+
+###### Architectural Patterns: MVC, MVP and MVVM {p3}
+> Architectural patterns decide how a whole screen or app splits its responsibilities, especially how the UI is separated from logic and data. In MVC the controller (often the Activity itself on Android) handles input and updates the model, which tends to produce huge Activities. MVP moves logic into a Presenter that talks to the View through an interface, making it testable but full of callbacks. MVVM, Google's recommended pattern, has a ViewModel that exposes observable state which the View observes, so the ViewModel never references the View and survives configuration changes. MVI adds a single immutable state and a stream of user intents. Clean Architecture is complementary: it organises the layers below the ViewModel.
+- Model: data and business rules; View: displays state and forwards user actions.
+- MVP's View interface makes the Presenter unit-testable, but the Presenter must detach on destroy to avoid leaks.
+- MVVM uses data streams (LiveData, StateFlow) instead of View callbacks, so there is no reference to leak.
+- MVI models every screen as `state = reduce(state, intent)`, giving predictable, replayable UI.
+- All patterns aim at the same goals: separation of concerns, testability and maintainability.
+- Choose one pattern per codebase and apply it consistently.
+| Pattern | Logic lives in | View link | Survives rotation |
+| --- | --- | --- | --- |
+| MVC | Controller (Activity) | Direct | No |
+| MVP | Presenter | View interface | Not by default |
+| MVVM | ViewModel | Observes state | Yes |
+| MVI | ViewModel with reducer | Observes single state | Yes |
+
+? Why does a ViewModel in MVVM not need a reference to the View?
+```kotlin
+// MVP: the presenter calls back into a View interface
+interface LoginView { fun showError(msg: String); fun openHome() }
+
+class LoginPresenter(private var view: LoginView?) {
+    fun login(email: String) = if (email.contains("@")) view?.openHome() else view?.showError("Invalid email")
+    fun detach() { view = null }                  // must be called to avoid leaking the Activity
+}
+
+// MVVM: the view model exposes state; the view observes it
+data class LoginState(val error: String? = null, val loggedIn: Boolean = false)
+
+class LoginViewModel : ViewModel() {
+    private val _state = MutableStateFlow(LoginState())
+    val state: StateFlow<LoginState> = _state
+
+    fun login(email: String) {
+        _state.value = if (email.contains("@")) LoginState(loggedIn = true) else LoginState(error = "Invalid email")
+    }
+}
+```
+
 ###### The Dependency Rule and Layers {p3}
 > The dependency rule says that source code dependencies may only point inward toward higher-level policy. The domain layer sits at the centre and knows nothing about Android, HTTP or SQL. Outer layers plug into it by implementing interfaces the domain defines, which is dependency inversion. The common mistake is letting a domain class import `android.content.Context` or a Retrofit annotation, which silently couples business rules to a framework.
 - Presentation depends on domain; data depends on domain; domain depends on nothing.
@@ -12683,6 +16974,37 @@ class UsersViewModel(getUsers: GetSortedUsersUseCase) : ViewModel() {
 | `Flow` | Cold | No | No | One-off streams, DB queries |
 | `StateFlow` | Hot | Yes (latest) | Latest value | UI state |
 | `SharedFlow` | Hot | No | Configurable | Events, broadcasts |
+
+###### Reactive Programming and RxJava {p3}
+> Reactive programming is a declarative style where you describe how data flows from sources through transformations to consumers, and changes propagate automatically. ReactiveX (RxJava with RxAndroid on Android) was the first popular reactive library on Android and is still common in existing codebases. An `Observable` emits items to an `Observer` through `onNext`, then ends with `onComplete` or `onError`. Operators such as `map`, `filter`, `debounce` and `flatMap` transform streams, while `subscribeOn` picks the thread that does the work and `observeOn` the thread that receives results. Every subscription returns a `Disposable` that must be disposed, or it leaks.
+- Stream types: `Observable` (many items), `Flowable` (many with backpressure), `Single` (one item or error), `Maybe` (zero or one), `Completable` (done or error).
+- Schedulers: `Schedulers.io()` for I/O, `Schedulers.computation()` for CPU work, `AndroidSchedulers.mainThread()` for UI.
+- Subjects (`PublishSubject`, `BehaviorSubject`) are both observer and observable, used to bridge callbacks.
+- Collect subscriptions in a `CompositeDisposable` and call `clear()` in `onCleared` or `onDestroy`.
+- Retrofit and Room can return RxJava types through adapters (`adapter-rxjava3`, `room-rxjava3`).
+- Combine streams with `combineLatest`, `zip` and `merge`; handle errors with `onErrorReturn` or `retry`.
+? What happens if you never dispose an RxJava subscription started in an Activity?
+```kotlin
+class SearchViewModel(private val api: SearchApi) : ViewModel() {
+    private val queries = PublishSubject.create<String>()
+    private val disposables = CompositeDisposable()
+    val results = MutableLiveData<List<String>>()
+
+    init {
+        disposables += queries
+            .debounce(300, TimeUnit.MILLISECONDS)          // wait for typing to pause
+            .filter { it.length >= 2 }
+            .distinctUntilChanged()
+            .switchMapSingle { q -> api.search(q).subscribeOn(Schedulers.io()) }   // Single<List<String>>
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe({ results.value = it }, { error -> Log.e("Search", "failed", error) })
+    }
+
+    fun onQueryChanged(text: String) = queries.onNext(text)
+
+    override fun onCleared() = disposables.clear()          // stop all subscriptions
+}
+```
 
 ###### Cold Flows, Builders and Collection {p3}
 > A `Flow` is a cold stream: nothing runs until a terminal operator such as `collect`, `first` or `toList` is called, and each collector triggers a fresh run of the upstream code. You create flows with `flow { emit(x) }`, `flowOf`, `asFlow` or from libraries such as Room. Flows respect structured concurrency, so cancelling the collecting coroutine cancels the producer. The common mistake is expecting a flow to run eagerly or to be shared, when each collector actually starts its own execution.
@@ -12809,6 +17131,44 @@ fun loadItems(): Flow<List<Item>> = flow { emit(api.items()) }   // network call
     .onCompletion { println("done") }
 ```
 
+###### RxJava vs Coroutine Flow {p3}
+> RxJava and Kotlin Flow solve the same problem with different foundations. RxJava is a Java library with its own threading model (schedulers), a large operator set and manual subscription management. Flow is built on coroutines, so cancellation follows structured concurrency, operators are mostly simple suspend extension functions, and threading uses dispatchers and `flowOn`. For new Kotlin and Android code, Flow is the recommended choice because it integrates with `viewModelScope`, `lifecycleScope`, Room, DataStore and Compose. Existing RxJava code can be migrated gradually with the `kotlinx-coroutines-rx3` bridge instead of a risky big-bang rewrite.
+- `asFlow()` converts an `Observable` to a `Flow`; `asObservable()` and `rxSingle { }` go the other way.
+- Backpressure: RxJava needs `Flowable` and strategies; Flow suspends the producer naturally.
+- Cancelling a coroutine scope cancels all its flows; RxJava needs `Disposable`s.
+- RxJava still fits Java codebases and teams already fluent in it.
+- Both have hot variants: `Subject` in RxJava, `SharedFlow`/`StateFlow` in Flow.
+| Aspect | RxJava | Coroutine Flow |
+| --- | --- | --- |
+| Foundation | Java library | Kotlin coroutines |
+| Threading | `subscribeOn` / `observeOn` | `flowOn`, collector's dispatcher |
+| Lifecycle | `Disposable`, `CompositeDisposable` | Structured concurrency, scopes |
+| Single value | `Single`, `Maybe`, `Completable` | `suspend` function |
+| Hot streams | Subjects | `SharedFlow`, `StateFlow` |
+| Backpressure | `Flowable` strategies | Suspension, `buffer`, `conflate` |
+
+? Why does Flow not need a `Disposable` to avoid leaks?
+```kotlin
+// RxJava
+fun observeUsersRx(dao: UserDaoRx): Disposable =
+    dao.observeAll()                                  // Flowable<List<User>>
+        .map { users -> users.filter { it.active } }
+        .subscribeOn(Schedulers.io())
+        .observeOn(AndroidSchedulers.mainThread())
+        .subscribe { render(it) }                     // must dispose later
+
+// Flow: same pipeline, cancelled with the scope
+fun CoroutineScope.observeUsersFlow(dao: UserDao) = launch {
+    dao.observeAll()                                  // Flow<List<User>>
+        .map { users -> users.filter { it.active } }
+        .flowOn(Dispatchers.IO)
+        .collect { render(it) }
+}
+
+fun render(users: List<User>) = println(users.size)
+data class User(val name: String, val active: Boolean)
+```
+
 ##### Dependency Injection with Hilt and Koin {p3}
 > Dependency injection supplies a class with its dependencies instead of having it create them. Hilt generates the wiring at compile time; Koin resolves it at runtime with a DSL. DI is what makes layered architecture and testing practical, because implementations can be swapped for fakes. The sub-topics cover the idea, Hilt setup, providing third-party and interface bindings, scopes, testing and the Koin alternative.
 - Constructor injection is preferred; the class declares what it needs and the container supplies it.
@@ -12850,6 +17210,46 @@ class FakeUserRepository : UserRepository {
 }
 
 val vm = UserViewModel(FakeUserRepository())   // no Android, no network
+```
+
+###### Dagger Components, Modules and Multibindings {p3}
+> Dagger is the compile-time DI framework underneath Hilt. You declare how to build objects with `@Inject` constructors and `@Module` classes containing `@Provides` or `@Binds` methods, and a `@Component` interface ties modules together and exposes the graph. At build time Dagger generates `DaggerAppComponent`, which creates and wires every dependency, so a missing binding is a compile error rather than a crash. Without Hilt you create the component yourself, usually in `Application`, and inject Android classes through member injection. Multibindings collect several bindings into one `Set` or `Map`, which is how plugin-like features, such as a map of ViewModel factories keyed by class, are assembled.
+- `@Component(modules = [NetworkModule::class])` plus `@Component.Factory` with `@BindsInstance` to pass the `Context`.
+- `fun inject(activity: MainActivity)` enables `@Inject lateinit var` field injection for classes Dagger cannot construct.
+- Subcomponents and component dependencies create shorter-lived graphs (per activity or per feature module).
+- `@IntoSet` and `@IntoMap` with a key annotation (`@ClassKey`, `@StringKey` or a custom `@MapKey`) contribute to a multibound collection.
+- Inject `Map<Class<out ViewModel>, Provider<ViewModel>>` to build one generic `ViewModelProvider.Factory`.
+- Hilt removes most of this boilerplate by generating standard components for Android classes.
+? What problem does a multibound `Map` of `Provider<ViewModel>` solve?
+```kotlin
+@Module
+abstract class ViewModelModule {
+    @Binds @IntoMap @ClassKey(HomeViewModel::class)
+    abstract fun home(vm: HomeViewModel): ViewModel
+
+    @Binds @IntoMap @ClassKey(DetailViewModel::class)
+    abstract fun detail(vm: DetailViewModel): ViewModel
+}
+
+class ViewModelFactory @Inject constructor(
+    private val creators: Map<Class<*>, @JvmSuppressWildcards Provider<ViewModel>>
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T =
+        creators[modelClass]?.get() as? T ?: error("Unknown ViewModel $modelClass")
+}
+
+@Singleton
+@Component(modules = [NetworkModule::class, ViewModelModule::class])
+interface AppComponent {
+    @Component.Factory
+    interface Factory { fun create(@BindsInstance context: Context): AppComponent }
+    fun inject(activity: MainActivity)
+}
+
+class App : Application() {
+    val component: AppComponent by lazy { DaggerAppComponent.factory().create(this) }   // generated
+}
 ```
 
 ###### Hilt Setup and Entry Points {p3}
@@ -13121,6 +17521,7 @@ manager.startInstall(request)
 - Upload test and lint reports as artifacts so failures are inspectable.
 - Use `concurrency` to cancel outdated runs on the same branch.
 - Set a job `timeout-minutes` to avoid runaway builds.
+- Other CI services follow the same flow (checkout, set up JDK, restore cache, build, test, store reports): CircleCI uses `.circleci/config.yml` with an Android Docker image, and Bitrise, GitLab CI and Jenkins are common alternatives.
 ```yaml
 name: Android CI
 on:
@@ -13229,6 +17630,43 @@ android {
 }
 ```
 
+###### Android Lint and Custom Lint Rules {p3}
+> Android Lint is a static analysis tool that scans source, resources, manifest and Gradle files for correctness, security, performance, usability and accessibility issues without running the app. It runs in the editor, with `./gradlew lint`, and in CI, producing HTML and XML reports with severities. `lintOptions` (the `lint { }` block) can turn checks into errors, keep a baseline of existing issues and fail the build on new ones. Teams encode their own rules, such as "use our Logger, not `Log`", as custom lint checks: a `Detector` finds the pattern and reports an `Issue`, an `IssueRegistry` publishes it, and a `lintChecks` dependency applies it to app modules.
+- Severities: fatal, error, warning, informational; `abortOnError` fails the build on errors.
+- `baseline = file("lint-baseline.xml")` accepts today's issues so only new ones fail CI.
+- Suppress a single case with `@SuppressLint("IssueId")` or `tools:ignore`, with a comment explaining why.
+- Custom checks live in a pure Kotlin/JVM module depending on `com.android.tools.lint:lint-api`.
+- Detectors use UAST (a unified syntax tree for Kotlin and Java) through scanners like `SourceCodeScanner`.
+- Test custom checks with `lint-tests` using `lint().files(kotlin(...)).run().expect(...)`.
+? Why is a lint baseline useful when adding lint to an old project?
+```kotlin
+// lint-rules module: flags direct use of android.util.Log
+class LogDetector : Detector(), SourceCodeScanner {
+    override fun getApplicableMethodNames() = listOf("d", "e", "i", "w", "v")
+
+    override fun visitMethodCall(context: JavaContext, node: UCallExpression, method: PsiMethod) {
+        if (context.evaluator.isMemberInClass(method, "android.util.Log")) {
+            context.report(ISSUE, node, context.getLocation(node), "Use Timber instead of android.util.Log")
+        }
+    }
+
+    companion object {
+        val ISSUE = Issue.create(
+            id = "LogNotTimber", briefDescription = "Log call instead of Timber",
+            explanation = "Timber strips logs in release builds.",
+            category = Category.CORRECTNESS, priority = 5, severity = Severity.WARNING,
+            implementation = Implementation(LogDetector::class.java, Scope.JAVA_FILE_SCOPE)
+        )
+    }
+}
+
+class RulesRegistry : IssueRegistry() {
+    override val issues = listOf(LogDetector.ISSUE)
+    override val api = CURRENT_API
+}
+// app/build.gradle.kts: dependencies { lintChecks(project(":lint-rules")) }
+```
+
 ##### Android App Performance {p3}
 > Performance work starts with measuring: startup, rendering, memory and battery. Profiling tools show where time and memory actually go, so you fix real bottlenecks rather than guesses. The sub-topics cover the measurement tools, smooth rendering, memory and leaks, startup optimisation and build-level optimisation with R8.
 - Use Android Studio Profiler, Perfetto and StrictMode to find main-thread work and leaks.
@@ -13277,6 +17715,7 @@ fun loadFeed() = trace("FeedRepository.load") {   // appears as a slice in Perfe
 ###### Smooth Rendering and Jank {p3}
 > The display refreshes about every 16 ms at 60 Hz, and any frame that misses this deadline shows as jank. The main thread must finish measuring, laying out and drawing each frame in that time, so heavy work, deep view hierarchies and overdraw cause drops. Move work off the main thread, flatten layouts (ConstraintLayout or Compose), and use RecyclerView or LazyColumn with stable keys and DiffUtil. The common mistake is doing JSON parsing, database reads or bitmap decoding in `onBindViewHolder` or during composition.
 - Use "Profile GPU rendering" and Layout Inspector to find overdraw and deep trees.
+- Developer options > Debug GPU overdraw tints pixels by how often they are drawn (blue 1x, green 2x, pink 3x, red 4x+); remove redundant backgrounds to get mostly true colour and blue, and read the Profile GPU rendering bars against the 16 ms line.
 - RecyclerView: `DiffUtil`/`ListAdapter`, `setHasFixedSize`, and avoid work in `onBindViewHolder`.
 - Compose: provide `key` in lazy lists, hoist expensive work with `remember`, and avoid unstable parameters causing recomposition.
 - Defer non-critical work with `Dispatchers.Default` or `WorkManager`.
@@ -13326,6 +17765,34 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 // build.gradle.kts
 // debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
 // LeakCanary installs itself automatically in debug builds.
+```
+
+###### Battery Usage and Battery Historian {p3}
+> Battery drain comes mostly from waking the device and keeping radios, GPS and the CPU busy: frequent network calls, wakelocks held too long, high-accuracy location and repeating alarms. Android limits background apps with Doze, App Standby buckets and background execution limits, and users can see which apps drain power. The Energy Profiler in Android Studio estimates usage while you develop, and Battery Historian visualises a `bugreport` captured from a device over hours, showing wakelocks, jobs, alarms and radio activity on a timeline. Batching work, deferring it to WorkManager with constraints and using the lowest location accuracy that works are the main fixes.
+- Capture data: `adb shell dumpsys batterystats --reset`, use the app, then `adb bugreport bugreport.zip`.
+- Open the zip in Battery Historian to correlate your app's wakelocks and jobs with battery level.
+- Prefer WorkManager with `setRequiresCharging` or unmetered network constraints for heavy sync.
+- Release wakelocks in `finally`; better, avoid manual wakelocks entirely.
+- Batch network requests and use push messages (FCM) instead of polling.
+- Test under Doze with `adb shell dumpsys deviceidle force-idle`.
+| Drain source | Better approach |
+| --- | --- |
+| Polling a server | Push messages, batched sync |
+| Long wakelocks | WorkManager, release in `finally` |
+| High-accuracy location | Balanced accuracy, longer intervals |
+| Exact repeating alarms | Inexact alarms or periodic work |
+
+? Why does pushing data with FCM usually save more battery than polling every minute?
+```bash
+# Reset stats, exercise the app for a while, then capture a bug report
+adb shell dumpsys batterystats --reset
+adb shell dumpsys batterystats --enable full-wake-history
+# ... use the app on battery for 30 minutes or more ...
+adb bugreport bugreport.zip
+
+# Simulate Doze to check background behaviour
+adb shell dumpsys deviceidle force-idle
+adb shell dumpsys deviceidle unforce
 ```
 
 ###### Startup Time and Baseline Profiles {p3}
@@ -13402,6 +17869,7 @@ android {
 - Never embed server secrets or private keys in the app; proxy through your backend.
 - Keystore keys are non-exportable; the app only uses them via the Keystore API.
 - Use AES-GCM with a random IV per message; store the IV with the ciphertext.
+- Symmetric encryption (AES) uses one secret key for both directions; asymmetric encryption (RSA, EC) encrypts with a public key and decrypts with a private one; hashing (SHA-256) is one-way and suits integrity checks, not secrets.
 - Require user authentication (biometrics) for key use with `setUserAuthenticationRequired(true)`.
 - Access tokens go in encrypted storage; refresh tokens need extra care.
 - Rotate and revoke credentials; assume client-held values will leak.
@@ -13456,6 +17924,7 @@ fun encrypt(plain: ByteArray, key: SecretKey): Pair<ByteArray, ByteArray> {
 - Keep the least data possible on the device; do not store what you do not need.
 - Encrypt sensitive values with a Keystore key; Tink provides a safe high-level API.
 - SQLCipher encrypts the full Room database when needed.
+- With SQLCipher, pass `SupportOpenHelperFactory(passphraseBytes)` to `Room.databaseBuilder(...).openHelperFactory(...)`, and keep the passphrase encrypted with a Keystore key rather than hard-coded.
 - Exclude sensitive files from backup with `dataExtractionRules` and `fullBackupContent`.
 - Use `FLAG_SECURE` to block screenshots on sensitive screens.
 - Strip verbose logging in release (Timber plus a no-op tree) and never log PII.
@@ -13549,6 +18018,36 @@ val api = Retrofit.Builder().baseUrl("https://api.example.com/").client(client)
     .build().create(StoryApi::class.java)
 ```
 
+###### Crash Reporting with Firebase Crashlytics {p3}
+> Crashlytics collects crashes and non-fatal errors from real users, groups them into issues with stack traces, device data and the steps that led there, and ranks them by how many users are affected. Adding it takes the Firebase BoM, the Crashlytics library and the Crashlytics Gradle plugin, which uploads R8 mapping files so obfuscated stack traces become readable. You enrich reports with custom keys, logs and a user identifier, and record caught exceptions with `recordException`. Disable collection in debug builds so test crashes do not pollute production data, and never put personal data into custom keys.
+- Plugins: `com.google.gms.google-services` and `com.google.firebase.crashlytics`; dependency `firebase-crashlytics`.
+- Mapping files are uploaded automatically for minified release builds.
+- `setCustomKey("screen", "checkout")` and `log("tapped pay")` add context to the next crash.
+- `recordException(e)` reports handled errors as non-fatals.
+- `setCrashlyticsCollectionEnabled(false)` in debug, or an opt-in switch for privacy.
+- Track crash-free users as a release quality metric and set alerts on new regressions.
+? Why does Crashlytics need the R8 mapping file?
+```kotlin
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Firebase.crashlytics.setCrashlyticsCollectionEnabled(!BuildConfig.DEBUG)
+    }
+}
+
+class CheckoutViewModel(private val repo: PaymentRepository) : ViewModel() {
+    fun pay(orderId: String) = viewModelScope.launch {
+        Firebase.crashlytics.setCustomKey("order_id", orderId)    // no personal data
+        Firebase.crashlytics.log("pay() started")
+        try {
+            repo.pay(orderId)
+        } catch (e: IOException) {
+            Firebase.crashlytics.recordException(e)               // non-fatal report
+        }
+    }
+}
+```
+
 ###### Logging and Debug Tools: Timber, LeakCanary, Chucker {p3}
 > Timber wraps `Log` with automatic tags and pluggable "trees", so you plant a `DebugTree` in debug builds and a quiet tree in release. LeakCanary detects leaks, and Chucker shows HTTP traffic inside the app through an OkHttp interceptor. Debug-only tools are added with `debugImplementation`, and a `releaseImplementation` no-op variant of the library (Chucker offers one) keeps your code compiling. The common mistake is shipping debug tools in release builds, which exposes traffic and bloats the app.
 - Plant Timber trees in `Application.onCreate`; tags default to the calling class.
@@ -13575,6 +18074,73 @@ val client = OkHttpClient.Builder()
 
 Timber.d("User %d loaded", userId)       // tag is the calling class name
 Timber.e(exception, "Failed to load story")
+```
+
+###### Loading States and Animations: Shimmer and Lottie {p3}
+> Two small libraries noticeably improve perceived quality. Shimmer (by Facebook) animates a shining gradient across placeholder views, so a skeleton of the real layout appears while data loads instead of a lone spinner, which makes the wait feel shorter and avoids layout jumps. Lottie (by Airbnb) plays vector animations exported from After Effects as JSON, giving rich, scalable motion for onboarding, empty states and success screens with tiny files. Both should stop when hidden to save CPU and battery, and animations should respect the system's reduced-motion setting.
+- Wrap placeholder views in `ShimmerFrameLayout`; call `startShimmer()` while loading and `stopShimmer()` plus hide it when data arrives.
+- Make the skeleton match the real item layout so content does not shift when it appears.
+- `LottieAnimationView` with `app:lottie_rawRes="@raw/success"`, `lottie_autoPlay` and `lottie_loop`.
+- Control playback in code with `playAnimation()`, `pauseAnimation()`, `setMinAndMaxProgress` and `addAnimatorListener`.
+- Store animation JSON in `res/raw`; remote URLs are possible but need caching and a fallback.
+- In Compose, draw skeletons with a shimmer modifier and play animations with `lottie-compose`'s `LottieAnimation`.
+? Why does a skeleton screen feel faster than a centred progress spinner?
+```kotlin
+class ArticlesFragment : Fragment(R.layout.fragment_articles) {
+    private val viewModel: ArticlesViewModel by viewModels()
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val binding = FragmentArticlesBinding.bind(view)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { state ->
+                    val loading = state is UiState.Loading
+                    binding.shimmer.isVisible = loading
+                    if (loading) binding.shimmer.startShimmer() else binding.shimmer.stopShimmer()
+                    binding.empty.isVisible = state is UiState.Empty
+                    if (state is UiState.Empty) binding.emptyAnimation.playAnimation()   // LottieAnimationView
+                    if (state is UiState.Success) adapter.submitList(state.items)
+                }
+            }
+        }
+    }
+
+    private val adapter = ArticleAdapter()
+}
+```
+
+###### Maps with Mapbox {p3}
+> Mapbox is an alternative to Google Maps with highly customisable vector map styles designed in Mapbox Studio, offline map packs and turn-by-turn navigation SDKs. You add the Maps SDK from Mapbox's Maven repository, which needs a secret downloads token in Gradle properties, and a public access token at runtime. A `MapView` in the layout loads a style, and data is drawn through annotations (point, polyline, polygon) or, for many features, through GeoJSON sources with style layers that render efficiently on the GPU. Like any map, it needs lifecycle handling and location permissions if you show the user's position.
+- Keep the secret downloads token in `~/.gradle/gradle.properties`, never in the repository; the public token goes in a string resource.
+- `mapView.mapboxMap.loadStyle(Style.MAPBOX_STREETS)` loads a base style; custom styles use their `mapbox://styles/...` URL.
+- Point annotations through `annotations.createPointAnnotationManager()` suit a handful of markers.
+- Thousands of points belong in a `GeoJsonSource` with a `SymbolLayer` or clustering.
+- Set the camera with `CameraOptions.Builder().center(Point.fromLngLat(lng, lat)).zoom(12.0)`; Mapbox uses longitude first.
+- Check pricing and attribution requirements before choosing a map provider.
+? Why are many markers better drawn with a GeoJSON source and layer than with individual annotations?
+```kotlin
+class MapActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val mapView = MapView(this)
+        setContentView(mapView)
+
+        mapView.mapboxMap.setCamera(
+            CameraOptions.Builder()
+                .center(Point.fromLngLat(106.8272, -6.1754))     // longitude, latitude
+                .zoom(12.0)
+                .build()
+        )
+        mapView.mapboxMap.loadStyle(Style.MAPBOX_STREETS) {
+            val markers = mapView.annotations.createPointAnnotationManager()
+            markers.create(
+                PointAnnotationOptions()
+                    .withPoint(Point.fromLngLat(106.8272, -6.1754))
+                    .withIconImage(BitmapFactory.decodeResource(resources, R.drawable.ic_pin))
+            )
+        }
+    }
+}
 ```
 
 ###### Choosing and Wrapping Dependencies {p3}
@@ -13747,6 +18313,31 @@ void main() {
 | `pubspec.yaml` | Package metadata and dependencies |
 | `analysis_options.yaml` | Analyzer and lint rules |
 
+###### Installing the Dart SDK and an IDE {p1}
+> Before writing Dart locally you need two things: the Dart SDK, which provides the `dart` command, the VM, the compilers and the core libraries, and an editor that understands Dart. The SDK can be installed with a package manager (Homebrew on macOS, Chocolatey or winget on Windows, apt on Linux) or from a downloaded archive, and it also ships inside the Flutter SDK. Visual Studio Code with the Dart extension, or IntelliJ IDEA and Android Studio with the Dart plugin, give completion, inline analyzer errors, formatting on save and a debugger. The common mistake is installing the SDK without adding its `bin` folder to `PATH`, so the terminal cannot find `dart`.
+- The SDK contains the `dart` CLI, the VM, `dart compile`, `pub` and the `dart:` core libraries.
+- Install with a package manager (`brew install dart`, `choco install dart-sdk`, `apt install dart`) or unpack an archive.
+- Add the SDK's `bin` directory to `PATH`, then confirm with `dart --version`.
+- Flutter bundles a Dart SDK, so Flutter developers usually do not install Dart separately.
+- VS Code needs the Dart extension; IntelliJ-based IDEs need the Dart plugin and the SDK path set.
+- DartPad in the browser is enough for quick experiments with no installation.
+? What happens when you type `dart` in a terminal if the SDK's `bin` folder is not on `PATH`?
+```bash
+# macOS with Homebrew
+brew tap dart-lang/dart
+brew install dart
+
+# Windows with Chocolatey
+choco install dart-sdk
+
+# verify the install and the PATH
+dart --version
+which dart                       # where dart is found (use `where dart` on Windows)
+
+# VS Code: install the Dart extension from the command line
+code --install-extension Dart-Code.dart-code
+```
+
 ###### Project Structure and pubspec.yaml {p1}
 > A Dart project is a package: a directory with a `pubspec.yaml`. The pubspec gives the package a name, an SDK version constraint, and a list of dependencies. `dart pub get` resolves them and writes `pubspec.lock`, which pins exact versions for reproducible builds. Code in `lib/` is importable by others as `package:name/...`, and code in `lib/src/` is by convention private to the package. The common mistake is editing `pubspec.lock` by hand or committing it for libraries (applications should commit it, libraries should not).
 - `environment: sdk: ^3.4.0` limits which Dart versions the package supports.
@@ -13841,6 +18432,8 @@ void main() {
 - `late` with an initialiser is lazy: it runs on first read, which helps expensive values.
 - `late final` fields can be set once in a method or constructor body.
 - Prefer `final` for locals unless they are reassigned (lint: `prefer_final_locals`).
+- Scope is lexical and block-based: a variable declared inside `{ }` is visible only in that block and nested blocks, while top-level variables are visible to the whole library.
+- Comments: `//` for a single line, `/* ... */` for a block, and `///` for documentation comments on declarations.
 ? When would you choose `const` over `final`?
 ```dart
 void main() {
@@ -13921,6 +18514,51 @@ void main() {
   final x = 5;
   print(x > 3 && x < 10);           // true
   print(x is int);                  // true
+}
+```
+
+###### Exceptions: throw, try, catch and finally {p1}
+> An exception signals that something unexpected happened, such as parsing bad input or dividing an integer by zero. `throw` raises one, and `try` with `on` and `catch` handles it: `on FormatException` filters by type, `catch (e, s)` gives the exception and its stack trace, and `finally` always runs for clean-up. `rethrow` passes a caught exception on after logging it. Dart distinguishes `Exception` (a recoverable condition the caller should handle) from `Error` (a programming bug that should be fixed, not caught). An uncaught exception ends the program. The common mistake is a bare `catch (e)` that swallows every failure, including bugs, and hides the real problem.
+- `throw FormatException('bad input')` raises an exception; any non-null object can be thrown, but throw `Exception` or `Error` subtypes.
+- `on Type` catches a specific type; `catch (e, stackTrace)` binds the value and trace.
+- `finally` runs whether or not an exception occurred, ideal for closing resources.
+- `rethrow` re-raises inside a `catch` block while keeping the original stack trace.
+- Define your own: `class InsufficientFunds implements Exception { ... }`.
+- `int.parse('x')` throws `FormatException`; `1 ~/ 0` throws `UnsupportedError`, while `1 / 0` simply gives `Infinity`.
+? Why should you catch `Exception` subtypes but usually not `Error` subtypes?
+```dart
+class InsufficientFunds implements Exception {
+  InsufficientFunds(this.needed);
+  final double needed;
+  @override
+  String toString() => 'InsufficientFunds: need $needed more';
+}
+
+double withdraw(double balance, double amount) {
+  if (amount > balance) throw InsufficientFunds(amount - balance);
+  return balance - amount;
+}
+
+double celsiusToFahrenheit(String input) {
+  final c = double.parse(input);       // throws FormatException on bad input
+  return c * 9 / 5 + 32;
+}
+
+void main() {
+  try {
+    print(celsiusToFahrenheit('30'));  // 86.0
+    print(celsiusToFahrenheit('abc'));
+  } on FormatException catch (e) {
+    print('Not a number: ${e.message}');
+  } finally {
+    print('conversion finished');
+  }
+
+  try {
+    withdraw(50, 80);
+  } on InsufficientFunds catch (e) {
+    print(e);                          // InsufficientFunds: need 30.0 more
+  }
 }
 ```
 
@@ -14197,6 +18835,7 @@ void main() {
 - `const` constructors require all fields to be `final`.
 - `factory` constructors can return cached instances or subclasses and cannot use `this`.
 - `toString`, `==` and `hashCode` should be overridden together for value types.
+- The OOP paradigm models a program as objects that combine state and behaviour, built on encapsulation, inheritance, polymorphism and abstraction; a class is the blueprint and each object an instance.
 ? Why must `final` fields be set in the initializer list rather than the constructor body?
 ```dart
 import 'dart:math' as math;
@@ -14419,6 +19058,7 @@ void main() {
 - Higher-order functions take or return functions: `sort`, `map`, `where`.
 - Callbacks in Flutter (`onPressed: () {}`) are closures.
 - Constructor tear-offs exist too: `.map(Point.new)`.
+- The functional style favours pure functions (same input, same output, no side effects) and immutable data, which makes code easier to test and to combine.
 ```dart
 typedef Op = int Function(int, int);
 
@@ -15023,6 +19663,8 @@ flutter run -d chrome
 - Adding a plugin or editing native files needs a full stop and run.
 - `flutter run --release` tests AOT performance; debug mode is deliberately slower.
 - DevTools offers the widget inspector, performance view and memory profiler.
+- The IDE project wizard (New Flutter Project in VS Code or Android Studio) runs `flutter create` for you, asking for the name, organisation and platforms.
+- Start an emulator with `flutter emulators --launch <id>` (or the Android Studio Device Manager), open the iOS Simulator with `open -a Simulator`, and run in a browser with `flutter run -d chrome`.
 | Action | Keeps state | Reruns main | Use when |
 | --- | --- | --- | --- |
 | Hot reload (`r`) | Yes | No | Changing build methods and styling |
@@ -15166,6 +19808,7 @@ class HomeScreen extends StatelessWidget {
 - `pubspec.lock` pins exact versions; commit it for apps.
 - List a directory like `assets/images/` to include every file inside it.
 - Fonts are declared under `flutter: fonts:` with family and file paths.
+- Use a custom font with `TextStyle(fontFamily: 'Oxygen')` or app-wide via `ThemeData(fontFamily: ...)`; the `google_fonts` package loads Google Fonts without bundling files.
 - `flutter pub outdated` shows newer versions; `flutter pub upgrade` applies them.
 - After changing assets, do a full restart rather than hot reload.
 ```yaml
@@ -15271,6 +19914,7 @@ class _FavoriteButtonState extends State<FavoriteButton> {
 - `Expanded(flex: 2)` gives proportional shares of remaining space.
 - `SizedBox` sets fixed size or gaps; `Padding` adds space; `Align` and `Center` position children.
 - `Container` combines padding, margin, size, colour and decoration, but prefer the specific widgets when you need only one.
+- `ColoredBox` just paints a background colour behind its child, a lighter choice than a `Container` when colour is all you need.
 - `Wrap` flows children to a new line instead of overflowing.
 | Widget | Use |
 | --- | --- |
@@ -15298,6 +19942,63 @@ Row(
     const Text('4.8'),
   ],
 )
+```
+
+###### Buttons and Input Widgets {p1}
+> Buttons and inputs make an app interactive. Material 3 offers `ElevatedButton`, `FilledButton`, `OutlinedButton`, `TextButton` and `IconButton`, plus `FloatingActionButton`, all taking an `onPressed` callback; passing `null` disables the button. Input widgets collect data: `TextField` for text (read through a `TextEditingController` or `onChanged`), and `Switch`, `Checkbox`, `Radio` and `DropdownButton` for choices. Inputs are controlled widgets: they show the value you give them, so you store the value in `State` and update it with `setState` in the change callback. The common mistake is forgetting to update state in `onChanged`, so the switch or checkbox appears frozen.
+- Button emphasis from high to low: `FilledButton`/`ElevatedButton`, `OutlinedButton`, `TextButton`.
+- `onPressed: null` renders a disabled button; use it while a form is invalid.
+- `TextField(decoration: InputDecoration(labelText: ...))` adds a label, hint and error text.
+- Create a `TextEditingController` in `initState` and `dispose` it in `dispose`.
+- `Switch` and `Checkbox` take `value` and `onChanged`; `Radio` uses `groupValue`.
+- `keyboardType` and `obscureText` tailor the keyboard and hide passwords.
+| Widget | Collects | Key properties |
+| --- | --- | --- |
+| `TextField` | Free text | `controller`, `onChanged`, `decoration` |
+| `Switch` | On/off | `value`, `onChanged` |
+| `Checkbox` | Checked state | `value`, `onChanged` |
+| `Radio<T>` | One of several | `value`, `groupValue`, `onChanged` |
+| `DropdownButton<T>` | One item from a list | `items`, `value`, `onChanged` |
+? Why does a `Switch` not move when you tap it if `onChanged` does not call `setState`?
+```dart
+class SignUpForm extends StatefulWidget {
+  const SignUpForm({super.key});
+  @override
+  State<SignUpForm> createState() => _SignUpFormState();
+}
+
+class _SignUpFormState extends State<SignUpForm> {
+  final _name = TextEditingController();
+  bool _agree = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          TextField(
+            controller: _name,
+            decoration: const InputDecoration(labelText: 'Name'),
+          ),
+          SwitchListTile(
+            title: const Text('I agree to the terms'),
+            value: _agree,
+            onChanged: (v) => setState(() => _agree = v),
+          ),
+          ElevatedButton(
+            onPressed: _agree
+                ? () => ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Hello, ${_name.text}')))
+                : null,                       // disabled until agreed
+            child: const Text('Submit'),
+          ),
+        ],
+      );
+}
 ```
 
 ###### Stack, Lists and Scrolling {p1}
@@ -15370,6 +20071,39 @@ class DetailScreen extends StatelessWidget {
           fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => const Icon(Icons.broken_image),
         ),
+      );
+}
+```
+
+###### Responsive Layout with MediaQuery and LayoutBuilder {p1}
+> A responsive layout adapts to the space available, which matters once the same app runs on a phone, a tablet and a wide browser window. `MediaQuery.sizeOf(context)` gives the whole screen size and orientation, while `LayoutBuilder` gives the constraints of the parent, so a widget can choose a list on narrow screens and a grid or two-pane layout on wide ones. Pick breakpoints by width (for example 600 and 1200 logical pixels) rather than by platform. The common mistake is hard-coding pixel sizes for one phone, which leaves huge gaps or overflow on the web and on tablets.
+- `MediaQuery.sizeOf(context).width` reads the screen width in logical pixels.
+- `LayoutBuilder(builder: (context, constraints) => ...)` reacts to the parent's `maxWidth`.
+- Switch layouts at breakpoints: list under 600, grid with 2 to 4 columns above.
+- `GridView.count(crossAxisCount: n)` with `n` computed from width scales across sizes.
+- Constrain very wide content with `ConstrainedBox(constraints: BoxConstraints(maxWidth: 1200))`.
+- `OrientationBuilder` or `MediaQuery.orientationOf` handle portrait and landscape.
+- Test by resizing the browser window with `flutter run -d chrome`.
+? Why is `LayoutBuilder` often better than `MediaQuery` for a reusable widget?
+```dart
+class PlaceList extends StatelessWidget {
+  const PlaceList({super.key, required this.places});
+  final List<String> places;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 600) {
+            return ListView(
+              children: [for (final p in places) ListTile(title: Text(p))],
+            );
+          }
+          final columns = constraints.maxWidth < 1200 ? 2 : 4;
+          return GridView.count(
+            crossAxisCount: columns,
+            children: [for (final p in places) Card(child: Center(child: Text(p)))],
+          );
+        },
       );
 }
 ```
@@ -15505,6 +20239,54 @@ class _ClockState extends State<Clock> {
 }
 ```
 
+###### Project and Widget Anatomy {p2}
+> A Flutter project is a Dart package with platform wrappers around it. `lib/` holds your Dart code with `main.dart` as the entry point, `pubspec.yaml` declares dependencies and assets, `test/` holds tests, and `android/`, `ios/`, `web/` and the desktop folders are the native shells that host the engine. A widget itself has a small, regular anatomy: a class extending `StatelessWidget` or `StatefulWidget`, a `const` constructor taking a `Key` and the configuration it needs as `final` fields, and a `build` method that composes other widgets. Recognising this shape lets you read any widget and extract your own reusable ones. The common mistake is giving a widget mutable fields or skipping the `key` parameter, which breaks `const` and keyed updates.
+- `main()` calls `runApp(MyApp())`; everything on screen descends from that root widget.
+- `pubspec.yaml` is the single place for dependencies, assets and fonts; run `flutter pub get` after editing.
+- Native folders are generated but editable for permissions, icons and signing.
+- A widget's constructor is `const MyWidget({super.key, required this.title})`.
+- All widget fields are `final`; changing data means building a new widget.
+- `build(BuildContext context)` returns a widget tree and must be fast and side-effect free.
+- A reusable widget takes data and callbacks as parameters, so the same card works for every item.
+| Path | Contents |
+| --- | --- |
+| `lib/main.dart` | Entry point and root widget |
+| `lib/` subfolders | Screens, widgets, models, data |
+| `pubspec.yaml` | Dependencies, assets, fonts, version |
+| `test/`, `integration_test/` | Automated tests |
+| `android/`, `ios/`, `web/` | Platform hosts and native config |
+? Why should every field of a widget be `final`?
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const TourismApp());
+
+class TourismApp extends StatelessWidget {
+  const TourismApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        home: Scaffold(
+          body: ListView(children: [
+            PlaceCard(name: 'Kawah Putih', onTap: () => debugPrint('tapped')),
+            PlaceCard(name: 'Tangkuban Perahu', onTap: () => debugPrint('tapped')),
+          ]),
+        ),
+      );
+}
+
+class PlaceCard extends StatelessWidget {          // reusable widget
+  const PlaceCard({super.key, required this.name, required this.onTap});
+  final String name;                               // configuration is final
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: ListTile(title: Text(name), onTap: onTap),
+      );
+}
+```
+
 ###### Widget, Element and Render Trees {p2}
 > Flutter keeps three parallel trees. Widgets are immutable configuration objects you write in `build`. Elements are the live instances that sit in the tree, own `State` and decide whether to update or replace a child. Render objects do the actual layout, painting and hit testing. On each rebuild Flutter compares the new widget with the old one at the same slot: if `runtimeType` and `key` match, the element is kept and updated, otherwise it is replaced and state is lost. The common mistake is thinking a rebuild recreates everything; usually only the widget descriptions are new.
 - `createElement` produces an element; `createRenderObject` is used by `RenderObjectWidget`s such as `Padding` and `Row`.
@@ -15574,6 +20356,53 @@ class _SearchState extends State<Search> {
 }
 ```
 
+###### App Lifecycle {p2}
+> Besides each `State` object's lifecycle, the whole app moves through lifecycle states as the user switches away and back. `AppLifecycleState` has `resumed` (visible and interactive), `inactive` (visible but not receiving input, for example during a phone call overlay), `hidden`, `paused` (in the background) and `detached`. You observe it with `AppLifecycleListener` or by mixing `WidgetsBindingObserver` into a `State` and overriding `didChangeAppLifecycleState`. Use it to pause video or timers, save drafts and refresh data on return. The common mistake is relying on `dispose` to save data; when the OS kills a backgrounded app, `dispose` never runs, so save on `paused`.
+- `resumed`: in the foreground and receiving input.
+- `inactive`: visible but not interactive (app switcher, incoming call).
+- `paused`: not visible; the OS may kill the process from here.
+- `AppLifecycleListener(onResume: ..., onPause: ...)` is the modern, callback-based API.
+- With `WidgetsBindingObserver`, register in `initState` and remove in `dispose`.
+- Refresh stale data on `resumed`; release camera, sensors or timers on `paused`.
+| State | Visible | Receives input |
+| --- | --- | --- |
+| `resumed` | Yes | Yes |
+| `inactive` | Yes | No |
+| `hidden` | No | No |
+| `paused` | No (background) | No |
+| `detached` | No view | No |
+? Why should a draft be saved when the app reaches `paused` rather than in `dispose`?
+```dart
+class TimerScreen extends StatefulWidget {
+  const TimerScreen({super.key});
+  @override
+  State<TimerScreen> createState() => _TimerScreenState();
+}
+
+class _TimerScreenState extends State<TimerScreen> {
+  late final AppLifecycleListener _listener;
+  String _status = 'running';
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(
+      onPause: () => setState(() => _status = 'paused: saving draft'),
+      onResume: () => setState(() => _status = 'resumed: refreshing'),
+    );
+  }
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(child: Text(_status));
+}
+```
+
 ###### Keys and BuildContext {p2}
 > A `Key` tells Flutter which element corresponds to which widget when widgets move or are reordered among siblings of the same type. Without keys, a reordered list reuses elements by position and state such as a text field's content or a checkbox appears on the wrong item. `ValueKey` uses a value such as an id, `ObjectKey` uses object identity, and `GlobalKey` finds a widget or its state from anywhere but is more costly. `BuildContext` is the element itself seen from the widget's side, so `Theme.of(context)` walks up from that location.
 - Use `ValueKey(item.id)` for items in reorderable or removable lists with stateful children.
@@ -15599,6 +20428,122 @@ ListView(
 )
 ```
 
+###### Navigation and Routing {p2}
+> Flutter manages screens with a `Navigator`, a stack of routes. `Navigator.push` with a `MaterialPageRoute` puts a new screen on top, `Navigator.pop` removes it and can return a value, and `pushReplacement` swaps the current screen, for example after a splash or login. Named routes register a `routes` map or an `onGenerateRoute` callback on `MaterialApp` and navigate with `pushNamed`, passing data as `arguments`. Data can flow forward through constructors and back through the `Future` that `push` returns. The common mistake is pushing a login screen and then the home screen on top of it, so Back returns to login; use `pushReplacement` or `pushAndRemoveUntil`.
+- `Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(place: p)))` opens a screen.
+- `Navigator.pop(context, result)` closes it; `await Navigator.push(...)` receives `result`.
+- `pushReplacement` replaces the current route; `pushAndRemoveUntil` clears the stack.
+- Named routes: `routes: {'/detail': (_) => const DetailScreen()}` and `pushNamed('/detail', arguments: p)`.
+- Read arguments with `ModalRoute.of(context)!.settings.arguments`.
+- `onGenerateRoute` builds routes with typed arguments in one place.
+- Larger apps and the web often use a declarative router such as `go_router`.
+| Method | Effect on stack |
+| --- | --- |
+| `push` | Adds a route on top |
+| `pop` | Removes the top route, optional result |
+| `pushReplacement` | Replaces the top route |
+| `pushAndRemoveUntil` | Pushes and removes routes until a condition |
+| `pushNamed` | Pushes a route registered by name |
+? How do you return the user's selection from a picker screen to the previous screen?
+```dart
+class PlaceListScreen extends StatelessWidget {
+  const PlaceListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: ListTile(
+          title: const Text('Kawah Putih'),
+          onTap: () async {
+            final rating = await Navigator.push<int>(
+              context,
+              MaterialPageRoute(builder: (_) => const RateScreen(name: 'Kawah Putih')),
+            );
+            if (!context.mounted || rating == null) return;
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text('Rated $rating stars')));
+          },
+        ),
+      );
+}
+
+class RateScreen extends StatelessWidget {
+  const RateScreen({super.key, required this.name});
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(name)),
+        body: Center(
+          child: FilledButton(
+            onPressed: () => Navigator.pop(context, 5),   // return a value
+            child: const Text('Give 5 stars'),
+          ),
+        ),
+      );
+}
+```
+
+###### Gestures and Interaction Widgets {p2}
+> Flutter's interaction model has two layers. Low-level pointer events (`Listener`) report raw touches, while gesture recognisers interpret them as taps, double taps, long presses, drags and scales. `GestureDetector` wraps any widget and exposes callbacks such as `onTap`, `onDoubleTap`, `onLongPress` and `onPanUpdate`; `InkWell` does the same for taps but also draws the Material ripple. When several detectors overlap, they compete in the gesture arena and one wins. Many widgets already handle gestures themselves, such as buttons, `ListTile.onTap` and `Dismissible`. The common mistake is wrapping a widget with no size or colour in a `GestureDetector`, so taps on its empty area are ignored; set `behavior: HitTestBehavior.opaque`.
+- `GestureDetector(onTap: ..., child: ...)` adds gestures to any widget, with no visual feedback.
+- `InkWell` needs a `Material` ancestor to show its ripple.
+- `onPanUpdate` and `onScaleUpdate` give drag deltas and pinch scale.
+- `Dismissible` gives swipe-to-delete; `Draggable` and `DragTarget` give drag and drop.
+- `HitTestBehavior.opaque` makes transparent areas tappable.
+- Prefer built-in buttons for accessibility; they include semantics and focus.
+? Why does tapping the blank space inside a `GestureDetector` sometimes do nothing?
+```dart
+class LikeImage extends StatefulWidget {
+  const LikeImage({super.key});
+  @override
+  State<LikeImage> createState() => _LikeImageState();
+}
+
+class _LikeImageState extends State<LikeImage> {
+  bool _liked = false;
+  double _dx = 0;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onDoubleTap: () => setState(() => _liked = !_liked),
+        onHorizontalDragUpdate: (d) => setState(() => _dx += d.delta.dx),
+        child: Transform.translate(
+          offset: Offset(_dx, 0),
+          child: Icon(
+            _liked ? Icons.favorite : Icons.favorite_border,
+            size: 96,
+            color: Colors.red,
+          ),
+        ),
+      );
+}
+```
+
+###### Flutter DevTools {p2}
+> Flutter DevTools is a browser-based suite for inspecting and profiling a running app. The Widget Inspector shows the widget tree and layout details and lets you select a widget on the device; the Performance view shows frame times so you can find jank; the CPU Profiler shows where time is spent; the Memory view tracks allocations and leaks; the Network view lists HTTP requests; and the Logging view collects output. Open it from the IDE or with `dart devtools` while the app runs in debug or profile mode. The common mistake is judging performance in debug mode, which is much slower than release; profile with `flutter run --profile`.
+- The Widget Inspector and its Layout Explorer explain overflow and alignment problems.
+- "Highlight repaints" and "Track widget rebuilds" reveal unnecessary work.
+- The Performance view flags frames slower than the 16 ms budget for 60 Hz.
+- The Memory view helps find leaked controllers and growing caches.
+- The Network view shows request timing, headers and bodies.
+- Use profile mode for performance, debug mode for the inspector.
+| Tool | Answers |
+| --- | --- |
+| Widget Inspector | Why is this widget sized or placed like this? |
+| Performance | Which frames are janky? |
+| CPU Profiler | Which functions take the time? |
+| Memory | What is leaking or growing? |
+| Network | Which requests ran and how long did they take? |
+? Why should performance be measured in profile mode rather than debug mode?
+```bash
+# run with DevTools support; the console prints a DevTools URL
+flutter run --profile
+
+# or open DevTools separately and connect to the running app
+dart devtools
+```
+
 ##### UI Design with Widgets {p2}
 > Using Material 3 theming and responsive widgets to build polished, adaptive screens. A good Flutter UI centralises its look in a theme, adapts to different sizes with constraint-aware widgets, scrolls efficiently and breaks into small reusable widgets. The sub-topics go from theming to responsive layout, scrolling lists and grids, common Material components and forms and finally widget composition.
 - `ThemeData` with `ColorScheme.fromSeed` centralizes colors and typography.
@@ -15618,6 +20563,48 @@ Widget build(BuildContext context) {
       itemBuilder: (_, i) => Card(child: Center(child: Text(items[i]))),
     );
   });
+}
+```
+
+###### Layout Constraints and ConstrainedBox {p2}
+> Every Flutter layout follows one rule: constraints go down, sizes go up, and the parent sets the position. A parent passes each child a `BoxConstraints` (minimum and maximum width and height), the child chooses a size inside those limits, and the parent then places it. Tight constraints (min equals max) force an exact size; loose ones allow anything up to the maximum; unbounded ones (infinite maximum) occur inside scrollables and along the main axis of `Row` and `Column`. `ConstrainedBox` adds extra limits on top of the incoming ones, and `Row`/`Column` give children unbounded space on their main axis unless they are wrapped in `Expanded` or `Flexible`. The common mistake is asking why a `Container(width: 100)` fills the screen: its parent passed tight constraints, so the requested width is ignored.
+- A widget cannot choose any size; it must satisfy the constraints it receives.
+- `ConstrainedBox(constraints: BoxConstraints(maxWidth: 400))` caps the size of its child.
+- `SizedBox` gives tight constraints; `UnconstrainedBox` and `Align` loosen them.
+- `Row` and `Column` pass unbounded main-axis constraints, so a `ListView` or `TextField` inside them needs `Expanded`.
+- `Expanded` forces the child to fill the remaining space; `Flexible` allows it to be smaller.
+- "RenderFlex overflowed" means children asked for more than the constraints allow.
+| Constraint | Meaning | Example source |
+| --- | --- | --- |
+| Tight | Exact size required | Screen root, `SizedBox`, `Expanded` |
+| Loose | Any size up to a maximum | `Center`, `Align` |
+| Unbounded | No maximum on an axis | Scroll views, `Row`/`Column` main axis |
+? Why does a `ListView` inside a `Column` throw an error unless it is wrapped in `Expanded`?
+```dart
+class ConstraintsDemo extends StatelessWidget {
+  const ConstraintsDemo({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(        // loosens the screen's tight constraints
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 120, maxWidth: 300),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(children: [
+                const Icon(Icons.place),
+                Expanded(                               // fills what remains of 300
+                  child: Text(
+                    'A very long place name that would otherwise overflow',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ]),
+              SizedBox(height: 200, child: ListView(children: const [Text('bounded list')])),
+            ],
+          ),
+        ),
+      );
 }
 ```
 
@@ -15649,6 +20636,83 @@ MaterialApp(
 
 // in a widget
 // color: Theme.of(context).colorScheme.primaryContainer
+```
+
+###### Cupertino Design {p2}
+> Cupertino widgets implement Apple's iOS design language, alongside Material's. A fully iOS-styled app uses `CupertinoApp`, `CupertinoPageScaffold`, `CupertinoNavigationBar`, `CupertinoButton`, `CupertinoSwitch`, `CupertinoTabScaffold` and `CupertinoAlertDialog`, with `CupertinoPageRoute` providing the iOS slide transition and swipe-back gesture. Most apps stay on Material and adapt selectively: `Switch.adaptive`, `Slider.adaptive` and `showAdaptiveDialog` pick the platform look, and `Theme.of(context).platform` lets you branch where it matters. The common mistake is mixing Material widgets that need a `Material` ancestor (such as `ListTile` or `TextField`) into a pure `CupertinoApp` without one.
+- `import 'package:flutter/cupertino.dart';` gives the iOS widget set.
+- `CupertinoApp` takes a `CupertinoThemeData` rather than `ThemeData`.
+- `CupertinoTabScaffold` with `CupertinoTabBar` builds the bottom tab layout common on iOS.
+- `CupertinoIcons` provides SF-style icons (add the `cupertino_icons` package).
+- Adaptive constructors (`Switch.adaptive`, `CircularProgressIndicator.adaptive`) choose per platform.
+- `defaultTargetPlatform == TargetPlatform.iOS` lets you swap whole widgets when needed.
+? When would you build with `CupertinoApp` rather than adapting a few widgets in a `MaterialApp`?
+```dart
+import 'package:flutter/cupertino.dart';
+
+void main() => runApp(const CupertinoApp(home: SettingsPage()));
+
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({super.key});
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  bool _notify = true;
+
+  @override
+  Widget build(BuildContext context) => CupertinoPageScaffold(
+        navigationBar: const CupertinoNavigationBar(middle: Text('Settings')),
+        child: SafeArea(
+          child: CupertinoListSection(children: [
+            CupertinoListTile(
+              title: const Text('Notifications'),
+              trailing: CupertinoSwitch(
+                value: _notify,
+                onChanged: (v) => setState(() => _notify = v),
+              ),
+            ),
+          ]),
+        ),
+      );
+}
+```
+
+###### Hero Animation {p2}
+> A hero animation flies a shared element, usually an image, from one screen to the next during navigation, which helps users keep track of what they tapped. You wrap the widget on both screens in a `Hero` with the same `tag`; when a route is pushed or popped, Flutter finds matching tags, lifts the widget into an overlay and animates its size and position between the two locations. Tags must be unique on each screen, so derive them from the item id. The common mistake is reusing the same tag for several items in a list, which throws "There are multiple heroes that share the same tag".
+- Wrap the source and destination widgets in `Hero(tag: place.id, child: ...)`.
+- Hero works with `Navigator.push` and page routes, including `MaterialPageRoute`.
+- Keep the child visually similar on both screens so the flight looks natural.
+- `flightShuttleBuilder` customises what is shown mid-flight.
+- Text inside heroes may need a `Material` wrapper to avoid styling glitches.
+- Tags must be unique per route; use a stable id, not an index that can change.
+? What goes wrong if every item in a list uses `Hero(tag: 'image')`?
+```dart
+class Thumb extends StatelessWidget {
+  const Thumb({super.key, required this.id, required this.url});
+  final String id, url;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => DetailPage(id: id, url: url)),
+        ),
+        child: Hero(tag: 'place-$id', child: Image.network(url, width: 80)),
+      );
+}
+
+class DetailPage extends StatelessWidget {
+  const DetailPage({super.key, required this.id, required this.url});
+  final String id, url;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(),
+        body: Hero(tag: 'place-$id', child: Image.network(url)),   // same tag
+      );
+}
 ```
 
 ###### Responsive and Adaptive Layout {p2}
@@ -15705,6 +20769,52 @@ GridView.builder(
   itemCount: restaurants.length,
   itemBuilder: (context, i) => RestaurantCard(restaurant: restaurants[i]),
 )
+```
+
+###### Slivers and CustomScrollView {p2}
+> A sliver is a piece of a scrollable area that lays itself out lazily as the viewport scrolls. `ListView` and `GridView` are each a single sliver inside a scroll view; `CustomScrollView` lets you combine several slivers into one scroll, such as a collapsing `SliverAppBar`, a `SliverGrid` of highlights and a `SliverList` of items, all scrolling together. `SliverPersistentHeader` with `pinned: true` makes section headers stick, which is how grouped lists are built. Only slivers may be direct children of `CustomScrollView`; wrap ordinary widgets in `SliverToBoxAdapter`. The common mistake is nesting a `ListView` inside a scroll view instead of using slivers, which breaks laziness and scrolling.
+- `SliverAppBar(expandedHeight: 200, pinned: true, flexibleSpace: FlexibleSpaceBar(...))` collapses as you scroll.
+- `SliverList.builder` and `SliverGrid` build children lazily.
+- `SliverToBoxAdapter` holds a single non-sliver widget.
+- `SliverPersistentHeader` and its delegate create sticky group headers.
+- `SliverPadding` and `SliverFillRemaining` handle spacing and filling.
+- One `CustomScrollView` means one scroll position for everything.
+| Sliver | Use |
+| --- | --- |
+| `SliverAppBar` | Collapsing or floating app bar |
+| `SliverList` | Lazy vertical list |
+| `SliverGrid` | Lazy grid |
+| `SliverToBoxAdapter` | Any single box widget |
+| `SliverPersistentHeader` | Sticky section header |
+? Why can you not put a `Container` directly in `CustomScrollView.slivers`?
+```dart
+class GroupedPlaces extends StatelessWidget {
+  const GroupedPlaces({super.key, required this.groups});
+  final Map<String, List<String>> groups;          // city -> places
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+        slivers: [
+          const SliverAppBar(
+            pinned: true,
+            expandedHeight: 160,
+            flexibleSpace: FlexibleSpaceBar(title: Text('Tourism')),
+          ),
+          for (final entry in groups.entries) ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(entry.key, style: Theme.of(context).textTheme.titleMedium),
+              ),
+            ),
+            SliverList.builder(
+              itemCount: entry.value.length,
+              itemBuilder: (_, i) => ListTile(title: Text(entry.value[i])),
+            ),
+          ],
+        ],
+      );
+}
 ```
 
 ###### Material Components, Forms and Widget Composition {p2}
@@ -15792,6 +20902,7 @@ class CounterText extends StatelessWidget {
 - `Theme`, `MediaQuery` and `Navigator` are inherited widgets you already use.
 - Alternatives to Provider include Riverpod, Bloc and `ValueNotifier` with `ValueListenableBuilder`.
 - Choose one approach per app and use it consistently.
+- Flutter UI is declarative: `UI = f(state)`. You describe what the screen looks like for the current state and Flutter rebuilds it, instead of mutating views imperatively as in classic Android or UIKit.
 | State kind | Example | Where it lives |
 | --- | --- | --- |
 | Ephemeral | Selected tab, animation value | `StatefulWidget` |
@@ -15971,6 +21082,7 @@ Future<List<Restaurant>> fetchRestaurants() async {
 - Android needs the `INTERNET` permission in release builds; macOS needs the network client entitlement.
 - Emulators reach the host machine at `10.0.2.2` on Android, not `localhost`.
 - Plain `http://` is blocked by default on modern platforms; use HTTPS.
+- Every request is asynchronous: it returns a `Future` immediately, and `async`/`await` lets the event loop keep the UI responsive while the response is pending.
 | Verb | Purpose | Body |
 | --- | --- | --- |
 | GET | Read | No |
@@ -16195,6 +21307,44 @@ Future<Database> openDb() async {
 }
 ```
 
+###### File Storage with path_provider {p2}
+> Some data fits neither key-value preferences nor tables: exported reports, downloaded images, cached JSON or a text note. For these you write files with `dart:io`, and the `path_provider` package tells you where: `getApplicationDocumentsDirectory()` for data the user creates and that must persist, `getApplicationSupportDirectory()` for app files the user should not see, and `getTemporaryDirectory()` for caches the OS may delete. `File.writeAsString` and `readAsString` handle text, `writeAsBytes` handles binary data, and all are asynchronous. The common mistake is hard-coding a path such as `/sdcard/`, which differs per platform and is blocked by modern storage rules.
+- Add `path_provider` and combine directories with the `path` package's `join`.
+- `File(path).writeAsString(text)` creates or overwrites; pass `mode: FileMode.append` to append.
+- Check `await file.exists()` before reading, and handle `FileSystemException`.
+- Store JSON as text with `jsonEncode` and parse it back with `jsonDecode`.
+- Temporary files can disappear at any time; never keep the only copy there.
+- `dart:io` file APIs are not available on the web.
+| Directory | Use | Survives |
+| --- | --- | --- |
+| Documents | User data, exports | Until app uninstall |
+| Application support | Internal app files | Until app uninstall |
+| Temporary | Caches | May be cleared by the OS |
+? Which directory should hold a cache of downloaded images, and why?
+```dart
+import 'dart:io';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+class NoteStorage {
+  Future<File> _file() async {
+    final dir = await getApplicationDocumentsDirectory();
+    return File(p.join(dir.path, 'note.txt'));
+  }
+
+  Future<void> save(String text) async => (await _file()).writeAsString(text);
+
+  Future<String> load() async {
+    try {
+      final file = await _file();
+      return await file.exists() ? await file.readAsString() : '';
+    } on FileSystemException {
+      return '';
+    }
+  }
+}
+```
+
 ###### Repository Pattern for Local Data {p2}
 > A repository gives the rest of the app one interface for data, hiding whether it comes from the network, SQLite or preferences. For the restaurant app, a `FavoritesRepository` exposes `add`, `remove` and `all`, and the model never sees SQL. Where both remote and local data exist, the repository can implement cache-then-network: return stored data immediately, refresh in the background and write the result back. This makes offline use and tests straightforward. The mistake to avoid is letting widgets or models call `Database` directly.
 - Define an abstract interface, then a SQLite implementation and an in-memory fake for tests.
@@ -16270,6 +21420,7 @@ void main() {
 - `registerFallbackValue` is needed for `any()` with custom types in mocktail.
 - Listen for `ChangeNotifier` updates with `addListener` to assert state transitions.
 - Parse tests use fixed JSON strings, no network.
+- Cover both the happy path (valid input, successful response) and the unhappy paths (empty data, invalid input, exceptions, timeouts); bugs usually hide in the unhappy ones.
 | Tool | Purpose |
 | --- | --- |
 | `test` / `expect` | Run and assert |
@@ -16348,6 +21499,7 @@ testWidgets('shows restaurants after loading', (tester) async {
 - `flutter drive` is the older driver-based approach.
 - Take screenshots or performance timelines when needed.
 - Keep data deterministic by pointing at a mock server or seeded database.
+- Measure test coverage with `flutter test --coverage`, which writes `coverage/lcov.info`; view it with `genhtml coverage/lcov.info -o coverage/html` and use it to find untested branches, not as a target to game.
 | Level | Speed | Scope | Count |
 | --- | --- | --- | --- |
 | Unit | Milliseconds | One class | Many |
@@ -16413,6 +21565,7 @@ Future<void> showReminder() => plugin.show(
 - Use `AndroidScheduleMode.inexactAllowWhileIdle` unless you truly need exact alarms, which require a special permission.
 - On iOS, ask via `IOSFlutterLocalNotificationsPlugin.requestPermissions`.
 - Use unique integer ids to update or cancel specific notifications.
+- Rich styles: `BigPictureStyleInformation` shows a large image and `BigTextStyleInformation` long text on Android; images must be downloaded to a local file or bitmap first.
 | Android importance | Behaviour |
 | --- | --- |
 | `max` / `high` | Sound and heads-up popup |
@@ -16562,6 +21715,99 @@ dart pub global activate flutterfire_cli
 firebase login
 flutterfire configure --project=restaurant-app-example   # generates firebase_options.dart
 flutter pub add firebase_core firebase_crashlytics firebase_analytics firebase_remote_config
+```
+
+###### Firebase Authentication {p2}
+> Firebase Authentication handles user sign-up and sign-in without your own backend: email and password, phone numbers, anonymous users and federated providers such as Google or Apple. With `firebase_auth`, `createUserWithEmailAndPassword` registers a user, `signInWithEmailAndPassword` signs in and `signOut` ends the session. The SDK persists the session on the device, and `authStateChanges()` is a stream that emits the current `User` or `null`, so the app can show the login or home screen reactively. Failures arrive as `FirebaseAuthException` with a `code` such as `wrong-password`, `email-already-in-use` or `weak-password`. The common mistake is checking `currentUser` once at startup instead of listening to `authStateChanges`, so the UI misses sign-outs and token expiry.
+- Enable each sign-in method in the Firebase console before using it.
+- `FirebaseAuth.instance.authStateChanges()` drives the top-level login or home switch.
+- Map `FirebaseAuthException.code` to friendly messages instead of showing raw errors.
+- `user.uid` is the stable id to key user data in Firestore.
+- `sendPasswordResetEmail` and `sendEmailVerification` cover common account flows.
+- Never store the password yourself; Firebase manages credentials and tokens.
+? Why is `authStateChanges()` better than reading `currentUser` once in `main`?
+```dart
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return snapshot.data == null ? const LoginScreen() : const HomeScreen();
+        },
+      );
+}
+
+Future<String?> signIn(String email, String password) async {
+  try {
+    await FirebaseAuth.instance
+        .signInWithEmailAndPassword(email: email, password: password);
+    return null;                                    // success
+  } on FirebaseAuthException catch (e) {
+    return switch (e.code) {
+      'invalid-credential' || 'wrong-password' => 'Email or password is wrong',
+      'user-disabled' => 'This account is disabled',
+      _ => 'Sign-in failed, try again',
+    };
+  }
+}
+```
+
+###### Cloud Firestore {p2}
+> Cloud Firestore is a NoSQL cloud database that stores documents (maps of fields) inside collections, and documents can hold subcollections. With `cloud_firestore` you add documents with `add` or `set`, read them once with `get`, change them with `update`, remove them with `delete`, and query with `where`, `orderBy` and `limit`. Its strength is real-time sync: `snapshots()` returns a stream that emits whenever the data changes, so a `StreamBuilder` keeps the UI live across devices, and offline persistence keeps working without a connection. Access is controlled by Security Rules on the server, typically tied to `request.auth.uid`. The common mistake is leaving the database in test mode, which lets anyone read and write everything.
+- Data model: `collection('users').doc(uid).collection('favorites')`.
+- `set(data, SetOptions(merge: true))` creates or merges; `update` fails if the document is missing.
+- `snapshots()` gives live updates; `get()` reads once.
+- Queries need indexes for compound filters; the console suggests them in the error message.
+- Use `FieldValue.serverTimestamp()` for reliable timestamps.
+- Write Security Rules so users can only access their own documents.
+| Operation | Method |
+| --- | --- |
+| Create with generated id | `collection.add(map)` |
+| Create or overwrite by id | `doc(id).set(map)` |
+| Read once | `doc(id).get()` / `query.get()` |
+| Listen | `snapshots()` |
+| Update fields | `doc(id).update(map)` |
+| Delete | `doc(id).delete()` |
+? Why does a `StreamBuilder` over `snapshots()` update on another user's device without any refresh code?
+```dart
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+
+final _db = FirebaseFirestore.instance;
+
+Future<void> addFavorite(String uid, String placeId, String name) =>
+    _db.collection('users').doc(uid).collection('favorites').doc(placeId).set({
+      'name': name,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+
+class FavoritesList extends StatelessWidget {
+  const FavoritesList({super.key, required this.uid});
+  final String uid;
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+        stream: _db
+            .collection('users').doc(uid).collection('favorites')
+            .orderBy('createdAt', descending: true)
+            .snapshots(),
+        builder: (context, snap) {
+          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          final docs = snap.data!.docs;
+          return ListView(children: [
+            for (final d in docs) ListTile(title: Text(d.data()['name'] as String)),
+          ]);
+        },
+      );
+}
 ```
 
 ###### Crashlytics for Crash Reporting {p2}
@@ -16720,6 +21966,54 @@ context.go('/story/42');   // URL becomes /story/42, refresh and share links wor
 
 // Both approaches coexist: dialogs and sheets still use the Navigator.
 showDialog(context: context, builder: (_) => const AlertDialog(title: Text('Hi')));
+```
+
+###### Navigator 2.0: Pages, RouterDelegate and RouteInformationParser {p3}
+> Navigator 2.0 is the declarative API underneath packages like `go_router`. Instead of calling `push`, you give `Navigator` a `pages` list built from app state, and Flutter animates whatever changed: adding a page pushes it, removing one pops it. `onDidRemovePage` (formerly `onPopPage`) tells you the user went back, so you update state to match. For full control of the `Router`, a `RouterDelegate` builds the `Navigator` from state and a `RouteInformationParser` converts between the browser URL and a typed configuration object, which is what makes web addresses, deep links and the system back button agree. The common mistake is popping a page with `Navigator.pop` without also updating the state that produced the `pages` list, so the page reappears on the next rebuild.
+- `Navigator(pages: [...])` makes the stack a function of state; `MaterialPage` wraps each screen.
+- Give each page a stable `key` so Flutter can tell which pages were added or removed.
+- Returning data works by updating shared state (or completing a `Completer`) instead of a `pop` result.
+- `RouterDelegate` with `ChangeNotifier` rebuilds the navigator when state changes and reports `currentConfiguration` back to the URL.
+- `RouteInformationParser.parseRouteInformation` turns `/story/42` into a typed route object; `restoreRouteInformation` does the reverse.
+- On the web, `usePathUrlStrategy()` (from `flutter_web_plugins`) removes the `#` from URLs; servers must then fall back to `index.html`.
+- The raw API is verbose; most apps use `go_router`, which implements these classes for you.
+| Piece | Responsibility |
+| --- | --- |
+| `pages` | Declarative list describing the stack |
+| `RouterDelegate` | Builds the `Navigator` from app state |
+| `RouteInformationParser` | URL to route object and back |
+| `BackButtonDispatcher` | Routes the system back button to the delegate |
+? Why must you update app state when the user pops a page in a `pages`-based `Navigator`?
+```dart
+class StoryApp extends StatefulWidget {
+  const StoryApp({super.key});
+  @override
+  State<StoryApp> createState() => _StoryAppState();
+}
+
+class _StoryAppState extends State<StoryApp> {
+  String? _selectedId;                               // the state that defines the stack
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        home: Navigator(
+          pages: [
+            MaterialPage(
+              key: const ValueKey('list'),
+              child: StoryListScreen(onTap: (id) => setState(() => _selectedId = id)),
+            ),
+            if (_selectedId != null)
+              MaterialPage(
+                key: ValueKey('detail-$_selectedId'),
+                child: StoryDetailScreen(id: _selectedId!),
+              ),
+          ],
+          onDidRemovePage: (page) {                  // user went back
+            if (page.key != const ValueKey('list')) setState(() => _selectedId = null);
+          },
+        ),
+      );
+}
 ```
 
 ###### go_router Basics {p3}
@@ -16942,6 +22236,88 @@ class _PhotoPickerState extends State<PhotoPicker> {
 }
 ```
 
+###### Custom Camera with the camera Package {p3}
+> When the system camera screen from `image_picker` is not enough, for example to overlay a frame, switch lenses in-app or capture quickly in a loop, the `camera` package gives you a live preview inside your own UI. You list devices with `availableCameras()`, create a `CameraController` with a camera and a `ResolutionPreset`, `await controller.initialize()`, show `CameraPreview(controller)` and call `takePicture()`, which returns an `XFile`. The controller holds a native camera resource, so it must be disposed, and released when the app goes to the background and recreated on resume. The common mistake is building `CameraPreview` before `initialize()` completes, or forgetting the app lifecycle so the camera stays locked or shows a black screen after returning.
+- `availableCameras()` returns front and back cameras with their `lensDirection`.
+- `ResolutionPreset.medium` or `high` balances quality against memory and speed.
+- Show a loader until `controller.value.isInitialized` is true.
+- Switch cameras by disposing the controller and creating one for the other description.
+- Handle `AppLifecycleState.inactive` by disposing and `resumed` by reinitialising.
+- `setFlashMode`, `setZoomLevel` and `startVideoRecording` extend the capture options.
+- Catch `CameraException` for denied permission or a busy camera.
+? Why must the camera controller be released when the app goes to the background?
+```dart
+class CameraScreen extends StatefulWidget {
+  const CameraScreen({super.key, required this.cameras});
+  final List<CameraDescription> cameras;
+  @override
+  State<CameraScreen> createState() => _CameraScreenState();
+}
+
+class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver {
+  CameraController? _controller;
+  int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _start();
+  }
+
+  Future<void> _start() async {
+    final c = CameraController(widget.cameras[_index], ResolutionPreset.high);
+    await c.initialize();
+    if (!mounted) return;
+    setState(() => _controller = c);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive) {
+      _controller?.dispose();
+      _controller = null;
+    } else if (state == AppLifecycleState.resumed) {
+      _start();
+    }
+  }
+
+  Future<void> _switch() async {
+    await _controller?.dispose();
+    _index = (_index + 1) % widget.cameras.length;
+    await _start();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _controller;
+    if (c == null || !c.value.isInitialized) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return Stack(children: [
+      CameraPreview(c),
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          IconButton(icon: const Icon(Icons.cameraswitch), onPressed: _switch),
+          IconButton(
+            icon: const Icon(Icons.camera),
+            onPressed: () async => Navigator.pop(context, await c.takePicture()),
+          ),
+        ]),
+      ),
+    ]);
+  }
+}
+```
+
 ###### Permissions and Platform Configuration {p3}
 > Camera, photo library, location and notifications are protected resources, so each platform needs a declaration and, usually, a runtime prompt. On Android you add `<uses-permission>` entries to `AndroidManifest.xml`; on iOS you add usage description strings such as `NSCameraUsageDescription` and `NSPhotoLibraryUsageDescription` to `Info.plist`, and the app crashes if one is missing. The `permission_handler` package unifies runtime requests and statuses (`granted`, `denied`, `permanentlyDenied`, `limited`). Ask only when needed, explain why, and offer a path to settings when permanently denied. The common mistake is requesting everything at launch.
 - Android: `CAMERA` and, for older versions, `READ_EXTERNAL_STORAGE`; the system photo picker avoids storage permissions.
@@ -17009,6 +22385,67 @@ class StoryThumb extends StatelessWidget {
       ),
     );
   }
+}
+```
+
+###### Audio and Video Playback {p3}
+> Playing media uses dedicated packages with the same controller pattern. For audio, `audioplayers` (or `just_audio`) creates a player that plays from a URL, an asset or a file, exposes `play`, `pause`, `seek` and `stop`, and streams position, duration and player state so the UI can draw a progress slider. For video, `video_player` uses a `VideoPlayerController.networkUrl`, `.asset` or `.file`; after `initialize()` you show `VideoPlayer(controller)` inside an `AspectRatio` using `controller.value.aspectRatio`, and `chewie` adds ready-made controls. Players hold native resources, so dispose them. The common mistake is rebuilding the whole screen on every position event, or forgetting to dispose so audio keeps playing after leaving the page.
+- Listen to `onPositionChanged` and `onDurationChanged` (audioplayers) to drive a `Slider`.
+- Cancel stream subscriptions and dispose the player in `dispose`.
+- `VideoPlayerController.networkUrl(Uri.parse(url))` streams a remote video.
+- Always wrap `VideoPlayer` in `AspectRatio` to avoid stretched video.
+- `controller.addListener` or a `ValueListenableBuilder` updates play and pause buttons.
+- Plain `http://` media needs extra platform configuration; prefer HTTPS.
+| Need | Package | Main class |
+| --- | --- | --- |
+| Audio | `audioplayers` / `just_audio` | `AudioPlayer` |
+| Video | `video_player` | `VideoPlayerController` |
+| Video controls UI | `chewie` | `ChewieController` |
+? Why should a video be wrapped in an `AspectRatio` widget?
+```dart
+class VideoCard extends StatefulWidget {
+  const VideoCard({super.key, required this.url});
+  final String url;
+  @override
+  State<VideoCard> createState() => _VideoCardState();
+}
+
+class _VideoCardState extends State<VideoCard> {
+  late final VideoPlayerController _video =
+      VideoPlayerController.networkUrl(Uri.parse(widget.url));
+  final _audio = AudioPlayer();
+
+  @override
+  void initState() {
+    super.initState();
+    _video.initialize().then((_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _video.dispose();
+    _audio.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        if (_video.value.isInitialized)
+          AspectRatio(aspectRatio: _video.value.aspectRatio, child: VideoPlayer(_video))
+        else
+          const CircularProgressIndicator(),
+        ValueListenableBuilder(
+          valueListenable: _video,
+          builder: (_, value, __) => IconButton(
+            icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),
+            onPressed: () => value.isPlaying ? _video.pause() : _video.play(),
+          ),
+        ),
+        TextButton(
+          onPressed: () => _audio.play(AssetSource('audio/chime.mp3')),
+          child: const Text('Play chime'),
+        ),
+      ]);
 }
 ```
 
@@ -17253,6 +22690,57 @@ flutter create --platforms=windows,macos,linux .   # add desktop runners to an e
 flutter devices
 flutter run -d macos
 flutter build macos --release
+```
+
+###### Native-looking Desktop UI: Fluent, macos_ui and Yaru {p3}
+> Material works on desktop, but users expect each operating system's own look. Community packages provide it. `fluent_ui` implements Microsoft's Fluent Design for Windows, with `FluentApp`, a `NavigationView` side pane for top-level navigation, `CommandBar`, `ContentDialog` and Fluent buttons. `macos_ui` implements Apple's macOS style with `MacosApp`, `MacosWindow`, a `Sidebar`, `ToolBar` and `PushButton`. `yaru` brings Ubuntu's Yaru theme and widgets to Linux apps, often as a theme over Material with `YaruMasterDetailPage` for navigation. Choose one per platform when the app is desktop-first, or keep Material with adaptive layout when it is mainly mobile. The common mistake is mixing widgets from different design systems on one screen, which looks inconsistent and may fail because each needs its own app-level ancestor.
+- `fluent_ui`: wrap in `FluentApp`, navigate with `NavigationView` and `PaneItem`s.
+- `macos_ui`: `MacosWindow` with `Sidebar` gives the standard source-list layout.
+- `yaru`: apply `YaruTheme` and use Yaru widgets such as `YaruMasterDetailPage`.
+- Each package needs its own root app widget for theming and localisation.
+- Use `defaultTargetPlatform` to pick the design system at startup.
+- Check each package's Flutter version support before upgrading.
+| Platform | Package | Root widget | Navigation |
+| --- | --- | --- | --- |
+| Windows | `fluent_ui` | `FluentApp` | `NavigationView` pane |
+| macOS | `macos_ui` | `MacosApp` | `Sidebar` in `MacosWindow` |
+| Linux | `yaru` | `MaterialApp` with `YaruTheme` | `YaruMasterDetailPage` |
+? Why should a screen not mix `fluent_ui` and `macos_ui` widgets?
+```dart
+import 'package:fluent_ui/fluent_ui.dart';
+
+void main() => runApp(const FluentApp(home: Shell()));
+
+class Shell extends StatefulWidget {
+  const Shell({super.key});
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) => NavigationView(
+        appBar: const NavigationAppBar(title: Text('Notes')),
+        pane: NavigationPane(
+          selected: _index,
+          onChanged: (i) => setState(() => _index = i),
+          items: [
+            PaneItem(
+              icon: const Icon(FluentIcons.home),
+              title: const Text('Home'),
+              body: const Center(child: Text('Home page')),
+            ),
+            PaneItem(
+              icon: const Icon(FluentIcons.settings),
+              title: const Text('Settings'),
+              body: const Center(child: Text('Settings page')),
+            ),
+          ],
+        ),
+      );
+}
 ```
 
 ###### Mouse, Hover and Context Menus {p3}
@@ -17647,6 +23135,72 @@ class RingPainter extends CustomPainter {
 // CustomPaint(size: const Size(120, 120), painter: RingPainter(0.7))
 ```
 
+###### Infinite Scrolling and Pagination {p3}
+> An infinite list loads data page by page as the user nears the end, instead of fetching everything at once. The usual pattern keeps the items, the next page number, an `isLoading` flag and a `hasMore` flag in state; a `ScrollController` listener (or the item builder reaching the last index) triggers `fetchNextPage` when the position is close to `maxScrollExtent`. `ListView.builder` renders one extra row for a loading indicator while a page is in flight, and the request appends results and increments the page. The common mistake is triggering several overlapping requests for the same page while scrolling, which duplicates items; guard with the loading flag and stop when the API returns fewer items than the page size.
+- Request with `page` and `size` (or a cursor) query parameters.
+- Trigger loading when `position.pixels >= position.maxScrollExtent - 200`.
+- Ignore triggers while `isLoading` is true or `hasMore` is false.
+- Add one to `itemCount` to show a footer spinner or retry button.
+- Keep loaded items on error and show retry at the bottom.
+- Dispose the `ScrollController`; packages such as `infinite_scroll_pagination` wrap the pattern.
+? What prevents the same page being requested twice in an infinite list?
+```dart
+class StoryFeed extends StatefulWidget {
+  const StoryFeed({super.key, required this.fetchPage});
+  final Future<List<String>> Function(int page, int size) fetchPage;
+  @override
+  State<StoryFeed> createState() => _StoryFeedState();
+}
+
+class _StoryFeedState extends State<StoryFeed> {
+  static const _size = 10;
+  final _items = <String>[];
+  final _scroll = ScrollController();
+  int _page = 1;
+  bool _loading = false, _hasMore = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.pixels >= _scroll.position.maxScrollExtent - 200) _load();
+    });
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (_loading || !_hasMore) return;            // guard against duplicate requests
+    setState(() => _loading = true);
+    final batch = await widget.fetchPage(_page, _size);
+    if (!mounted) return;
+    setState(() {
+      _items.addAll(batch);
+      _page++;
+      _hasMore = batch.length == _size;
+      _loading = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+        controller: _scroll,
+        itemCount: _items.length + (_hasMore ? 1 : 0),
+        itemBuilder: (_, i) => i < _items.length
+            ? ListTile(title: Text(_items[i]))
+            : const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+      );
+}
+```
+
 ##### Code Generation in Flutter {p3}
 > `build_runner` generates boilerplate such as JSON serialization and immutable models at build time. Generated code is plain Dart that you would otherwise write by hand: `fromJson`, `toJson`, `copyWith`, equality, `hashCode` and sealed unions. The sub-topics cover how `build_runner` works, `json_serializable` for serialization and `freezed` for immutable models and unions.
 - `json_serializable` creates `fromJson`/`toJson`; annotate with `@JsonSerializable()`.
@@ -17706,6 +23260,34 @@ targets:
       json_serializable:
         options:
           explicit_to_json: true   # serialise nested objects through toJson
+```
+
+###### Mason Bricks and Mustache Templates {p3}
+> `build_runner` generates code from annotations inside your project; Mason generates whole files and folders from templates, such as a new feature with its screen, model and tests, or an entire starter project. A template is a "brick": a folder of files written in Mustache syntax plus a `brick.yaml` that declares variables. Running `mason make feature --name story_list` asks for or takes the variables and writes the rendered files. Mustache replaces `{{name}}`, transforms case with lambdas such as `{{name.pascalCase()}}` and `{{name.snakeCase()}}`, and handles optional parts with sections `{{#hasTests}}...{{/hasTests}}` and inverted sections `{{^hasTests}}...{{/hasTests}}`. File and folder names can be templated too. The common mistake is copying a feature folder by hand and renaming classes, which leaves stale names behind.
+- Install with `dart pub global activate mason_cli`, then `mason init` creates `mason.yaml`.
+- `mason new feature` scaffolds a brick; `mason add` pulls bricks from BrickHub, git or a path.
+- `brick.yaml` declares `vars` with type, prompt and default.
+- Lambdas: `camelCase`, `pascalCase`, `snakeCase`, `paramCase`, `upperCase`.
+- `{{#flag}}` renders a block when true; `{{^flag}}` when false; `{{#list}}` loops.
+- Hooks (`pre_gen.dart`, `post_gen.dart`) can run `flutter pub get` or formatting after generation.
+| Mustache | Renders |
+| --- | --- |
+| `{{name}}` | The variable as given |
+| `{{name.pascalCase()}}` | `StoryList` from `story_list` |
+| `{{#useBloc}}...{{/useBloc}}` | Block only when `useBloc` is true |
+| `{{^useBloc}}...{{/useBloc}}` | Block only when `useBloc` is false |
+? How does Mason differ from `build_runner` in what it generates and when?
+```bash
+dart pub global activate mason_cli
+mason init                       # creates mason.yaml in the project
+mason new feature                # bricks/feature/brick.yaml + __brick__/ templates
+
+# __brick__/lib/{{name.snakeCase()}}/{{name.snakeCase()}}_screen.dart contains:
+#   class {{name.pascalCase()}}Screen extends StatelessWidget { ... }
+
+mason get                        # fetch bricks listed in mason.yaml
+mason make feature --name story_list
+# -> lib/story_list/story_list_screen.dart with class StoryListScreen
 ```
 
 ###### json_serializable: Models and Keys {p3}
@@ -18020,6 +23602,7 @@ android {
 - Show a visible banner such as `Banner` on non-production builds to avoid confusion.
 - Use different Firebase projects and analytics streams per flavor.
 - `flutter run --flavor dev -t lib/main_dev.dart` runs the dev flavor on a connected device.
+- Configure the IDE so each flavor is one click: in VS Code add a `.vscode/launch.json` entry per flavor with `"args": ["--flavor", "dev"]` and `"program": "lib/main_dev.dart"`; in Android Studio create a Flutter run configuration with the build flavor and entry point set.
 - Environment values change what is compiled in, so changing one needs a rebuild, not a hot reload.
 - Keep the number of flavors small; every flavor multiplies the test matrix.
 | Approach | Pros | Cons |
@@ -18131,6 +23714,88 @@ lib/
   injection.dart
 ```
 
+###### Clean Code Principles {p3}
+> Code is read far more often than it is written, so clean code optimises for the next reader: names that reveal intent, small functions that do one thing, no duplication and no surprises. The SOLID principles give structure: single responsibility (one reason to change), open/closed (extend without editing), Liskov substitution (subtypes honour the contract), interface segregation (small, focused interfaces) and dependency inversion (depend on abstractions). Clean code keeps a growing Flutter app cheap to change and is the foundation that architecture builds on. The common mistake is a "god" widget or class that fetches data, holds state, formats values and builds UI all at once, so every change risks breaking something unrelated.
+- Name things for what they mean: `fetchNowPlayingMovies`, not `getData2`.
+- Keep functions and widgets short; extract when a block needs a comment to explain it.
+- DRY: one place for each rule, but do not merge code that only looks alike by accident.
+- Single responsibility: separate fetching, state and presentation.
+- Depend on abstractions so implementations can change and be mocked.
+- Let `dart format` and strict lints enforce style so reviews focus on design.
+| Principle | Meaning |
+| --- | --- |
+| Single responsibility | A class has one reason to change |
+| Open/closed | Add behaviour by extension, not by editing |
+| Liskov substitution | A subtype can replace its parent safely |
+| Interface segregation | Many small interfaces beat one fat one |
+| Dependency inversion | Depend on abstractions, not concretions |
+? Which SOLID principle does a widget that also calls the HTTP API violate?
+```dart
+// Before: one class fetches, parses and formats
+// After: each piece has a single responsibility and depends on an abstraction
+abstract class MovieSource {
+  Future<List<String>> titles();
+}
+
+class HttpMovieSource implements MovieSource {
+  @override
+  Future<List<String>> titles() async => ['Dune', 'Arrival'];   // network call in real code
+}
+
+class TitleFormatter {
+  String format(List<String> titles) => titles.map((t) => '- $t').join('\n');
+}
+
+class MovieReport {
+  MovieReport(this.source, this.formatter);       // dependencies injected
+  final MovieSource source;
+  final TitleFormatter formatter;
+
+  Future<String> build() async => formatter.format(await source.titles());
+}
+
+Future<void> main() async => print(await MovieReport(HttpMovieSource(), TitleFormatter()).build());
+```
+
+###### Design Patterns: Creational, Structural and Behavioral {p3}
+> Design patterns are named, proven solutions to recurring design problems, and they give a team a shared vocabulary. They fall into three families. Creational patterns control how objects are created: Singleton (one instance), Factory (choose a subtype at runtime) and Builder (assemble a complex object step by step). Structural patterns compose objects: Adapter (make an incompatible interface fit), Decorator (add behaviour by wrapping) and Facade (one simple entry point to a subsystem). Behavioral patterns organise communication: Observer (notify subscribers of changes), Strategy (swap an algorithm) and Command (wrap a request as an object). Flutter itself is full of them: `ChangeNotifier` is Observer, widgets wrapping widgets is Decorator and Composite, and a repository acting as a single entry is a Facade. The common mistake is forcing a pattern where a plain function would do.
+- Singleton: one shared instance, as `get_it`'s `registerLazySingleton` provides.
+- Factory: Dart `factory` constructors return cached instances or subtypes.
+- Builder: Flutter's `builder:` callbacks and cascades build complex objects.
+- Adapter: a mapper turns an API DTO into a domain entity.
+- Observer: `Stream`, `ChangeNotifier` and BLoC notify listeners of change.
+- Strategy: inject a sorting or pricing algorithm behind an interface.
+| Family | Concern | Examples | In Flutter |
+| --- | --- | --- | --- |
+| Creational | Creating objects | Singleton, Factory, Builder | `get_it` singletons, `factory` constructors |
+| Structural | Composing objects | Adapter, Decorator, Facade, Composite | DTO mappers, wrapper widgets, repositories |
+| Behavioral | Communication between objects | Observer, Strategy, Command | `ChangeNotifier`, streams, `Intent`/`Action` |
+? Which pattern does `ChangeNotifier` with `addListener` implement?
+```dart
+// Creational: factory constructor choosing a subtype
+abstract class Logger {
+  factory Logger(bool debug) => debug ? ConsoleLogger() : SilentLogger();
+  void log(String m);
+}
+class ConsoleLogger implements Logger { @override void log(String m) => print(m); }
+class SilentLogger implements Logger { @override void log(String m) {} }
+
+// Structural: adapter from an external shape to the one the app expects
+class ApiMovie { ApiMovie(this.originalTitle); final String originalTitle; }
+class Movie { Movie(this.title); final String title; }
+extension ApiMovieAdapter on ApiMovie { Movie toMovie() => Movie(originalTitle); }
+
+// Behavioral: strategy injected behind a function type
+typedef SortStrategy = int Function(Movie a, Movie b);
+List<Movie> sorted(List<Movie> xs, SortStrategy by) => [...xs]..sort(by);
+
+void main() {
+  final log = Logger(true);
+  final movies = [ApiMovie('Dune'), ApiMovie('Arrival')].map((m) => m.toMovie()).toList();
+  log.log(sorted(movies, (a, b) => a.title.compareTo(b.title)).map((m) => m.title).toString());
+}
+```
+
 ###### The Dependency Rule and Layer Structure {p3}
 > The dependency rule says an inner layer must never know about an outer one. The domain does not know that data comes from HTTP, and the data layer does not know about widgets. You enforce it by having the domain declare abstract interfaces (such as `MovieRepository`) that the data layer implements, which is dependency inversion. The common mistake is letting a DTO with `fromJson` or a Flutter type leak into the domain, which couples business rules to the outside world.
 - Inner layers declare interfaces; outer layers implement them (dependency inversion).
@@ -18139,6 +23804,7 @@ lib/
 - Each layer has its own model type: DTO in data, entity in domain, optionally a view model in presentation.
 - Breaking the rule once makes the layers impossible to test or replace independently.
 - A quick check: if you can run the domain tests with `dart test` (no Flutter), the rule holds.
+- Architecture patterns such as MVC, MVP and MVVM all separate UI from logic; Clean Architecture adds the rule that business logic sits at the centre and depends on nothing outside it.
 ? Why should the domain layer not import Flutter?
 ```dart
 // domain/repositories/movie_repository.dart  (pure Dart)
@@ -18420,6 +24086,110 @@ testWidgets('shows movie titles when loaded', (tester) async {
 | `MediaQuery` | Screen size, padding, text scale |
 | `ThemeExtension` | Custom design tokens beyond `ThemeData` |
 
+###### How a Widget Is Rendered {p3}
+> A widget is only a description. When Flutter mounts it, it creates an `Element` that holds the widget's place in the tree (and its `State`, for stateful widgets), and `RenderObjectWidget`s such as `Padding`, `Row` or `Text` create a `RenderObject` that does layout, painting and hit testing. On each frame Flutter rebuilds dirty elements, which compare the new widget with the old: if `runtimeType` and `key` match, the element and render object are updated in place; otherwise the subtree is torn down and recreated. Then the render tree lays out (constraints down, sizes up), paints into layers, and the engine composites and rasterises them. The common mistake is thinking a rebuild recreates everything; only the cheap widget objects are new, which is why `const` and stable widget types matter.
+- Pipeline per frame: build, layout, paint, composite, rasterise.
+- Widgets are immutable and cheap; elements and render objects are long-lived.
+- `StatelessWidget` and `StatefulWidget` only compose; they have no render object of their own.
+- `markNeedsBuild`, `markNeedsLayout` and `markNeedsPaint` limit work to dirty parts.
+- Changing a widget's type at the same position destroys its state.
+- A `RepaintBoundary` gives a subtree its own layer so it repaints independently.
+| Tree | Made of | Lifetime | Job |
+| --- | --- | --- | --- |
+| Widget | Immutable configs | One build | Describe the UI |
+| Element | Mounted instances | Until removed | Link widgets, hold state |
+| Render | `RenderObject`s | Until removed | Layout, paint, hit test |
+? Why does wrapping a widget in a different parent type on rebuild reset its state?
+```dart
+// A tiny custom RenderObjectWidget shows the three trees at work
+class ColorBox extends LeafRenderObjectWidget {
+  const ColorBox({super.key, required this.color});
+  final Color color;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => RenderColorBox(color);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderColorBox renderObject) {
+    renderObject.color = color;                       // reuse, do not recreate
+  }
+}
+
+class RenderColorBox extends RenderBox {
+  RenderColorBox(this._color);
+  Color _color;
+  set color(Color c) {
+    if (c == _color) return;
+    _color = c;
+    markNeedsPaint();                                 // paint only, no relayout
+  }
+
+  @override
+  void performLayout() => size = constraints.constrain(const Size(100, 100));
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      context.canvas.drawRect(offset & size, Paint()..color = _color);
+}
+```
+
+###### Keys and Preserving State {p3}
+> When siblings of the same type are reordered, added or removed, Flutter matches old and new widgets by position unless they have keys. Without keys, a stateful item's state (a checkbox, a text field, an animation) stays at the old position and appears on the wrong item. A `LocalKey` such as `ValueKey(item.id)` or `ObjectKey(item)` identifies an item among its siblings; a `GlobalKey` is unique across the whole app and lets you reach a widget's `State` (for example `FormState`) or move a subtree to a new parent without losing state. `PageStorageKey` remembers scroll positions. The common mistake is creating `UniqueKey()` or `GlobalKey()` inside `build`, which gives a new identity every rebuild and destroys state each time.
+- Add keys to stateful items in lists that can be reordered, inserted into or removed from.
+- `ValueKey` compares by value, `ObjectKey` by identity, `UniqueKey` is never equal.
+- `GlobalKey<FormState>` gives `currentState!.validate()`.
+- Keys only matter among siblings; they are compared at the same level.
+- Create `GlobalKey`s once in a `State` field, not in `build`.
+- Stateless items with no internal state rarely need keys.
+| Key | Scope | Use |
+| --- | --- | --- |
+| `ValueKey` | Siblings | Items with a stable id |
+| `ObjectKey` | Siblings | Items without a simple id |
+| `UniqueKey` | Siblings | Force a fresh state deliberately |
+| `GlobalKey` | Whole app | Access `State`, move subtrees |
+| `PageStorageKey` | Siblings | Preserve scroll offsets |
+? What goes wrong when you remove the first item of a list of stateful tiles that have no keys?
+```dart
+class TodoList extends StatefulWidget {
+  const TodoList({super.key});
+  @override
+  State<TodoList> createState() => _TodoListState();
+}
+
+class _TodoListState extends State<TodoList> {
+  final _todos = ['Write tests', 'Refactor', 'Ship'];
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        children: [
+          for (final t in _todos)
+            Dismissible(
+              key: ValueKey(t),                         // identity follows the item
+              onDismissed: (_) => setState(() => _todos.remove(t)),
+              child: CheckTile(key: ValueKey('tile-$t'), label: t),
+            ),
+        ],
+      );
+}
+
+class CheckTile extends StatefulWidget {
+  const CheckTile({super.key, required this.label});
+  final String label;
+  @override
+  State<CheckTile> createState() => _CheckTileState();
+}
+
+class _CheckTileState extends State<CheckTile> {
+  bool _done = false;                                   // state that must follow its item
+  @override
+  Widget build(BuildContext context) => CheckboxListTile(
+        title: Text(widget.label),
+        value: _done,
+        onChanged: (v) => setState(() => _done = v ?? false),
+      );
+}
+```
+
 ###### Reusable Widget Composition {p3}
 > Flutter UI is a tree of widgets, so the main design skill is splitting that tree into small, focused, reusable pieces. A widget should receive data and callbacks through its constructor and not reach out for global state. Marking widgets and their children `const` lets Flutter reuse the same instance and skip rebuilding it. Prefer a `StatelessWidget` class over a helper method that returns a widget: a class gets its own element, so it can be skipped when its inputs do not change.
 - Pass data down through constructors, events up through callbacks (`VoidCallback`, `ValueChanged<T>`).
@@ -18447,6 +24217,64 @@ class MovieCard extends StatelessWidget {
       ),
     );
   }
+}
+```
+
+###### Building Complex UI: an Animated Custom Drawer {p3}
+> Complex UI is built by combining simple pieces: a `Stack` to layer screens, `Transform` to move, scale or rotate them in 2D or 3D, an `AnimationController` to drive progress and gestures to let the user control it. A custom drawer is a good example: the menu sits underneath, and the main page slides and rotates away as the user drags from the edge, instead of a standard `Drawer` covering the page. `AnimatedBuilder` rebuilds only the transformed part on each tick, and on drag end you `fling` or animate to fully open or closed based on position and velocity. The common mistake is calling `setState` on every animation frame for the whole screen, or ignoring drag velocity so the drawer feels sticky.
+- Layer the menu and page in a `Stack`; the page is transformed on top.
+- `Transform` with `Matrix4.identity()..setEntry(3, 2, 0.001)..rotateY(...)` adds perspective.
+- Drive everything from one `AnimationController` value between 0 and 1.
+- `onHorizontalDragUpdate` adds `delta / maxSlide` to `controller.value`.
+- On drag end, open if past halfway or flung fast, otherwise close.
+- Wrap in `AnimatedBuilder` so only the transformed subtree rebuilds.
+? Why should drag velocity, not just position, decide whether the drawer opens?
+```dart
+class CustomDrawer extends StatefulWidget {
+  const CustomDrawer({super.key, required this.menu, required this.page});
+  final Widget menu, page;
+  @override
+  State<CustomDrawer> createState() => _CustomDrawerState();
+}
+
+class _CustomDrawerState extends State<CustomDrawer> with SingleTickerProviderStateMixin {
+  static const _maxSlide = 250.0;
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 250));
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _dragEnd(DragEndDetails d) {
+    final v = d.velocity.pixelsPerSecond.dx / MediaQuery.sizeOf(context).width;
+    if (v.abs() >= 1) {
+      _c.fling(velocity: v);                            // fast swipe decides
+    } else {
+      _c.value > 0.5 ? _c.forward() : _c.reverse();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onHorizontalDragUpdate: (d) => _c.value += d.primaryDelta! / _maxSlide,
+        onHorizontalDragEnd: _dragEnd,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) => Stack(children: [
+            widget.menu,
+            Transform(
+              alignment: Alignment.centerLeft,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.001)                 // perspective
+                ..translate(_maxSlide * _c.value)
+                ..rotateY(-0.5 * _c.value),
+              child: widget.page,
+            ),
+          ]),
+        ),
+      );
 }
 ```
 
@@ -18702,6 +24530,7 @@ Future<void> openReports(BuildContext context) async {
 - `controller.sink.add(value)` pushes data; `controller.close()` ends the stream.
 - Operators: `map`, `where`, `take`, `asyncMap`, `distinct`, `expand`.
 - `StreamBuilder` rebuilds a widget on each new event.
+- Benefits of the reactive style: the UI reacts to data instead of polling it, async sources (user input, network, database) compose with one set of operators, and listeners stay decoupled from producers.
 ? What is the difference between a single-subscription and a broadcast stream?
 ```dart
 Stream<int> countdown(int from) async* {
@@ -18854,6 +24683,46 @@ class SearchBloc extends Bloc<SearchEvent, List<Movie>> {
 | Test | `flutter test --coverage` | Behaviour regressions |
 | Build | `flutter build apk --release` | Compilation and config issues |
 
+###### CI Tools and Codemagic {p3}
+> Many services can run a Flutter pipeline: GitHub Actions and GitLab CI are general-purpose runners configured in YAML inside the repository; Codemagic and Bitrise are mobile-focused, with macOS machines, Xcode, code signing and store publishing built in. Codemagic was built around Flutter: you connect the repository, then either use the workflow editor or commit a `codemagic.yaml` that defines triggers, the Flutter version, scripts (get packages, analyze, test, build) and artifacts. Every push or pull request then runs the workflow on a fresh machine and reports the result back to the repository. The common mistake is choosing a tool without macOS runners and then discovering that iOS builds cannot run there.
+- GitHub Actions: workflows in `.github/workflows/*.yml`, `subosito/flutter-action` installs Flutter.
+- Codemagic: `codemagic.yaml` at the repository root, or the visual workflow editor.
+- Mobile-focused services manage signing certificates, keystores and provisioning profiles for you.
+- Trigger on push, pull request or tag; limit by branch patterns.
+- Store secrets in the service's encrypted environment groups, never in the repository.
+- Pick by needs: platforms, macOS minutes, signing support and price.
+| Tool | Config | Strength |
+| --- | --- | --- |
+| GitHub Actions | `.github/workflows/*.yml` | Built into GitHub, huge action marketplace |
+| Codemagic | `codemagic.yaml` | Flutter-first, macOS, signing and publishing |
+| Bitrise | `bitrise.yml` / editor | Mobile steps library |
+| GitLab CI | `.gitlab-ci.yml` | Integrated with GitLab |
+? Why do iOS builds limit which CI service you can use?
+```yaml
+# codemagic.yaml
+workflows:
+  flutter-ci:
+    name: Flutter CI
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+    triggering:
+      events: [push, pull_request]
+      branch_patterns:
+        - pattern: main
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Analyze
+        script: flutter analyze
+      - name: Test
+        script: flutter test --coverage
+      - name: Build APK
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+```
+
 ###### Pipeline Stages: Format, Analyze, Test, Build {p3}
 > Each stage answers a different question. Formatting makes diffs about logic instead of style; analysis applies the lints in `analysis_options.yaml` (for example `flutter_lints` or stricter rule sets); tests prove behaviour; the build proves the app still compiles and packages. Run them in order so cheap checks fail fast. In a GitHub Actions workflow with `subosito/flutter-action`, `flutter pub get` first restores dependencies, then each `run` step is one stage. The common mistake is running only tests and letting analysis rot until thousands of warnings pile up.
 - Run `flutter pub get` before everything else.
@@ -18944,6 +24813,44 @@ jobs:
         with:
           name: app-release
           path: build/app/outputs/flutter-apk/app-release.apk
+```
+
+###### Continuous Delivery to Testers and Stores {p3}
+> Continuous integration proves every change builds and passes tests; continuous delivery goes further and keeps the app always releasable by automatically signing and shipping builds. Typical delivery steps are: build a signed release, upload it to a tester channel (Firebase App Distribution, TestFlight or a Play internal track), and promote it to production when approved. Continuous deployment removes the final manual approval. Fastlane, Codemagic publishing or Play and App Store APIs handle the uploads, using signing keys and API credentials stored as CI secrets. The common mistake is automating builds but keeping a manual, undocumented release process on one developer's machine, which fails when that person is away.
+- CI: integrate and verify often. CD (delivery): every green build can be released with one approval.
+- Continuous deployment: green builds go to users automatically.
+- Trigger releases from tags such as `v1.4.2` so each release maps to a commit.
+- Increment the build number automatically in the pipeline.
+- Distribute to testers first, then promote to production tracks.
+- Keep keystores, certificates and store API keys in the CI secret store.
+| Stage | Output | Destination |
+| --- | --- | --- |
+| Integration | Tested commit | Main branch |
+| Delivery | Signed build | Testers, internal track |
+| Deployment | Release | Play Store, App Store |
+? What is the difference between continuous delivery and continuous deployment?
+```yaml
+# .github/workflows/release.yml
+name: release
+on:
+  push:
+    tags: ['v*']
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload.jks
+      - run: flutter build appbundle --release --build-number=${{ github.run_number }}
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          packageName: com.example.movies
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: internal
 ```
 
 ##### Flutter Performance {p3}
@@ -19105,6 +25012,47 @@ class TokenStore {
 }
 ```
 
+###### Encrypting a Local Database with SQLCipher {p3}
+> Encryption turns readable data (plaintext) into ciphertext that only the holder of a key can read. Symmetric encryption such as AES uses one key to encrypt and decrypt and suits data at rest; asymmetric encryption uses a public and private key pair and underpins HTTPS. A plain SQLite file can be copied from a rooted device or a backup and opened with any viewer, so a database holding personal data should be encrypted. SQLCipher is an SQLite build that encrypts the whole database file with AES-256; in Flutter, `sqflite_sqlcipher` exposes the same API as `sqflite` plus a `password`. The key itself must not be hard-coded: generate a random one on first launch and keep it in `flutter_secure_storage`. The common mistake is encrypting the database with a constant string in the source, which anyone can extract from the binary.
+- Symmetric (AES): one shared key, fast, used for files and databases.
+- Asymmetric (RSA, elliptic curve): key pair, used for key exchange and signatures.
+- Hashing (SHA-256) is one-way and is not encryption; use it for integrity checks.
+- `openDatabase(path, password: key, version: 1, onCreate: ...)` with `sqflite_sqlcipher`.
+- Generate the key with `Random.secure()` and store it in the Keychain or Keystore.
+- Migrating an existing plaintext database needs an explicit export into a new encrypted file.
+| Technique | Keys | Reversible | Typical use |
+| --- | --- | --- | --- |
+| Symmetric encryption | One secret key | Yes | Database, files |
+| Asymmetric encryption | Public and private pair | Yes | TLS, key exchange |
+| Hashing | None | No | Integrity, password storage on servers |
+? Why is the encryption key stored in secure storage rather than in the Dart code?
+```dart
+import 'dart:convert';
+import 'dart:math';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite_sqlcipher/sqflite.dart';
+
+const _storage = FlutterSecureStorage();
+
+Future<String> _dbKey() async {
+  final existing = await _storage.read(key: 'db_key');
+  if (existing != null) return existing;
+  final bytes = List<int>.generate(32, (_) => Random.secure().nextInt(256));
+  final key = base64UrlEncode(bytes);                 // random 256-bit key
+  await _storage.write(key: 'db_key', value: key);
+  return key;
+}
+
+Future<Database> openEncryptedDb() async => openDatabase(
+      p.join(await getDatabasesPath(), 'watchlist.db'),
+      password: await _dbKey(),
+      version: 1,
+      onCreate: (db, _) => db.execute(
+          'CREATE TABLE watchlist (id INTEGER PRIMARY KEY, title TEXT NOT NULL)'),
+    );
+```
+
 ###### HTTPS and Certificate Pinning {p3}
 > HTTPS encrypts traffic and verifies the server's certificate against trusted authorities. A man-in-the-middle attacker with a trusted fake certificate, for example a compromised or user-installed root, can still intercept it. Certificate pinning narrows trust: the app accepts only a specific certificate or public key, so a forged certificate is rejected even if the system trusts it. Pins expire when certificates rotate, so pin the public key hash, include a backup pin and plan updates, otherwise you can lock all users out.
 - Block cleartext HTTP: `usesCleartextTraffic=false` on Android, ATS on iOS.
@@ -19194,6 +25142,33 @@ Future<void> openPaymentScreen(BuildContext context) async {
 | Usage | Firebase Analytics |
 | Gradual release | Play staged rollout, TestFlight, phased release |
 | Config without release | Firebase Remote Config |
+
+###### Collecting User Feedback and Store Reviews {p3}
+> After release, users tell you what works through store ratings, reviews, support messages and in-app feedback. Make it easy and well-timed: the `in_app_review` package shows the native rating dialog without leaving the app, but the stores limit how often it appears and do not tell you whether it was shown, so request it after a positive moment (for example after the user completed a task several times), never on first launch or after an error. Offer an in-app feedback form or email link for detailed reports, and reply to store reviews, since a helpful reply often turns a one-star review around. Feed what you learn back into the backlog alongside analytics and crash data. The common mistake is prompting for a rating with a custom "Do you love the app?" gate that sends only happy users to the store, which store policies forbid.
+- `InAppReview.instance.requestReview()` shows the native prompt when allowed.
+- `openStoreListing()` sends users to the store page from a settings button.
+- Ask after a success moment, rarely, and never interrupt a task.
+- Collect detailed feedback in-app with device and app version attached.
+- Read and reply to reviews in Play Console and App Store Connect.
+- Combine feedback with analytics and crash reports to prioritise work.
+? Why should the rating prompt appear after a success moment rather than at launch?
+```dart
+import 'package:in_app_review/in_app_review.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> onMovieAddedToWatchlist() async {
+  final prefs = await SharedPreferences.getInstance();
+  final count = (prefs.getInt('watchlist_adds') ?? 0) + 1;
+  await prefs.setInt('watchlist_adds', count);
+
+  final review = InAppReview.instance;
+  final asked = prefs.getBool('review_asked') ?? false;
+  if (count >= 5 && !asked && await review.isAvailable()) {
+    await review.requestReview();                 // the OS decides whether to show it
+    await prefs.setBool('review_asked', true);
+  }
+}
+```
 
 ###### Crash Reporting and Analytics {p3}
 > Crash reporting tools such as Firebase Crashlytics and Sentry capture uncaught errors with stack traces, device details and breadcrumbs, grouped into issues you can prioritize. In Flutter you must route framework errors and async errors to the reporter by setting `FlutterError.onError` and `PlatformDispatcher.instance.onError`. Analytics adds event tracking so you see which features are used. Upload the obfuscation symbols so traces are readable, and avoid sending personal data.

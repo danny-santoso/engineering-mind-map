@@ -50,6 +50,8 @@ Plan -> Code -> Build -> Test -> Release -> Deploy -> Operate -> Monitor
 - Misaligned goals lead to blame instead of learning.
 - Long feedback loops mean bugs are found weeks after they were written.
 - Shared on-call makes developers feel the cost of fragile code.
+- Benefits of adopting DevOps: faster time to market, higher release quality, quicker recovery from failures and less stressful releases for the team.
+- Automation also lowers cost, because people stop spending hours on repetitive manual deployments and firefighting.
 | Aspect | Siloed model | DevOps model |
 | --- | --- | --- |
 | Ownership | Dev builds, Ops runs | Team builds and runs |
@@ -343,6 +345,52 @@ groups:
 | Scale | Templates, training, platform | Repeatable practice |
 | Sustain | Review metrics, retrospectives | Continuous improvement |
 
+###### Case Study: Amazon's DevOps Transformation {p1}
+> In the early 2000s Amazon's retail site ran as one large monolithic application. Hundreds of developers changed the same codebase, every release needed heavy coordination, and a single bad change could hold up everyone. Amazon responded by changing its architecture and its organisation together: teams were required to expose their data and functions only through service interfaces, the monolith was split into many independent services, and each small team owned its service end to end, captured in CTO Werner Vogels' phrase "you build it, you run it". Amazon then built internal tooling, including a deployment system called Apollo, so any team could release on its own. By 2011 Amazon reported deploying to production on average every few seconds on weekdays, and the same internal infrastructure skills grew into Amazon Web Services.
+- Starting point: a tightly coupled monolith, slow coordinated releases and teams waiting on each other.
+- Service interfaces became the only way teams could use each other's data, which forced clear boundaries.
+- "Two-pizza teams" kept each team small enough to move fast and own one service fully.
+- Ownership included operations: the team that wrote the service was paged when it failed.
+- Automated deployment tooling turned releases from events into routine, frequent, small changes.
+- The transformation took years and was driven from the top, not by buying a tool.
+| Before | After |
+| --- | --- |
+| One monolithic codebase | Many independent services |
+| Releases coordinated across teams | Each team deploys on its own |
+| Separate operations group | Teams run what they build |
+| Manual, infrequent deployments | Automated, many deployments a day |
+? Why did Amazon change its team structure at the same time as its architecture?
+```text
+Early 2000s   monolith, coordinated releases, long lead times
+~2002         rule: teams talk only through service interfaces (APIs)
+mid 2000s     services owned by small teams, "you build it, you run it"
+2006          the internal infrastructure know-how becomes AWS
+2011          reported average of one production deployment every few seconds
+```
+
+###### Lessons from Amazon's Transformation {p1}
+> The most useful lesson from Amazon is that architecture, team structure and culture must change together. Small, autonomous teams with clear ownership can only move independently if the system is split along the same lines, which is Conway's law in action. Automation made frequent releases safe, and frequent releases made each change smaller and easier to fix. The common mistake is copying the visible outcome, such as microservices or thousands of deployments a day, without the ownership, tooling and years of gradual change behind it. Most organisations should take the principles and apply them at their own scale.
+- Align team boundaries with system boundaries so teams do not block each other.
+- Give teams full ownership, including running their service in production.
+- Treat interfaces between teams as contracts that can evolve without coordination.
+- Invest in shared, self-service tooling so every team benefits from automation.
+- Small, frequent deployments reduce the risk and impact of each change.
+- Leadership commitment and patience matter more than any single tool.
+| Lesson | How a smaller company can apply it |
+| --- | --- |
+| Ownership | Each service has one owning team and on-call rotation |
+| Clear interfaces | Versioned APIs between team-owned components |
+| Automation | One pipeline template reused by all teams |
+| Small batches | Merge and deploy small changes daily |
+? Which Amazon practice would you apply first in a team of ten developers, and why?
+```text
+Apply the lessons at your own scale (example plan for one team)
+1. Name an owner and an on-call rotation for each service
+2. Put the build, tests and deployment into one automated pipeline
+3. Release small changes at least weekly, then daily
+4. Track deployment frequency and failure rate before and after
+```
+
 ###### A Typical Adoption Journey {p1}
 > Successful adoptions rarely start with a big-bang reorganization. A team picks a painful, visible problem, such as a monthly manual release that regularly fails, and applies DevOps practices to it: version everything, automate the build and tests, then automate deployment. They record baseline numbers first, so improvements are provable. Once the pilot shows results, other teams adopt the same practices by choice, supported by shared templates and a champions network. The usual mistake is mandating tools across the company before one team has shown the practices actually work.
 - Pick a pilot with real pain and a supportive team.
@@ -444,6 +492,44 @@ Star:                   Full mesh (4 nodes, 6 links):
 ip route                 # shows "default via 192.168.1.1 dev eth0"
 ip neigh                 # ARP table: IP to MAC of neighbours on this LAN
 arp -a                   # same idea on macOS and Windows
+```
+
+###### A Short History of the Internet {p1}
+> The Internet grew out of ARPANET, a US research network that first linked four university computers in 1969. It proved that **packet switching**, cutting data into small packets that are routed independently, suits computer traffic better than reserving a dedicated circuit as a phone call does. In 1983 ARPANET switched to the **TCP/IP** protocols, which let separate networks interconnect into one "network of networks", and DNS soon replaced a single shared hosts file. In 1989 to 1991 Tim Berners-Lee at CERN created the World Wide Web (HTTP, HTML and URLs) on top of it, and in the 1990s commercial providers took over the backbone. A common confusion is treating the Web and the Internet as the same thing: the Web is one application that runs over the Internet.
+- Packet switching shares links efficiently and routes around failed links, unlike circuit switching.
+- TCP/IP was open and independent of any hardware vendor, which let it spread everywhere.
+- Internet standards are published as RFCs by the IETF; anyone can read and implement them.
+- Email and file transfer existed before the Web; the Web made the Internet usable for the public.
+- IPv4 was designed in 1981, when 4.3 billion addresses looked like plenty.
+- Mobile, cloud and IoT growth drove today's scale and the move to IPv6.
+| Year | Milestone |
+| --- | --- |
+| 1969 | ARPANET connects its first four nodes |
+| 1974 | Cerf and Kahn publish the TCP/IP design |
+| 1983 | ARPANET adopts TCP/IP; DNS is introduced |
+| 1991 | The World Wide Web becomes public |
+| 1995 | Commercial backbones replace the government-funded NSFNET |
+? Why is the World Wide Web not the same thing as the Internet?
+```text
+Circuit switching (phone):   A ========= reserved path ========= B
+
+Packet switching (Internet): A -> [p1] -> R1 -> R3 -> B
+                             A -> [p2] -> R2 -> R3 -> B   (packets may take different paths)
+```
+
+###### How the Internet Works {p1}
+> The Internet is tens of thousands of independent networks, called **autonomous systems** (ISPs, cloud providers, universities, large companies), that agree to exchange traffic. Your device sends packets to its home router, which passes them to your ISP. Each router looks only at the destination IP address and forwards the packet one hop closer, and between autonomous systems the **BGP** protocol announces which address ranges each network can reach. ISPs connect through paid transit and free peering at Internet exchange points, and undersea cables carry traffic between continents. Before any of this, DNS turns the name you typed into an IP address. The usual misconception is that a central computer runs the Internet; there is none, only cooperating networks.
+- Opening a web page: DNS lookup, TCP (and TLS) handshake, HTTP request, response, then rendering.
+- Routers forward hop by hop; no single router knows the full path.
+- Each autonomous system has a number (ASN) and announces its address prefixes with BGP.
+- Large networks reach each other through peering; smaller ISPs buy transit from them.
+- Content delivery networks keep copies of content close to users to cut latency.
+- `traceroute` reveals the hops, and often the networks, a packet crosses.
+```bash
+dig +short example.com                     # 1. name to IP address
+traceroute -n example.com                  # 2. routers on the path, hop by hop
+curl -sv https://example.com -o /dev/null 2>&1 | grep -E "Connected|SSL connection|HTTP/"   # 3. TCP, TLS, HTTP
+whois -h whois.radb.net 8.8.8.8 | grep -i origin   # which autonomous system announces this address
 ```
 
 ###### Bandwidth, Latency and Throughput {p1}
@@ -551,6 +637,7 @@ ss -tan | head                    # list TCP connections and states
 - `169.254.x.x` means the host could not reach a DHCP server.
 - Broadcast `255.255.255.255` or the last address of a subnet reaches all hosts on that segment.
 - Public addresses are allocated by regional registries and are globally unique.
+- Other reserved blocks: `0.0.0.0/8` (this network), `100.64.0.0/10` (carrier-grade NAT), `224.0.0.0/4` (multicast), `240.0.0.0/4` (reserved for future use) and `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` for documentation examples.
 ```python
 import ipaddress
 
@@ -637,6 +724,8 @@ curl -4 https://ifconfig.me    # your public IPv4 as seen after NAT
 - Negative answers (NXDOMAIN) are cached too.
 - Local caches exist in the browser, the OS and the resolver, so changes take time to appear.
 - `/etc/hosts` is checked before DNS on most systems.
+- Anatomy of a domain name: in `blog.example.com` the label `blog` is a subdomain, `example` is the second-level domain you register and `com` is the top-level domain (TLD); TLDs are generic (`.com`, `.org`) or country-code (`.id`, `.sg`).
+- A fully qualified domain name (FQDN) ends with the root dot, as in `blog.example.com.`; each label is at most 63 characters.
 ```bash
 dig +trace www.example.com
 # .                  NS  a.root-servers.net. ...
@@ -720,6 +809,8 @@ nmap -sT -p 1-1024 192.168.1.10
 - Log denied traffic; it shows scans and misconfigurations.
 - Host firewalls (ufw, nftables) complement network firewalls.
 - Review rules regularly and remove ones nobody can justify.
+- `ufw` is a front end to iptables or nftables; raw `iptables` rules sit in chains (`INPUT`, `OUTPUT`, `FORWARD`): allow established traffic and needed ports (`iptables -A INPUT -p tcp --dport 22 -j ACCEPT`), then set `iptables -P INPUT DROP`.
+- Hardening goes beyond the firewall: remove unused services, patch regularly, use SSH keys instead of passwords and change default credentials on network devices.
 ```bash
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
@@ -762,6 +853,7 @@ ssh -L 5432:db.internal:5432 alice@bastion.example.com   # tunnel to a private D
 - AWS reserves 5 addresses in every subnet.
 - Plan CIDRs so that VPCs you may later peer do not overlap.
 - VPC endpoints reach AWS services such as S3 without going over the Internet.
+- Network virtualisation runs many isolated logical networks on shared physical hardware; software, not cabling, defines the subnets, routes and firewalls, which is what makes a VPC possible.
 | Component | Purpose |
 | --- | --- |
 | VPC | Isolated address space |
@@ -778,6 +870,26 @@ aws ec2 attach-internet-gateway --internet-gateway-id "$IGW" --vpc-id "$VPC"
 RT=$(aws ec2 create-route-table --vpc-id "$VPC" --query RouteTable.RouteTableId --output text)
 aws ec2 create-route --route-table-id "$RT" --destination-cidr-block 0.0.0.0/0 --gateway-id "$IGW"
 aws ec2 associate-route-table --route-table-id "$RT" --subnet-id "$SUBNET"   # now the subnet is public
+```
+
+###### Running a Web Server on Amazon EC2 {p1}
+> An EC2 instance is a virtual server. You pick an AMI (the operating system image), an instance type (CPU and memory), a subnet, a key pair for SSH and one or more security groups. To serve a website, launch it in a public subnet with a public or Elastic IP, connect over SSH, install a web server such as Nginx and allow port 80 (and 443) in the security group. A user data script can do the installation automatically at first boot, which makes instances reproducible. The classic mistake is a working Nginx that nobody can reach because the security group or route table does not allow the traffic.
+- An AMI defines the OS; the instance type (`t3.micro`, `m6i.large`) defines size and cost.
+- A public IP changes when the instance stops; an Elastic IP stays fixed.
+- Keep the private key file safe and `chmod 400` it, or SSH refuses to use it.
+- User data runs once as root at first boot, ideal for installing packages.
+- Check reachability layer by layer: instance running, route table, security group, service listening.
+- Stop or terminate unused instances so they do not keep costing money.
+? Nginx answers on the instance itself but not from your laptop. What two AWS settings do you check first?
+```bash
+aws ec2 run-instances --image-id ami-0abc1234 --instance-type t3.micro \
+  --subnet-id subnet-0a --security-group-ids sg-0web --key-name my-key \
+  --associate-public-ip-address \
+  --user-data '#!/bin/bash
+apt-get update && apt-get install -y nginx && systemctl enable --now nginx'
+chmod 400 my-key.pem
+ssh -i my-key.pem ubuntu@203.0.113.10      # connect to the instance
+curl -I http://203.0.113.10                 # expect HTTP/1.1 200 OK from nginx
 ```
 
 ###### Security Groups and Network ACLs {p1}
@@ -803,6 +915,39 @@ aws ec2 authorize-security-group-ingress --group-id sg-0db \
   --protocol tcp --port 5432 --source-group sg-0web    # only the web tier may connect
 ```
 
+###### Reverse Proxy and Access Limits with Nginx {p1}
+> A **reverse proxy** sits in front of one or more application servers and receives every client request on their behalf. Nginx on an EC2 instance can listen on port 80 and forward requests to an app on `127.0.0.1:3000`, so the app itself is never exposed directly. Because all traffic passes through the proxy, it is the natural place for TLS, caching, compression and access control: limiting the request rate per client to blunt brute-force and flood attacks, or allowing an admin path only from certain IP addresses. A forward proxy is the opposite: it acts on behalf of clients going out to the Internet.
+- Keep the application port closed in the security group; only the proxy port should be public.
+- `proxy_set_header` passes the original host and client IP to the backend.
+- `limit_req_zone` defines a rate per client IP; `limit_req` applies it with a burst allowance.
+- Clients over the limit get HTTP 503 by default; `limit_req_status 429` is clearer.
+- `allow` and `deny` restrict a location to certain IP addresses.
+- Test the configuration with `nginx -t` before `systemctl reload nginx`.
+```nginx
+# /etc/nginx/conf.d/app.conf (included inside the http block)
+limit_req_zone $binary_remote_addr zone=perip:10m rate=10r/s;
+
+server {
+    listen 80;
+    server_name app.example.com;
+
+    location / {
+        limit_req zone=perip burst=20 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    location /admin {
+        allow 203.0.113.0/24;   # office network only
+        deny all;
+        proxy_pass http://127.0.0.1:3000;
+    }
+}
+```
+
 ###### Route 53 and Elastic Load Balancing {p1}
 > **Route 53** is AWS's DNS service. A hosted zone holds your records, and alias records point a name (even the zone apex) at AWS resources such as a load balancer, with health checks and routing policies like weighted, latency-based and failover. **Elastic Load Balancing** spreads incoming traffic over healthy targets in several Availability Zones. The Application Load Balancer works at layer 7 and routes by host and path, while the Network Load Balancer works at layer 4 for high throughput and static IPs.
 - A load balancer checks target health and stops sending traffic to failed targets.
@@ -811,6 +956,7 @@ aws ec2 authorize-security-group-ingress --group-id sg-0db \
 - Cross-zone balancing spreads load evenly between Availability Zones.
 - Failover routing in Route 53 switches DNS to a standby when health checks fail.
 - Low TTLs on records speed up failover but increase query volume.
+- A subdomain such as `api.example.com` is just another record in the hosted zone: an A record to an instance's Elastic IP or an alias to a load balancer; delegate it with NS records only when another zone should manage it.
 | Load balancer | Layer | Best for |
 | --- | --- | --- |
 | Application (ALB) | 7 | HTTP and HTTPS, path and host routing |
@@ -825,6 +971,28 @@ aws route53 change-resource-record-sets --hosted-zone-id Z0123456789 --change-ba
     "AliasTarget": {"HostedZoneId": "Z1LMS91P8CMLE5",
       "DNSName": "web-alb-123.ap-southeast-1.elb.amazonaws.com",
       "EvaluateTargetHealth": true}}}]}'
+```
+
+###### HTTPS and Encryption on AWS {p1}
+> AWS encrypts data in two places. **In transit**, HTTPS protects traffic between users and your service: AWS Certificate Manager (ACM) issues free, automatically renewed certificates for load balancers, CloudFront and API Gateway, while on a single EC2 instance you usually install a certificate yourself, typically from Let's Encrypt with Certbot, which proves you control the domain, edits the Nginx configuration and renews the certificate on a timer. **At rest**, services such as EBS, S3 and RDS encrypt stored data with keys managed by AWS KMS. A certificate is issued for a name, so the domain's DNS record must already point at the server before validation can succeed.
+- ACM certificates attach to integrated services such as an ALB listener and renew without any work.
+- Certbot's HTTP-01 challenge needs port 80 open and the domain resolving to the instance.
+- Redirect HTTP to HTTPS and add HSTS once HTTPS works.
+- Allow port 443 in the security group.
+- KMS key policies decide who may decrypt data, and every key use is logged in CloudTrail.
+- Turn on default encryption for new EBS volumes and S3 buckets.
+| Need | AWS option |
+| --- | --- |
+| HTTPS on a load balancer | ACM certificate on the ALB listener |
+| HTTPS on one EC2 instance | Let's Encrypt certificate via Certbot |
+| Encrypted disks | EBS encryption with KMS |
+| Encrypted objects | S3 default encryption (SSE-S3 or SSE-KMS) |
+? Why must the DNS record point at the instance before Certbot can issue a certificate?
+```bash
+sudo apt-get install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d app.example.com --redirect   # obtain the certificate, edit nginx, force HTTPS
+sudo certbot renew --dry-run                          # check that automatic renewal works
+curl -I https://app.example.com                       # expect a 200 response over TLS
 ```
 
 #### Becoming a Linux System Administrator {p2} {#course-becoming-a-linux-system-administrator}
@@ -853,6 +1021,8 @@ aws route53 change-resource-record-sets --hosted-zone-id Z0123456789 --change-ba
 - The kernel version and the distribution version are separate things.
 - Containers share the host kernel, so a container cannot run a different kernel.
 - PID 1 is the init process, which starts everything else.
+- An operating system manages the hardware (CPU, memory, disks, network) and gives programs shared services such as files, processes and networking; Linux, Windows and macOS all do this job.
+- Linux architecture in layers: hardware, then the kernel, then system libraries such as glibc, then the shell and utilities, with user applications on top.
 | Distribution family | Package manager | Typical use |
 | --- | --- | --- |
 | Debian, Ubuntu | `apt`, `.deb` | Servers, desktops, containers |
@@ -899,6 +1069,8 @@ sudo apt install unattended-upgrades   # automatic security patches
 - Minimal base images (Alpine, Debian slim) shrink attack surface for containers.
 - Check the end-of-life date of any release before building on it.
 - Permissive licences (MIT, Apache 2.0) differ from copyleft (GPL): know which applies to your dependencies.
+- Linux began in 1991 when Linus Torvalds released his kernel; combined with the GNU project's tools it became a complete free operating system, often called GNU/Linux.
+- Advantages of Linux: no licence cost, a strong permission and security model, stability for long uptimes, full control and customisation, and a large community with extensive documentation.
 | Need | Good choice | Why |
 | --- | --- | --- |
 | General-purpose server | Ubuntu LTS or Debian stable | Wide support, large community |
@@ -927,6 +1099,7 @@ apt list --upgradable 2>/dev/null | head -3
 - `file` identifies a file type and `stat` shows metadata and timestamps.
 - `wc -l` counts lines and `diff` compares two files.
 - Globs are expanded by the shell, not by the command, so quote patterns you want passed literally.
+- The terminal is the window that displays text; the shell (bash, zsh, sh) is the program inside it that reads and runs your commands, and `echo "$SHELL"` shows your login shell.
 ```bash
 pwd                          # /home/alice
 cd /var/log && ls -lah       # long listing with hidden files
@@ -1025,6 +1198,31 @@ df -h /data
 du -sh /var/* 2>/dev/null | sort -h | tail -5
 ```
 
+###### Managing Directories and Files {p2}
+> Day-to-day administration means creating, copying, moving and deleting files and directories. `mkdir -p` creates a directory and any missing parents, `touch` creates an empty file or updates its timestamp, `cp` copies, `mv` moves or renames, and `rm` deletes. There is no recycle bin on the command line: `rm -rf` deletes instantly and recursively, so a mistyped path, or an empty variable in `rm -rf "$dir/"`, can wipe the wrong tree. Copy directories with `cp -r`, or `cp -a` to keep owners, permissions and timestamps.
+- `mkdir -p /srv/app/{logs,data}` creates several directories at once with brace expansion.
+- `cp -i`, `mv -i` and `rm -i` ask before overwriting or deleting.
+- `mv` within one filesystem is an instant rename; across filesystems it copies and then deletes.
+- `rmdir` removes only empty directories, a safe alternative to `rm -r`.
+- `tree` or `find dir -maxdepth 2` shows a directory structure.
+- Hidden files start with a dot and are skipped by `*` globs.
+| Task | Command |
+| --- | --- |
+| Create a directory tree | `mkdir -p a/b/c` |
+| Create an empty file | `touch notes.txt` |
+| Copy a directory, keeping attributes | `cp -a src/ backup/` |
+| Rename or move | `mv old.txt new.txt` |
+| Delete a directory tree | `rm -r dir` |
+? Why is `rm -rf "$dir/"` dangerous in a script, and how does `"${dir:?}"` help?
+```bash
+mkdir -p ~/project/{src,docs,tmp}
+touch ~/project/src/app.sh
+cp -a ~/project ~/project.bak            # copy with permissions and timestamps
+mv ~/project/docs ~/project/manual       # rename a directory
+rm -ri ~/project/tmp                     # interactive recursive delete
+ls -R ~/project
+```
+
 ###### Users, Groups and File Permissions {p2}
 > Every file has an owner, a group and three permission sets: user, group and other, each with read (4), write (2) and execute (1). `chmod 750` means owner `rwx`, group `r-x` and others nothing. For directories, read lets you list names, write lets you create or delete entries, and execute lets you enter the directory. Identities live in `/etc/passwd` and `/etc/group`, and password hashes in `/etc/shadow`, which only root can read. Use groups to share access rather than opening files to everyone.
 - Symbolic mode is clearer for small changes: `chmod g+w file`, `chmod -x file`.
@@ -1074,6 +1272,29 @@ cat c.txt                       # error: dangling symlink
 ln -sfn /opt/app/releases/42 /opt/app/current   # atomic release switch
 ```
 
+###### File Archiving and Compression {p2}
+> Archiving bundles many files into one and compression makes it smaller; on Linux these are separate steps that `tar` combines. `tar -czf backup.tar.gz dir/` creates (`c`) a gzip-compressed (`z`) archive file (`f`), `tar -tzf` lists it and `tar -xzf` extracts it. `gzip`, `bzip2` and `xz` trade speed for compression ratio, while `zip` both archives and compresses and is handy for sharing with Windows users. Archives keep paths, permissions and ownership, which makes `tar` the standard for backups and for moving directories between machines. Always list an archive before extracting it so you know where the files will land.
+- Mnemonic: `c` create, `x` extract, `t` list, `v` verbose, `f` file name follows.
+- `-C dir` changes directory first, so you control where files go.
+- `gzip file` replaces the file with `file.gz`; `gunzip` or `gzip -d` reverses it, and `-k` keeps the original.
+- `xz` (`-J` in tar) compresses best but slowest; `gzip` is fast and the most common.
+- `--exclude='*.log'` skips files you do not want; put it before the paths.
+- Use `sha256sum` to verify an archive after copying it.
+| Format | Create | Extract |
+| --- | --- | --- |
+| `.tar.gz` | `tar -czf a.tar.gz dir` | `tar -xzf a.tar.gz` |
+| `.tar.xz` | `tar -cJf a.tar.xz dir` | `tar -xJf a.tar.xz` |
+| `.gz` | `gzip file` | `gunzip file.gz` |
+| `.zip` | `zip -r a.zip dir` | `unzip a.zip` |
+```bash
+sudo tar -czvf etc-backup.tar.gz --exclude='etc/ssl/private' -C / etc
+tar -tzf etc-backup.tar.gz | head          # look before extracting
+mkdir -p /tmp/restore && tar -xzf etc-backup.tar.gz -C /tmp/restore
+gzip -k big.log && ls -lh big.log big.log.gz
+zip -r site.zip /var/www/html && unzip -l site.zip
+sha256sum etc-backup.tar.gz
+```
+
 ##### Shell Scripting {p2}
 > A shell script automates command sequences with variables, conditions, loops and functions. Writing it defensively avoids silent failures that otherwise corrupt data or leave systems half-configured. Bash is best for gluing commands together; when logic grows complex, move to a language such as Python.
 - Start with a shebang `#!/usr/bin/env bash` and make the file executable.
@@ -1090,6 +1311,8 @@ ln -sfn /opt/app/releases/42 /opt/app/current   # atomic release switch
 - Arithmetic uses `$(( a + b ))`.
 - Use `readonly` for constants and `local` for function variables.
 - Backticks are legacy; use `$( )`, which nests cleanly.
+- Bash has no real data types: every value is a string, and the context decides whether it is used as text or as a number.
+- `declare -i n` makes an integer variable, `declare -a` an indexed array and `declare -A` an associative array (a key to value map), for example `declare -A port=([web]=80 [db]=5432)` and `"${port[db]}"`.
 ```bash
 name="Story App"
 echo "$name"            # Story App
@@ -1133,6 +1356,38 @@ while IFS= read -r line; do
   [[ -z "$line" || "$line" == \#* ]] && continue   # skip blanks and comments
   echo "host: $line"
 done < hosts.txt
+```
+
+###### Input and Output in Scripts {p2}
+> Scripts receive input in three ways: command-line arguments (`$1`, `"$@"`, `$#`), standard input or interactive prompts read with `read`, and environment variables. They produce output on stdout for results and stderr for messages. `read -r -p "Name: " name` prompts and stores a line, `read -s` hides a password as it is typed, and `printf` gives precise formatting where `echo` behaves differently across shells. A here-document (`<<EOF`) feeds multi-line text, such as a configuration file, into a command. The usual mistake is mixing progress messages into stdout, which breaks anyone piping the script's output.
+- `$#` is the number of arguments, `$0` the script name and `"$@"` all arguments with spacing preserved.
+- `read -r` keeps backslashes literal; `-t 10` gives up after ten seconds.
+- `printf '%-10s %5d\n' "$name" "$count"` aligns columns.
+- `<<'EOF'` with quotes disables variable expansion inside the here-document.
+- `getopts` parses short options such as `-v` and `-o file`.
+- `[[ -t 0 ]]` tells whether input comes from a terminal or a pipe.
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() { echo "usage: $0 [-v] <name>" >&2; exit 1; }
+verbose=0
+while getopts "v" opt; do
+  case "$opt" in v) verbose=1 ;; *) usage ;; esac
+done
+shift $((OPTIND - 1))
+[[ $# -ge 1 ]] || usage
+name="$1"
+
+read -r -p "Port for $name [8080]: " port
+port="${port:-8080}"
+if (( verbose )); then echo "writing config" >&2; fi
+
+cat > "/tmp/$name.conf" <<EOF
+name=$name
+port=$port
+EOF
+printf '%-8s %s\n' "service:" "$name" "port:" "$port"
 ```
 
 ###### Robust Scripts: Exit Codes, Strict Mode and trap {p2}
@@ -1228,6 +1483,56 @@ ReadWritePaths=/var/lib/myapp
 WantedBy=multi-user.target
 ```
 
+###### Network Services and the SSH Server {p2}
+> A network service is a daemon that listens on a port and answers clients: `sshd` for remote shells, Nginx or Apache for the web, `named` or `unbound` for DNS, `chronyd` for time and Postfix for mail. Each is installed as a package, configured under `/etc`, managed by systemd and reachable only if the firewall allows its port. The most important one on any server is OpenSSH: install `openssh-server`, then harden `/etc/ssh/sshd_config` so only key authentication is allowed and root cannot log in. Always validate the configuration and keep your current session open while testing, or a typo can lock you out.
+- `ss -tulpn` lists listening sockets and the process behind each port.
+- Bind internal services to `127.0.0.1` or a private address, not `0.0.0.0`.
+- `ssh-keygen -t ed25519` creates a key pair; `ssh-copy-id` installs the public key on the server.
+- `sshd -t` checks the configuration syntax before a reload.
+- Allow the port in the host firewall, for example `ufw allow OpenSSH`.
+- `AllowUsers` or `AllowGroups` limits who may log in over SSH.
+| Service | Default port | Common daemon |
+| --- | --- | --- |
+| SSH | 22/tcp | `sshd` |
+| HTTP, HTTPS | 80 and 443/tcp | `nginx`, `apache2` |
+| DNS | 53/udp and tcp | `named`, `unbound` |
+| NTP | 123/udp | `chronyd` |
+| SMTP | 25/tcp | `postfix` |
+```bash
+sudo apt install -y openssh-server
+sudo systemctl enable --now ssh
+ssh-keygen -t ed25519 -C "alice@laptop"          # on your laptop
+ssh-copy-id alice@203.0.113.10                   # install the public key
+# on the server, in /etc/ssh/sshd_config:
+#   PasswordAuthentication no
+#   PermitRootLogin no
+sudo sshd -t && sudo systemctl reload ssh        # validate, then apply
+sudo ss -tlpn | grep ':22'
+```
+
+###### Encryption and Decryption with GPG and OpenSSL {p2}
+> Encryption turns readable data into ciphertext that only a key holder can turn back. **Symmetric** encryption uses one shared secret in both directions and is fast, which suits files and backups. **Asymmetric** encryption uses a key pair: anyone can encrypt with the public key, only the private key decrypts, and the private key can also sign data to prove who produced it. On Linux, GnuPG (`gpg`) handles both modes for files and email, and `openssl` covers certificates and general-purpose ciphers. Hashing with `sha256sum` is different: it is one-way and only proves integrity. The usual mistake is encrypting data well and then storing the key or passphrase right next to it.
+- `gpg -c file` encrypts with a passphrase (symmetric).
+- `gpg --encrypt --recipient alice@example.com file` encrypts for someone's public key.
+- `gpg --sign` and `gpg --verify` prove where a file or package came from.
+- Package managers verify repository signatures with GPG keys before installing.
+- Keep private keys at mode 600 and back them up separately from the data.
+- With `openssl enc`, always add `-pbkdf2` for a strong key derivation from the passphrase.
+| Kind | Keys | Typical use |
+| --- | --- | --- |
+| Symmetric | One shared secret | Encrypting backups and files |
+| Asymmetric | Public and private pair | Sharing secrets, signatures, TLS, SSH |
+| Hashing | No key, one-way | Checking the integrity of downloads |
+```bash
+gpg -c --cipher-algo AES256 secrets.txt          # creates secrets.txt.gpg
+gpg -d secrets.txt.gpg > secrets.txt             # decrypt with the passphrase
+gpg --full-generate-key                          # create a key pair
+gpg --encrypt --recipient alice@example.com report.pdf
+openssl enc -aes-256-cbc -pbkdf2 -salt -in db.sql -out db.sql.enc
+openssl enc -d -aes-256-cbc -pbkdf2 -in db.sql.enc -out db.sql
+sha256sum db.sql                                 # integrity, not secrecy
+```
+
 ###### Logs with journalctl and Timers {p2}
 > systemd collects the output of every service, plus kernel messages, into a structured binary journal. `journalctl -u myapp` shows one service, `-f` follows live, `--since` and `-p err` filter by time and priority, and `-b` limits to the current boot (`-b -1` is the previous one). The journal can be persistent if `/var/log/journal` exists, and its size is capped by `SystemMaxUse`. **Timers** are systemd's alternative to cron: a `.timer` unit activates a matching `.service`, logs its output in the journal and can catch up on runs missed while the machine was off.
 - `journalctl -k` shows kernel messages (like `dmesg`).
@@ -1259,6 +1564,31 @@ systemctl list-timers
 - Schedule recurring jobs with `cron` (or systemd timers).
 - Keep packages patched; rotate logs with `logrotate`.
 - Test that backups can actually be restored.
+
+###### Device I/O and Network Interface Management {p2}
+> Linux represents hardware as device files under `/dev`: disks appear as `/dev/sda` or `/dev/nvme0n1`, partitions as `/dev/sda1`, and the kernel reports devices in `/sys` and `dmesg`. Block devices move data in blocks (disks), while character devices move it byte by byte (terminals, `/dev/null`). For networking, `ip` from iproute2 replaces the old `ifconfig`: `ip link` shows interfaces and their state, `ip addr` the addresses and `ip route` the routing table. Changes made with `ip` are temporary; persistent configuration belongs to netplan (Ubuntu), NetworkManager (`nmcli`) or systemd-networkd. A frequent mistake is fixing the network with `ip` commands and losing the fix at the next reboot.
+- `lsblk` and `fdisk -l` list disks; `lsusb` and `lspci` list attached hardware.
+- `iostat -x 1` shows per-device utilisation and wait times; `iotop` shows which process does the I/O.
+- `ip -s link` shows packet, error and drop counters per interface.
+- `sudo ip link set eth1 down` and `up` toggle an interface.
+- `nmcli device status` and `nmcli connection show` manage NetworkManager setups.
+- `ethtool eth0` shows link speed and duplex.
+| Task | Command |
+| --- | --- |
+| List block devices | `lsblk` |
+| Disk I/O statistics | `iostat -x 1` |
+| Interfaces and state | `ip link` |
+| Addresses | `ip addr` |
+| Routes | `ip route` |
+```bash
+lsblk -o NAME,SIZE,TYPE,MOUNTPOINT
+iostat -x 1 3                                  # three one-second samples
+ip -br addr                                    # brief view of interfaces and IPs
+sudo ip addr add 192.168.50.10/24 dev eth1     # temporary address
+sudo ip link set eth1 up
+ip route get 1.1.1.1                           # which interface and gateway are used
+sudo netplan apply                             # persistent: after editing /etc/netplan/*.yaml
+```
 
 ###### Monitoring Processes and Resources {p2}
 > Start with the four resources: CPU, memory, disk and network. `top` and `htop` show processes sorted by CPU or memory, and the **load average** (1, 5, 15 minutes) counts processes running or waiting, so compare it with the number of cores. `free -h` shows memory, where "available" matters more than "free" because Linux uses spare RAM for cache. `iostat` and `vmstat` reveal disk waits and swapping, and `ss -tulpn` shows listening sockets and who owns them. Signals manage processes: `SIGTERM` asks politely and `SIGKILL` cannot be caught.
@@ -1293,6 +1623,8 @@ journalctl -k | grep -i "out of memory"
 - Use `useradd --system --shell /usr/sbin/nologin` for daemons.
 - Review `/var/log/auth.log` or `journalctl -u ssh` for failed logins.
 - `fail2ban` blocks repeated failed logins.
+- Three kinds of accounts: **root** (UID 0, unlimited power), **system users** (low UIDs, usually below 1000, such as `www-data`, that run services) and **regular users** (UID 1000 and above) for people.
+- `/etc/passwd` lists accounts, `/etc/shadow` holds password hashes and `/etc/group` holds groups; `getent passwd deploy` reads an entry safely.
 ```bash
 sudo useradd -m -s /bin/bash deploy
 sudo usermod -aG sudo deploy           # -a is essential: append, do not replace
@@ -1312,6 +1644,8 @@ sudo systemctl reload ssh
 - Cron uses the system time zone; servers are often set to UTC.
 - `logrotate -d` does a dry run of a configuration.
 - Applications must reopen log files after rotation (`copytruncate` or a postrotate signal).
+- Classic text logs live in `/var/log`: `syslog` or `messages` for the system, `auth.log` for logins, and `nginx/access.log` and `nginx/error.log` for a web server; rsyslog writes them alongside the journal.
+- Cron, timers and scripts are the first step of automation; across many servers, configuration management tools such as Ansible apply the same desired state everywhere.
 ```bash
 crontab -e
 # m h dom mon dow  command
@@ -1369,6 +1703,8 @@ sudo apt update && sudo apt -y upgrade
 - Paravirtual drivers (virtio) greatly improve disk and network performance.
 - A VM boots in seconds to minutes; a container starts in milliseconds.
 - Live migration moves a running VM between hosts.
+- Firecracker is a minimal KVM-based virtual machine monitor that boots microVMs in a fraction of a second with a tiny device model, giving VM isolation at close to container speed (it powers AWS Lambda and Fargate).
+- `virt-install` creates a KVM guest from an ISO or cloud image; `virsh list --all`, `virsh start` and `virsh shutdown` manage it.
 | Aspect | Virtual machine | Container |
 | --- | --- | --- |
 | Kernel | Own guest kernel | Shared host kernel |
@@ -1457,6 +1793,28 @@ sudo unshare --pid --fork --mount --uts --net --mount-proc=/tmp/rootfs/proc \
 # resource limits would be added by putting the process in a cgroup, as above
 ```
 
+###### Running Containers with Docker {p2}
+> Docker wraps the namespace and cgroup mechanics in a simple workflow: pull an image from a registry, run it as a container, publish its port and mount data into it. The `docker` CLI talks to the `dockerd` daemon, which pulls images, creates containers through containerd and runc, and sets up networking. Running Nginx is the classic first exercise: `docker run -d -p 8080:80 nginx` starts a web server on the host's port 8080, and a bind mount serves your own HTML files. Containers are disposable, so configuration and content come from mounts or new images, not from editing files inside a running container.
+- Install from the distribution or Docker's repository; membership of the `docker` group is equivalent to root access.
+- `docker ps`, `docker logs` and `docker exec -it <name> sh` inspect running containers.
+- `-p host:container` publishes a port; `-v host_path:container_path:ro` mounts files read-only.
+- `--restart unless-stopped` brings a container back after crashes and reboots.
+- `docker stop` sends SIGTERM, then SIGKILL after a grace period.
+- `docker system df` and `docker system prune` show and reclaim disk space.
+? Why should you change the website by updating the mounted files or the image rather than editing inside the container?
+```bash
+sudo apt install -y docker.io && sudo systemctl enable --now docker
+docker run --rm hello-world                       # verify the installation
+mkdir -p ~/site && echo '<h1>Hello from Docker</h1>' > ~/site/index.html
+docker run -d --name web -p 8080:80 \
+  -v ~/site:/usr/share/nginx/html:ro \
+  --restart unless-stopped nginx:1.27-alpine
+curl http://localhost:8080                        # <h1>Hello from Docker</h1>
+docker logs -f web                                # nginx access log
+docker exec -it web nginx -t                      # check the config inside
+docker stop web && docker rm web
+```
+
 #### Implementing CI/CD {p2} {#course-implementing-ci-cd}
 > Shows how to build automated pipelines that integrate, test, deploy, monitor and secure an application using CI/CD practices. (Intermediate level.)
 - CI merges and verifies changes often; CD makes every passing build releasable or deployed.
@@ -1484,6 +1842,8 @@ sudo unshare --pid --fork --mount --uts --net --mount-proc=/tmp/rootfs/proc \
 - Small batches make failures easy to locate and cheap to revert.
 - Trunk-based development with short-lived branches keeps merges small.
 - A broken main branch is the team's top priority to fix.
+- Without CI, integration happens late: branches drift apart for weeks and merging them becomes a painful, bug-prone event ("integration hell").
+- Benefits of CI/CD: faster and more frequent releases, bugs caught minutes after they are written, less manual and error-prone release work, and a quick, low-risk path to production.
 | Practice | Merge triggers build | Release to production |
 | --- | --- | --- |
 | Continuous Integration | Yes | Manual and infrequent |
@@ -1659,6 +2019,96 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+```
+
+###### CI with Jenkins and GitHub {p2}
+> Jenkins is a self-hosted, open-source automation server and one of the most widely used CI tools. A pipeline is defined in a `Jenkinsfile` stored in the repository, written in declarative syntax with `stages` and `steps`. GitHub notifies Jenkins through a webhook on every push or pull request; Jenkins checks out the code on an agent, runs the stages (install, test, build) and reports the result back to GitHub as a commit status. For a React app the stages are typically `npm ci`, `npm test` with watch mode off, and `npm run build`. Because you run Jenkins yourself, you also own its upgrades, plugins, security and backups.
+- Install the Git, GitHub and Pipeline plugins and keep them updated, since plugins are the main attack surface.
+- A multibranch pipeline discovers branches and pull requests and builds each one automatically.
+- Run builds on agents (often Docker containers), not on the controller.
+- Store tokens in Jenkins credentials and use them through `credentials()` or `withCredentials`.
+- `post { always { junit ... } }` publishes test reports even when the build fails.
+- When Jenkins cannot receive inbound webhooks, use SCM polling or a webhook relay.
+| Concept | Jenkins | GitHub Actions |
+| --- | --- | --- |
+| Pipeline file | `Jenkinsfile` | `.github/workflows/*.yml` |
+| Hosting | Self-hosted controller and agents | Hosted or self-hosted runners |
+| Trigger | Webhook or polling | Repository events |
+| Extensions | Plugins | Actions from the marketplace |
+? What has to be configured on both GitHub and Jenkins for a push to start a build automatically?
+```groovy
+pipeline {
+  agent { docker { image 'node:20-alpine' } }
+  environment { CI = 'true' }
+  stages {
+    stage('Install') { steps { sh 'npm ci' } }
+    stage('Test')    { steps { sh 'npm test -- --watchAll=false' } }
+    stage('Build')   { steps { sh 'npm run build' } }
+  }
+  post {
+    always  { junit allowEmptyResults: true, testResults: 'reports/**/*.xml' }
+    failure { echo 'Build failed: check the test stage' }
+  }
+}
+```
+
+###### CI on AWS: Source and Build with CodeBuild {p2}
+> AWS offers managed building blocks for CI. The **source** stage reads code from a Git repository, either AWS CodeCommit or an external host such as GitHub through a connection. **AWS CodeBuild** runs each build in a fresh, managed container billed by the minute, so there is no build server to maintain. Its instructions live in `buildspec.yml` at the repository root, split into phases (`install`, `pre_build`, `build`, `post_build`), with `artifacts` to keep outputs and `reports` to publish test results. CodeBuild runs with an IAM service role, so permissions such as reading from S3 or pushing to ECR must be granted explicitly; a missing permission on that role is the most common first failure.
+- A build project combines a source, an environment image, a service role and a buildspec.
+- Environment variables can come from Parameter Store or Secrets Manager instead of plain text.
+- Test frameworks that write JUnit XML appear as test reports in the console.
+- Cache dependencies in S3 or locally to speed up later builds.
+- Run the same commands locally first, so a failing build is easy to reproduce.
+- Every build's log goes to CloudWatch Logs.
+```yaml
+version: 0.2
+env:
+  variables:
+    CI: "true"
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      - npm ci
+  pre_build:
+    commands:
+      - npm run lint
+  build:
+    commands:
+      - npm test -- --reporters=default --reporters=jest-junit
+      - npm run build
+reports:
+  unit-tests:
+    files: ["junit.xml"]
+    file-format: JUNITXML
+artifacts:
+  base-directory: build
+  files: ["**/*"]
+cache:
+  paths: ["node_modules/**/*"]
+```
+
+###### CI on AWS: Automated Tests and CodePipeline {p2}
+> Tests turn a build into continuous integration. Run them by hand first to understand what they cover, then let the pipeline run them on every change. **AWS CodePipeline** connects the stages: a source action detects a new commit, a build action runs CodeBuild (which builds and tests), and later stages can deploy. Each stage passes artifacts to the next through an S3 bucket, and a failed action stops the pipeline so a broken change never reaches deployment. The pipeline itself can be defined as code with CloudFormation so it is reproducible.
+- A pipeline is a sequence of stages; actions inside a stage can run in parallel or in order.
+- Source changes start the pipeline automatically through EventBridge or the repository connection.
+- Add a manual approval action before production when you practise continuous delivery.
+- Separate build projects for unit and integration tests keep feedback fast.
+- The execution history shows which commit passed or failed each stage.
+- Notifications through SNS or chat tell the team when a stage fails.
+| Stage | Action provider | Output |
+| --- | --- | --- |
+| Source | CodeCommit or a GitHub connection | Source artifact in S3 |
+| Build and test | CodeBuild | Build artifact and test report |
+| Approve (optional) | Manual approval | Human decision |
+| Deploy | CodeDeploy, ECS, CloudFormation | Running release |
+```bash
+npm test -- --watchAll=false                          # run the tests by hand first
+aws codebuild start-build --project-name trivia-ci    # run the same build in CodeBuild
+aws codepipeline start-pipeline-execution --name trivia-pipeline
+aws codepipeline get-pipeline-state --name trivia-pipeline \
+  --query 'stageStates[].{stage:stageName,status:latestExecution.status}' --output table
 ```
 
 ###### Caching, Parallelism and Pipeline Speed {p2}
@@ -1841,12 +2291,165 @@ curl --fail --silent --retry 5 --retry-delay 3 https://app.example.com/healthz
 kubectl rollout history deployment/app
 ```
 
+###### Continuous Deployment with Jenkins {p2}
+> A Jenkins pipeline becomes CI/CD when stages after the build ship the artifact. Typical additions are building and pushing a Docker image tagged with the commit, deploying to staging, running smoke tests and, for production, either an `input` step that waits for approval (continuous delivery) or no gate at all (continuous deployment). Deploy stages usually run only on the main branch through a `when { branch 'main' }` condition. The deployment itself is a script or tool call such as `kubectl set image`, `docker compose up -d` on a server over SSH, or an AWS CLI command. Keep that logic in versioned scripts so it can also be run by hand in an emergency.
+- `when { branch 'main' }` keeps feature branches from deploying.
+- `input message: 'Deploy to production?'` pauses for a human approval.
+- `withCredentials` exposes registry or SSH credentials only inside one block.
+- `disableConcurrentBuilds()` or a `lock` prevents two deployments overlapping.
+- Tag images with `GIT_COMMIT` so every deployment is traceable.
+- A failing smoke test should trigger a rollback to the previous image tag.
+```groovy
+pipeline {
+  agent any
+  options { disableConcurrentBuilds() }
+  environment { IMAGE = "registry.example.com/blog:${env.GIT_COMMIT}" }
+  stages {
+    stage('Test') { steps { sh 'npm ci && npm test' } }
+    stage('Image') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'registry', usernameVariable: 'U', passwordVariable: 'P')]) {
+          sh 'echo "$P" | docker login registry.example.com -u "$U" --password-stdin'
+          sh 'docker build -t "$IMAGE" . && docker push "$IMAGE"'
+        }
+      }
+    }
+    stage('Deploy staging') {
+      when { branch 'main' }
+      steps { sh './scripts/deploy.sh staging "$IMAGE" && ./scripts/smoke.sh staging' }
+    }
+    stage('Deploy production') {
+      when { branch 'main' }
+      steps {
+        input message: 'Deploy to production?'
+        sh './scripts/deploy.sh production "$IMAGE"'
+      }
+    }
+  }
+}
+```
+
+###### Deploying with AWS CodeDeploy {p2}
+> AWS CodeDeploy automates releasing an application to EC2 instances, on-premises servers, Lambda functions or ECS services. For EC2, a CodeDeploy agent on each instance downloads a revision (a bundle from S3 or GitHub) and follows the `appspec.yml` inside it: where to copy files and which scripts to run at lifecycle hooks such as `BeforeInstall`, `AfterInstall`, `ApplicationStart` and `ValidateService`. A deployment group selects the target instances by tag or Auto Scaling group, and a deployment configuration decides how many are updated at once. If validation fails, CodeDeploy can roll back automatically to the last good revision.
+- In-place deployments update existing instances; blue/green deployments launch new ones and switch the load balancer.
+- `CodeDeployDefault.OneAtATime`, `HalfAtATime` and `AllAtOnce` trade safety for speed.
+- Instances need the agent and an instance profile that can read the revision bucket.
+- Hook scripts must be idempotent and exit non-zero on failure to stop the rollout.
+- Enable automatic rollback on deployment failure or on CloudWatch alarms.
+- In CodePipeline, CodeDeploy is the deploy stage after CodeBuild.
+```yaml
+version: 0.0
+os: linux
+files:
+  - source: /
+    destination: /var/www/blog
+hooks:
+  BeforeInstall:
+    - location: scripts/stop_server.sh
+      timeout: 60
+  AfterInstall:
+    - location: scripts/install_dependencies.sh
+      timeout: 300
+  ApplicationStart:
+    - location: scripts/start_server.sh
+      timeout: 60
+  ValidateService:
+    - location: scripts/health_check.sh
+      timeout: 60
+```
+
+###### Infrastructure as Code with CloudFormation {p2}
+> Infrastructure as code (IaC) describes servers, networks, databases and permissions in versioned text files instead of console clicks, so an environment can be reviewed, reproduced and torn down on demand. Declarative tools such as AWS CloudFormation and Terraform take the desired state and work out the create, update and delete calls needed to reach it. In CloudFormation a **template** (YAML or JSON) declares resources, parameters and outputs, and deploying it creates a **stack**; a **change set** previews what an update will do before you apply it. Manual changes made outside the template cause drift, which makes the next deployment unpredictable.
+- Keep templates in Git and deploy them through the pipeline like application code.
+- Parameters make one template reusable for staging and production.
+- `Outputs` expose values such as a URL or bucket name to other stacks.
+- Drift detection reports resources that were changed by hand.
+- A failed stack update rolls back automatically to the previous state.
+- Never hardcode secrets; reference Secrets Manager or Parameter Store.
+| Tool | Language | Scope |
+| --- | --- | --- |
+| CloudFormation | YAML or JSON | AWS only |
+| Terraform | HCL | Many providers |
+| AWS CDK | TypeScript, Python, Java and more | Generates CloudFormation |
+| AWS SAM | YAML shorthand | Serverless apps, generates CloudFormation |
+```yaml
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Env:
+    Type: String
+    AllowedValues: [staging, production]
+Resources:
+  ArtifactBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "blog-artifacts-${Env}-${AWS::AccountId}"
+      VersioningConfiguration:
+        Status: Enabled
+Outputs:
+  BucketName:
+    Value: !Ref ArtifactBucket
+```
+
+###### Automating Serverless Deployments with AWS SAM {p2}
+> Raw CloudFormation is verbose, so AWS offers higher-level abstractions that generate it. The AWS Serverless Application Model (SAM) adds a `Transform` line and short resource types such as `AWS::Serverless::Function`, so a function, its API route and its permissions fit in a few lines; the AWS CDK goes further and lets you write infrastructure in a programming language. The SAM CLI builds, tests locally and deploys: `sam build` prepares the code and `sam deploy` uploads it and creates or updates the CloudFormation stack. In a pipeline the same two commands run in CodeBuild, so every merge deploys automatically, and `AutoPublishAlias` with `DeploymentPreference` lets CodeDeploy shift traffic to the new version gradually.
+- One `template.yaml` holds the code location, runtime, events and permissions of each function.
+- `sam local invoke` and `sam local start-api` run functions in Docker on your machine.
+- `sam deploy --guided` saves your answers to `samconfig.toml` for repeatable deploys.
+- `--no-confirm-changeset` lets a pipeline deploy without prompting.
+- `Canary10Percent5Minutes` shifts traffic in steps with automatic rollback on alarms.
+- Under the hood it is still a CloudFormation stack, visible in the console.
+```yaml
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  PostsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: app.handler
+      CodeUri: src/
+      AutoPublishAlias: live
+      DeploymentPreference:
+        Type: Canary10Percent5Minutes
+      Events:
+        GetPosts:
+          Type: Api
+          Properties:
+            Path: /posts
+            Method: get
+# build and deploy: sam build && sam deploy --no-confirm-changeset
+```
+
 ##### Operations and Monitoring {p2}
 > After deploy, operations keep the service healthy: observe it, alert on problems and feed lessons back into development. CI/CD is not finished when the code is live; you only know a release is good when monitoring says so. This module covers the three kinds of telemetry, how to alert without causing alarm fatigue and how teams respond to and learn from incidents.
 - The pillars of observability are logs, metrics and traces.
 - Alert on symptoms users feel (error rate, latency) rather than only on causes (CPU).
 - Health checks and readiness probes let the platform restart or stop routing to bad instances.
 - Dashboards and runbooks shorten time to restore; hold blameless post-mortems.
+
+###### Configuration Management and AWS Systems Manager {p2}
+> Configuration management keeps many servers in a known, consistent state: which packages are installed, which configuration files exist and which services run. Instead of logging in and changing machines by hand, you declare the desired state in code and a tool such as Ansible, Chef or Puppet applies it idempotently to every host. On AWS, **Systems Manager** gives the same control without opening SSH: an agent on each instance lets you run commands across a fleet (Run Command), open audited shell sessions (Session Manager), patch on a schedule (Patch Manager), enforce a desired state (State Manager) and store configuration and secrets (Parameter Store). Hand-tuned "snowflake" servers are the problem these tools solve.
+- Idempotent means applying the same configuration twice changes nothing the second time.
+- Target instances by tag so new servers get the same configuration automatically.
+- Session Manager replaces bastion hosts and open port 22, and logs every session.
+- Parameter Store holds configuration values and encrypted `SecureString` secrets.
+- Instances need the SSM agent and an instance profile with the `AmazonSSMManagedInstanceCore` policy.
+- Prefer immutable images for applications and configuration management for the base OS.
+| Capability | Systems Manager feature |
+| --- | --- |
+| Run a command on many hosts | Run Command |
+| Shell access without SSH | Session Manager |
+| Scheduled OS patching | Patch Manager |
+| Enforce a desired state | State Manager |
+| Configuration values and secrets | Parameter Store |
+```bash
+aws ssm send-command --document-name "AWS-RunShellScript" \
+  --targets "Key=tag:App,Values=blog" \
+  --parameters 'commands=["sudo systemctl restart nginx","systemctl is-active nginx"]'
+aws ssm start-session --target i-0123456789abcdef0          # shell without SSH
+aws ssm put-parameter --name /blog/prod/db_url --type SecureString --value "$DB_URL"
+aws ssm get-parameter --name /blog/prod/db_url --with-decryption --query Parameter.Value
+```
 
 ###### Logs, Metrics and Traces {p2}
 > **Logs** are discrete event records (what happened); **metrics** are numeric time series (how much, how often); **traces** follow one request across services (where the time went). Metrics are cheap and good for alerting and trends, logs give detail for debugging, and traces explain latency in distributed systems. Emit structured logs (JSON) with a request ID so they can be searched and correlated. Instrument the **golden signals**: latency, traffic, errors and saturation. A single tool rarely covers all three, so use a stack such as Prometheus for metrics, a log store and OpenTelemetry for traces.
@@ -1882,6 +2485,35 @@ export function handle(req, res, next) {
   });
   next();
 }
+```
+
+###### Monitoring the Environment, Network and Application {p2}
+> Monitoring has layers, and a healthy-looking layer can hide a failing one. **Environment monitoring** watches hosts and platforms: CPU, memory, disk and process health of servers, containers and the CI system itself. **Network monitoring** watches connectivity, latency, packet loss, bandwidth and traffic between components. **Application monitoring** watches what users experience: request rate, error rate, latency and business events. A common open-source stack is Prometheus scraping metrics endpoints (Jenkins with its Prometheus plugin, hosts with node_exporter) and Grafana for dashboards and alerts; on AWS, CloudWatch collects instance and service metrics, logs and alarms, and VPC Flow Logs record network traffic.
+- Install the CloudWatch agent to collect memory and disk metrics, which EC2 does not report by default.
+- VPC Flow Logs show accepted and rejected connections, which helps debug security groups.
+- The Jenkins Prometheus plugin exposes build durations, queue length and executor use at `/prometheus`.
+- Synthetic checks probe an endpoint from outside and catch DNS and network failures.
+- Put the layers on one dashboard so a latency spike can be traced to a host or network cause.
+- Alarms should notify through SNS, chat or paging, not only change a dashboard colour.
+| Layer | Example signals | Example tools |
+| --- | --- | --- |
+| Environment | CPU, memory, disk, instance status | node_exporter, CloudWatch |
+| Network | Latency, packet loss, rejected flows | Ping probes, VPC Flow Logs |
+| Application | Requests, errors, latency | Prometheus client, APM, CloudWatch |
+| CI/CD | Build time, queue length, failures | Jenkins Prometheus plugin, Grafana |
+? A dashboard shows healthy CPU and memory but users report timeouts. Which layer do you check next?
+```yaml
+# prometheus.yml: scrape Jenkins and a host, then chart both in Grafana
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: jenkins
+    metrics_path: /prometheus
+    static_configs:
+      - targets: ["jenkins:8080"]
+  - job_name: node
+    static_configs:
+      - targets: ["web-1:9100"]
 ```
 
 ###### Alerting, SLOs and Health Checks {p2}
@@ -1950,6 +2582,7 @@ Actions:     add lock-timeout check in CI (owner: Alice, due 03-26)
 - Automate dependency updates and review them like any other change.
 - Suppress false positives with a documented reason and expiry date.
 - A scanner that everyone ignores is worse than none; keep noise low.
+- Benefits of DevSecOps: vulnerabilities are fixed early when they are cheap, releases stay fast and safe, audits get automatic evidence, and security becomes the whole team's job.
 | Type | Analyses | When | Finds |
 | --- | --- | --- | --- |
 | SAST | Source code | Every PR | Injection, unsafe functions |
@@ -2173,6 +2806,9 @@ CMD ["node", "dist/server.js"]
 - `docker run` creates and starts a container; `docker ps` lists running ones, `-a` shows stopped.
 - `docker exec -it <id> sh` opens a shell in a running container; `docker logs -f` follows output.
 - Containers are ephemeral: treat them as disposable and replaceable.
+- Key terms: an image is the template, a container is a running instance of it, a Dockerfile is the recipe that builds the image and a registry stores and shares images.
+- Docker architecture: the `docker` CLI sends REST API calls to the `dockerd` daemon, which pulls images from a registry and runs containers through containerd and runc.
+- After installing Docker, `docker version` shows both client and server, and `docker run hello-world` proves the daemon can pull and run an image.
 ```bash
 docker build -t orders:dev .                  # build image from Dockerfile
 docker run -d --name orders -p 8080:3000 \
@@ -2246,6 +2882,8 @@ trivy image orders:1.4.0         # scan for known CVEs
 - Use Compose for local dev and tests, not as a production orchestrator.
 - Override config with `.env` files and per-environment override files.
 - Do not rely on startup order alone; services must retry connections to dependencies.
+- Network drivers: `bridge` (the default private network on one host), `host` (shares the host's network stack), `none` (no networking) and `overlay` (spans several hosts).
+- Storage choices: named volumes for database files such as a SQLite file or MySQL data directory, bind mounts for source code during development, and `tmpfs` for scratch data kept only in memory.
 ```yaml
 services:
   orders:
@@ -2313,6 +2951,8 @@ docker pull $IMG@sha256:3b1c0e5f8a...        # digest: exact content, never chan
 - In Kubernetes, `imagePullSecrets` reference a `docker-registry` Secret for private images.
 - Give CI push permission only to the repositories it needs; give clusters pull-only.
 - Use short-lived credentials and rotate them.
+- To publish on Docker Hub, tag the image with your account as the namespace (`docker tag todo-app alice/todo-app:1.0`), run `docker login`, then `docker push alice/todo-app:1.0`.
+- `docker run -d -p 5000:5000 --name registry registry:2` starts a private registry locally; images tagged `localhost:5000/todo-app:1.0` push to it.
 ```bash
 # Amazon ECR: short-lived token
 aws ecr get-login-password --region ap-southeast-1 \
@@ -2418,6 +3058,36 @@ loop forever:
 
 ? Why is a stable service name needed when pods get new IP addresses on every restart?
 
+###### Blue/Green Deployments on Amazon ECS {p3}
+> Amazon ECS is AWS's own container orchestrator. A **task definition** describes the containers (image, CPU, memory, ports, environment), a **service** keeps the desired number of tasks running behind a load balancer, and a **cluster** supplies capacity from EC2 instances or serverless Fargate. A blue/green deployment runs the new version (green) beside the current one (blue) and switches traffic only when green is healthy. On ECS this is done by CodeDeploy with an Application Load Balancer that has two target groups: CodeDeploy starts green tasks in the second target group, optionally sends test traffic to them, then moves the production listener and keeps blue running for a fast rollback. In a full pipeline CodeBuild builds the image and pushes it to a private ECR repository, and CodeDeploy rolls it out using an `appspec.yaml`.
+- Create the private ECR repository first; CodeBuild needs an IAM role allowed to push to it.
+- Pipeline input files such as `appspec.yaml` and `taskdef.json` are often kept in S3 or the repository.
+- Fargate removes the need to manage EC2 capacity for the cluster.
+- The ALB needs two target groups (blue and green) of target type `ip` for Fargate tasks.
+- A test listener on another port lets you check green before production traffic moves.
+- Keep the original tasks for a waiting period, so rollback is just switching the listener back.
+| ECS object | Closest Kubernetes idea |
+| --- | --- |
+| Task definition | Pod spec |
+| Task | Pod |
+| Service | Deployment plus Service |
+| Cluster | Cluster |
+? During an ECS blue/green deployment, what does rollback actually change?
+```yaml
+# appspec.yaml used by CodeDeploy for an ECS blue/green deployment
+version: 0.0
+Resources:
+  - TargetService:
+      Type: AWS::ECS::Service
+      Properties:
+        TaskDefinition: "<TASK_DEFINITION>"
+        LoadBalancerInfo:
+          ContainerName: "web"
+          ContainerPort: 80
+Hooks:
+  - AfterAllowTestTraffic: "arn:aws:lambda:ap-southeast-1:123456789012:function:smoke-test"
+```
+
 ##### Deploying on Kubernetes {p3}
 > Kubernetes models workloads as objects: Pods run containers, Deployments manage replicas and rollouts, Services give stable network endpoints. You describe them in YAML and `kubectl apply` them; controllers do the rest. This module covers the core objects, exposing services, configuration, resource management, health probes and the day-to-day operational commands.
 - A Pod is the smallest unit; a Deployment keeps N replicas and does rolling updates.
@@ -2458,6 +3128,32 @@ spec:
   ports: [{port: 80, targetPort: 3000}]
 ```
 
+###### Kubernetes Architecture: Control Plane and Nodes {p3}
+> A Kubernetes cluster has a **control plane** that makes decisions and **worker nodes** that run containers. The API server is the front door: `kubectl`, controllers and nodes all talk only to it, and it stores every object in **etcd**, a consistent key-value store. The **scheduler** assigns new Pods to nodes based on resources and constraints, and the **controller manager** runs the control loops that bring actual state in line with desired state. On each node the **kubelet** starts the Pod's containers through a container runtime such as containerd and reports their status, while **kube-proxy** programs the network rules that make Services work. Managed offerings (EKS, GKE, AKS) run the control plane for you.
+- Every change goes through the API server, which authenticates, authorises and validates it.
+- Losing etcd means losing the cluster state, so it is replicated and backed up.
+- Every object has `apiVersion`, `kind`, `metadata` and `spec`; the cluster fills in `status`.
+- `kubectl apply -f` submits desired state; controllers do the actual work asynchronously.
+- CoreDNS gives Services DNS names; a CNI plugin gives Pods their IP addresses.
+- For learning, run a local cluster with minikube, kind or k3d.
+| Component | Runs on | Job |
+| --- | --- | --- |
+| kube-apiserver | Control plane | Front door, validation, access to state |
+| etcd | Control plane | Stores all cluster state |
+| kube-scheduler | Control plane | Picks a node for each new Pod |
+| kube-controller-manager | Control plane | Reconciliation loops |
+| kubelet | Every node | Runs Pods and reports their status |
+| kube-proxy | Every node | Service networking rules |
+? Which component decides where a new Pod runs, and which one actually starts it?
+```bash
+minikube start                                  # single-node local cluster
+kubectl cluster-info                            # API server address
+kubectl get nodes -o wide
+kubectl get pods -n kube-system                 # control plane and node add-ons
+kubectl api-resources | head                    # object kinds the API serves
+kubectl explain deployment.spec.replicas        # built-in field documentation
+```
+
 ###### Pods, ReplicaSets and Deployments {p3}
 > A Pod wraps one or more tightly coupled containers sharing a network namespace and volumes; it is ephemeral and never recreated in place. A ReplicaSet keeps a fixed number of identical Pods alive. A Deployment manages ReplicaSets to give declarative updates: change the image and it creates a new ReplicaSet, scaling it up while scaling the old one down. You almost never create bare Pods or ReplicaSets directly.
 - A Pod gets one IP; its containers talk over `localhost`; sidecar containers share its lifecycle.
@@ -2492,6 +3188,7 @@ kubectl scale deploy/orders --replicas=5        # quick scale (prefer editing th
 - Ingress needs an ingress controller (NGINX, Traefik, cloud-managed) to take effect.
 - Terminate TLS at the Ingress using a certificate Secret (often issued by cert-manager).
 - A headless Service (`clusterIP: None`) returns pod IPs directly, used with StatefulSets.
+- Namespaces scope names, RBAC and ResourceQuotas: `kubectl create namespace shop`, then pass `-n shop` or set it as the context default; nodes and PersistentVolumes are cluster-wide and not namespaced.
 | Service type | Reachable from | Typical use |
 | --- | --- | --- |
 | ClusterIP | Inside the cluster | Service-to-service calls |
@@ -2584,6 +3281,50 @@ spec:
 #   readinessProbe: {httpGet: {path: /healthz, port: 3000}, periodSeconds: 5}
 ```
 
+###### Volumes, PersistentVolumes and StatefulSets {p3}
+> A container's filesystem is lost when it restarts, so Kubernetes attaches **volumes** to Pods. Simple volumes such as `emptyDir` live as long as the Pod and are shared by its containers. Data that must outlive Pods uses a **PersistentVolumeClaim** (PVC), a request for storage of a given size and access mode; a **StorageClass** then provisions a matching **PersistentVolume** (PV), such as a cloud disk, on demand. Stateful workloads such as databases use a **StatefulSet**, which gives each replica a stable name (`db-0`, `db-1`), starts them in order and creates one PVC per replica from `volumeClaimTemplates`, so each replica keeps its own data when it is rescheduled. Running a database as a Deployment that shares one PVC is a common mistake.
+- Access modes: `ReadWriteOnce` (one node), `ReadOnlyMany` and `ReadWriteMany` (needs shared storage such as NFS or EFS).
+- The reclaim policy decides whether a PV is deleted or retained when its claim is removed.
+- A Pod stays Pending while its PVC is unbound.
+- A StatefulSet needs a headless Service for stable DNS names such as `db-0.db`.
+- Scaling a StatefulSet down keeps its PVCs; delete them deliberately when the data is no longer needed.
+- For production databases a managed database service is often simpler than running one in the cluster.
+| Object | Role |
+| --- | --- |
+| Volume | Storage attached to one Pod |
+| PersistentVolumeClaim | A request for storage |
+| PersistentVolume | The actual piece of storage |
+| StorageClass | How storage is provisioned on demand |
+| StatefulSet | Ordered replicas with stable names and their own PVCs |
+```yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: db}
+spec:
+  serviceName: db
+  replicas: 2                      # each replica gets its own PVC: data-db-0, data-db-1
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db}
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom: {secretKeyRef: {name: db-secret, key: root-password}}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/mysql}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 5Gi}
+```
+
 ###### Operating with kubectl and Debugging {p3}
 > Most daily work is inspecting state and finding out why something is not running. `kubectl get` lists objects, `describe` shows detail and recent events, `logs` reads container output and `exec` opens a shell. A systematic order finds most problems: is the pod scheduled, did the image pull, did the container start, is it ready, does the Service have endpoints. Common statuses each point to a specific cause.
 - `kubectl describe pod` and its Events section explain scheduling and image errors first.
@@ -2651,6 +3392,37 @@ kubectl label namespace shop istio-injection=enabled     # enable auto-injection
 kubectl rollout restart deploy -n shop                   # restart pods to add the sidecar
 kubectl get pods -n shop                                 # READY now shows 2/2 (app + proxy)
 istioctl proxy-status                                    # is each sidecar in sync with the control plane?
+```
+
+###### Istio in Practice: Install, Ingress Gateway and Dashboards {p3}
+> Getting started with Istio takes a few steps. `istioctl install` deploys the control plane (`istiod`) and, with the demo profile, an ingress gateway. Labelling a namespace for injection and deploying an application, such as the multi-service Bookinfo sample, gives every Pod an Envoy sidecar. External traffic enters through the **Istio ingress gateway**: a `Gateway` resource opens a port and host on it, and a `VirtualService` bound to that gateway routes paths to services. Add-ons then make the mesh visible: Kiali draws the live service graph, Grafana shows proxy metrics collected by Prometheus, and Jaeger shows traces. With traffic flowing, request routing (by header or user) and traffic shifting (by weight) are just further VirtualService rules.
+- Profiles: `minimal` installs only the control plane, `demo` adds extras for learning, `default` is the production starting point.
+- `istioctl analyze` reports configuration mistakes before they break traffic.
+- A `DestinationRule` defines subsets (v1, v2) by Pod label, which VirtualServices then target.
+- Find the gateway address from the `istio-ingressgateway` Service (LoadBalancer or NodePort).
+- `istioctl dashboard kiali` port-forwards the dashboard to your laptop.
+- Pros: uniform security, traffic control and telemetry; challenges: resource cost, complexity and a learning curve.
+```yaml
+# install first: istioctl install --set profile=demo -y
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata: {name: bookinfo-gateway}
+spec:
+  selector: {istio: ingressgateway}
+  servers:
+    - port: {number: 80, name: http, protocol: HTTP}
+      hosts: ["*"]
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: {name: bookinfo}
+spec:
+  hosts: ["*"]
+  gateways: [bookinfo-gateway]
+  http:
+    - match: [{uri: {prefix: /productpage}}]
+      route:
+        - destination: {host: productpage, port: {number: 9080}}
 ```
 
 ###### Traffic Management: Retries, Timeouts and Canary Releases {p3}
@@ -2756,6 +3528,8 @@ conn.close()
 - Name events in past tense (`OrderPlaced`) and commands in imperative (`ChargeCard`).
 - Kafka-style logs retain messages so consumers can replay from an offset.
 - RabbitMQ exchanges (direct, topic, fanout) route messages to queues by key.
+- Broker choice: RabbitMQ for flexible routing and task queues, Kafka for high-throughput, replayable event streams, and managed SQS/SNS or Pub/Sub when you do not want to operate a broker.
+- Locally, run the broker in Docker Compose next to the services (`rabbitmq:3-management` exposes AMQP on 5672 and a management UI on 15672).
 | Aspect | Queue | Pub/Sub topic |
 | --- | --- | --- |
 | Receivers per message | One | All subscribers |
@@ -2957,6 +3731,33 @@ Compute Engine | GKE | App Engine | Cloud Run | Cloud Functions
 (IaaS)         (containers) (PaaS)  (serverless containers) (FaaS)
 ```
 
+###### CapEx vs OpEx and Cost Estimation {p1}
+> Picture a growing pizza business that wants online ordering. On premises it must buy servers up front, sized for the Friday night peak: that is capital expenditure (CapEx), a large purchase depreciated over years, paid before a single order arrives. In the cloud it rents capacity and pays monthly for what it uses: operating expenditure (OpEx), which grows and shrinks with the business. OpEx lowers the entry cost and the risk of guessing capacity wrong, but it needs ongoing cost management. Before building, you estimate the monthly bill with the Google Cloud Pricing Calculator by adding each service with its region, size and expected usage.
+- CapEx: buy hardware, data center space and licences up front; capacity is fixed until the next purchase.
+- OpEx: pay as you go from the operating budget; capacity follows demand.
+- Overprovisioning wastes CapEx; underprovisioning loses customers at peak times.
+- The Pricing Calculator lists every product with region, machine type, hours, storage and egress inputs.
+- Estimates depend on assumptions, so record them and compare with real billing after launch.
+- Region choice, committed use discounts and egress all change the estimate.
+| Aspect | CapEx (on premises) | OpEx (cloud) |
+| --- | --- | --- |
+| Payment | Large, up front | Monthly, by usage |
+| Capacity | Fixed, planned for peak | Elastic |
+| Risk | Wrong forecast is costly | Spend must be monitored |
+| Accounting | Depreciated asset | Operating cost |
+? Why does OpEx suit a new business with uncertain demand?
+```text
+Pricing Calculator estimate: pizza ordering site (asia-southeast2, per month)
+
+Compute Engine  2 x e2-medium, 730 h each      -> compute cost
+Cloud SQL       PostgreSQL db-custom-1-3840, 20 GB SSD, HA off
+Cloud Storage   50 GB Standard, 10 GB egress
+Load balancer   1 forwarding rule, 100 GB processed
+
+Assumptions recorded: 5,000 orders/day, peak 3x on Friday nights
+Compare the estimate with the first real invoice and adjust
+```
+
 ###### Regions, Zones and Global Infrastructure {p1}
 > Google Cloud runs on Google's private global fiber network. A region is an independent geographic area such as asia-southeast2 (Jakarta); each region has three or more zones, which are isolated deployment areas such as asia-southeast2-a. Running copies of a workload in several zones protects against a zone failure, and several regions protect against a regional outage and bring services close to users. Some resources are zonal (VM instances, persistent disks), some regional (subnets, regional disks), and some global (VPC networks, images). Choose the region by latency, data location rules, price and service availability.
 - Zonal failure: use multiple zones in the same region (managed instance groups, regional GKE).
@@ -2988,6 +3789,7 @@ gcloud config set compute/zone asia-southeast2-a
 - Organization policies set guardrails, such as blocking external IP addresses.
 - Separate projects for prod, staging and dev limit blast radius and simplify billing.
 - Cloud Shell is a free browser terminal with gcloud and tools preinstalled.
+- Signing up needs a Google account and a payment method for identity checks; new accounts get trial credit and a first project, and nothing is charged until you upgrade to a paid account.
 - Use `gcloud config configurations` to switch between accounts and projects safely.
 | Level | Purpose |
 | --- | --- |
@@ -3036,6 +3838,7 @@ gcloud compute firewall-rules create allow-http \
 - Stopping a VM stops compute billing, but disks and reserved IPs still cost.
 - Instance templates plus managed instance groups give autoscaling and rolling updates.
 - OS Login ties SSH access to IAM instead of manually managed keys.
+- A VM is a software computer that shares a physical host with others; in a client-server setup it plays the server, answering requests from browsers and apps over the network.
 - Spot VMs cost much less but can be preempted at any time.
 | Family | Examples | Typical workload |
 | --- | --- | --- |
@@ -3089,6 +3892,7 @@ gcloud container clusters create-auto demo --region=asia-southeast2
 - Shared VPC lets a host project share a network with service projects.
 - VPC peering connects separate VPCs privately; ranges must not overlap.
 - Firewall rules logging helps debug blocked traffic.
+- Other VPC objects: routes (the default route sends traffic to the internet gateway, subnet routes connect subnets), internal and external IP addresses (ephemeral or reserved static), and Cloud Router for dynamic routes.
 | Feature | Detail |
 | --- | --- |
 | VPC | Global |
@@ -3128,6 +3932,25 @@ gcloud compute backend-services create web-backend \
 gcloud compute url-maps create web-map --default-service=web-backend
 ```
 
+###### Monitoring with Cloud Monitoring {p1}
+> Once servers run, you need to know whether they are healthy. Cloud Monitoring collects metrics such as CPU utilization, disk I/O and network traffic from Compute Engine and other services automatically, and shows them on dashboards. Installing the Ops Agent on a VM adds memory, disk usage and application logs, which the hypervisor cannot see. Alerting policies notify you by email, SMS or chat when a metric crosses a threshold for a set time, and uptime checks probe your site from several locations. Discovering an outage from customer complaints is the failure this prevents.
+- The VM details page in the console has an Observability tab with ready-made charts.
+- Metrics are numbers over time; logs (Cloud Logging) are individual events; both feed troubleshooting.
+- The Ops Agent collects guest metrics and logs; install it on every production VM.
+- Alerting policy = condition (metric, threshold, duration) plus notification channels.
+- Uptime checks test HTTP, HTTPS or TCP endpoints from around the world.
+- Dashboards can be shared so the whole team watches the same view.
+? Why does a VM need the Ops Agent to report memory usage?
+```bash
+# install the Ops Agent on a VM
+gcloud compute ssh web-1 --zone=asia-southeast2-a --command \
+  "curl -sSO https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh && sudo bash add-google-cloud-ops-agent-repo.sh --also-install"
+
+# create an uptime check for the public site
+gcloud monitoring uptime create pizza-home --resource-type=uptime-url \
+  --resource-labels=host=pizza.example.com,project_id=my-project-id --path=/
+```
+
 ##### Storage and Databases on Google Cloud {p1}
 > Pick storage by data shape: objects, blocks, files, relational, NoSQL or analytics. This module walks through Cloud Storage and its classes, the block and file options attached to VMs, and the database family from Cloud SQL and Spanner to Firestore, Bigtable and BigQuery. The skill is matching access pattern, scale and consistency needs to the right service.
 - Cloud Storage classes: Standard, Nearline, Coldline, Archive.
@@ -3151,6 +3974,29 @@ gcloud storage buckets create gs://my-demo-bucket-12345 \
 gcloud storage cp report.pdf gs://my-demo-bucket-12345/
 ```
 
+###### Structured, Semi-Structured and Unstructured Data {p1}
+> Choosing storage starts with the shape of the data. Structured data fits fixed rows and columns with a schema, such as orders and customers, and lives in relational databases. Semi-structured data has a flexible, self-describing shape, such as JSON documents, logs and sensor events, and fits document or wide-column NoSQL stores. Unstructured data has no internal model the database understands, such as images, videos, PDFs and backups, and lives in object storage. Data also differs by access pattern: transactional (many small reads and writes) or analytical (large scans for reports). Forcing images into a relational database or reports onto the transactional database are the usual mismatches.
+- Structured: strict schema, joins, transactions; example services Cloud SQL and Spanner.
+- Semi-structured: schema can change per record; example services Firestore and Bigtable.
+- Unstructured: files and media stored as objects; example service Cloud Storage.
+- Transactional workloads (OLTP) need low latency per record; analytical workloads (OLAP) need fast scans; BigQuery serves OLAP.
+- Storage types follow the same logic: block for VM disks, file for shared folders, object for everything served over HTTP.
+- One application often uses several stores, each for the data shape it handles best.
+| Data type | Example | Google Cloud home |
+| --- | --- | --- |
+| Structured | Orders, customers | Cloud SQL, Spanner |
+| Semi-structured | JSON profiles, IoT events | Firestore, Bigtable |
+| Unstructured | Photos, videos, backups | Cloud Storage |
+| Analytical | Sales history for reports | BigQuery |
+? Where would you store pizza photos, and where the orders that reference them?
+```json
+{
+  "structured":      {"order_id": 1042, "customer_id": 77, "total": 125000, "status": "paid"},
+  "semi_structured": {"device": "oven-3", "readings": [{"t": "19:00", "temp": 410}], "tags": ["kitchen"]},
+  "unstructured":    "gs://pizza-media/menu/margherita.jpg"
+}
+```
+
 ###### Cloud Storage Buckets and Storage Classes {p1}
 > Cloud Storage holds objects in buckets with globally unique names, with unlimited scale and very high durability. A bucket has a location type (region, dual-region, multi-region) and a default storage class, which sets price versus access cost: Standard for hot data, Nearline for once-a-month access (30 day minimum), Coldline for once a quarter (90 days), and Archive for once a year (365 days). All classes give millisecond access; colder classes charge lower storage but higher retrieval fees and minimum durations. Object Lifecycle Management moves or deletes objects automatically by age.
 - Uniform bucket-level access uses IAM only and is recommended over per-object ACLs.
@@ -3160,6 +4006,7 @@ gcloud storage cp report.pdf gs://my-demo-bucket-12345/
 - Data is encrypted at rest by default; customer-managed keys are optional.
 - Multi-region and dual-region add geo-redundancy at higher storage price.
 - Use `gcloud storage` (replaces the older gsutil) for copies and syncs.
+- Static website hosting: upload HTML, CSS and images to a bucket, grant `allUsers` the Storage Object Viewer role, set the main and 404 pages with `gcloud storage buckets update --web-main-page-suffix=index.html --web-error-page=404.html`, and put a load balancer with a domain and HTTPS in front for production.
 | Class | Minimum duration | Access pattern |
 | --- | --- | --- |
 | Standard | None | Frequent |
@@ -3247,6 +4094,38 @@ FROM `my-project-id.logs.requests`
 WHERE DATE(timestamp) BETWEEN '2025-01-01' AND '2025-01-07'
 GROUP BY status
 ORDER BY hits DESC;
+```
+
+###### Choosing a Database: The Decision Tree {p1}
+> Google Cloud's database options can be picked with a few questions asked in order. Is the data unstructured files? Use Cloud Storage. Is it for analytics over large history? Use BigQuery. Does it need relational structure and SQL transactions? Use Cloud SQL, or Spanner if it must scale horizontally or span regions with strong consistency. If it is non-relational, use Firestore for app documents with real-time sync, Bigtable for huge low-latency key lookups such as time series, and Memorystore when you need an in-memory cache. Answering these questions explicitly avoids picking a database only because the team already knows it.
+- Ask first about data shape, then scale, then consistency and latency needs.
+- Relational and regional with moderate scale points to Cloud SQL; global scale or 99.999 percent availability points to Spanner.
+- Mobile or web app data that clients sync directly points to Firestore.
+- Terabytes of time series or IoT writes per second point to Bigtable.
+- Sub-millisecond reads of hot data point to Memorystore in front of another database.
+- Reports and dashboards over all history point to BigQuery, fed from the operational stores.
+| Question | If yes |
+| --- | --- |
+| Files, images or backups? | Cloud Storage |
+| Analytics and reporting with SQL? | BigQuery |
+| Relational with transactions, one region? | Cloud SQL |
+| Relational at global or massive scale? | Spanner |
+| Documents for mobile and web apps? | Firestore |
+| Very high throughput key lookups? | Bigtable |
+| In-memory cache? | Memorystore |
+? A game needs a global leaderboard with strong consistency and SQL. Which service fits?
+```text
+Is the data files or media? ------------------------- yes -> Cloud Storage
+  no
+Is the workload analytics over large history? ------- yes -> BigQuery
+  no
+Is the data relational (tables, SQL, transactions)? -- yes -> needs global/horizontal scale? yes -> Spanner
+  no                                                                                       no  -> Cloud SQL
+Is it app documents with real-time sync? ------------ yes -> Firestore
+  no
+Is it massive, low-latency key lookups? ------------- yes -> Bigtable
+  no
+Is it a cache of hot data? -------------------------- yes -> Memorystore
 ```
 
 ##### Security and Compliance on Google Cloud {p1}
@@ -3368,6 +4247,7 @@ gcloud billing budgets create --billing-account=0123AB-4567CD-89EF01 \
 - Budget scope can be a project, service, label or the whole account.
 - Pub/Sub budget notifications can trigger a Cloud Function to take action.
 - Quotas limit resource counts per project and protect against runaway usage.
+- Quotas come in two kinds: rate quotas (API requests per minute) and allocation quotas (such as vCPUs or IP addresses per region); view them on the IAM and Admin Quotas page and request an increase before a launch.
 - Cost tables and reports show spend by project, service, SKU and label.
 - Set budgets on every project, especially experiments and sandboxes.
 ? Does a $100 budget stop all spending once $100 is reached?
@@ -3383,6 +4263,7 @@ gcloud billing budgets create --billing-account=0123AB-4567CD-89EF01 \
 ###### Pricing Levers: Discounts, Spot VMs and Free Tier {p1}
 > Compute pricing offers several levers. Sustained use discounts apply automatically on some VM families that run much of the month. Committed use discounts trade a one or three year commitment for large savings on steady workloads. Spot VMs offer deep discounts for fault-tolerant jobs but can be reclaimed at any time. Rightsizing recommendations flag over-provisioned VMs. Serverless products charge only for use and scale to zero, and a Free Tier plus trial credits let you experiment safely. Network egress, especially to the internet or between regions, is a frequent hidden cost.
 - Committed use discounts need forecasting; over-committing wastes money.
+- New accounts get a free trial credit (USD 300 for 90 days) for any service, while the Free Tier gives ongoing monthly allowances, such as one small e2-micro VM in some US regions and 5 GB of Cloud Storage, that continue after the trial.
 - Spot VMs suit batch, CI and stateless workers, not databases.
 - Recommender suggests idle VMs, oversized machines and unused disks to remove.
 - Storage class choice and lifecycle rules reduce storage cost.
@@ -3465,6 +4346,31 @@ Stage 3  Event-driven services with Pub/Sub, data in BigQuery
 Stage 4  SRE practices, SLOs, automated deployment
 ```
 
+###### Application Modernization Patterns and Migration Phases {p1}
+> Modernizing applications is a journey with distinct phases and several patterns for each workload. Google Cloud describes migration in four phases: assess (inventory workloads and dependencies), plan (build the landing zone of projects, network and IAM, and pick a migration approach per workload), deploy (move the workloads and data) and optimize (rightsize, automate and modernize further). For each application you choose a pattern: retain or retire it, rehost it on VMs, replatform it onto managed services such as Cloud SQL or GKE, refactor or rearchitect it into microservices or serverless, or replace it with SaaS. Applying one pattern to everything, or skipping the assessment, are the common causes of failed migrations.
+- Platform modernization moves the business onto managed platforms (containers, managed databases, APIs) to reduce operations work.
+- Application modernization changes the code: microservices, containers, CI/CD and event-driven design.
+- APIs (for example with Apigee) let old and new systems work together during the transition.
+- The strangler pattern replaces a monolith piece by piece behind the same entry point.
+- The landing zone (hierarchy, network, identity, billing) is set up in the plan phase, before any workload moves.
+- Migration tools include Migrate to Virtual Machines and Database Migration Service.
+| Phase | Key activity |
+| --- | --- |
+| Assess | Inventory apps, dependencies, costs |
+| Plan | Landing zone, choose pattern per app |
+| Deploy | Move workloads and data, cut over |
+| Optimize | Rightsize, automate, modernize further |
+? Why is the assessment phase needed before choosing rehost or refactor for each application?
+```text
+Workload inventory after assessment (pizza company)
+
+Ordering website     -> Refactor   : containers on Cloud Run, Cloud SQL
+Kitchen display app  -> Replatform : move database to Cloud SQL, keep code
+Payroll system       -> Replace    : SaaS HR product
+Legacy fax service   -> Retire     : no longer used
+Inventory server     -> Rehost     : Migrate to Virtual Machines, modernize later
+```
+
 ###### Data, AI and Open Source as Value Drivers {p1}
 > Google Cloud positions itself on data, AI and openness. BigQuery lets analysts query huge datasets with SQL without managing servers, and connects to streaming ingestion with Pub/Sub and Dataflow. Vertex AI provides tools for building, tuning and deploying machine learning and generative AI models, and pre-trained APIs handle vision, speech and language. Open source foundations such as Kubernetes, TensorFlow and Apache Beam reduce lock-in because skills and workloads are portable. Value appears when insight leads to action: better recommendations, forecasting demand, detecting fraud or automating support.
 - Serverless analytics shortens time from question to answer.
@@ -3488,6 +4394,30 @@ WHERE order_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)
 GROUP BY product_id
 ORDER BY units DESC
 LIMIT 10;
+```
+
+###### Security as Business Value and Cybersecurity Challenges {p1}
+> Security is part of the business case, not only a technical task: a breach costs money, customers and reputation. Organizations face rising cybersecurity challenges such as phishing and stolen credentials, ransomware, misconfigured cloud resources, insider threats, supply-chain attacks and a shortage of security staff. Moving to Google Cloud shifts part of that burden to Google, which secures the infrastructure with defense in depth, encryption by default and dedicated security teams, and it gives customers managed tools to detect and respond. A zero-trust approach, where every request is verified regardless of network location, replaces the old idea of a trusted internal network.
+- Most cloud incidents come from customer misconfiguration and weak identity controls, not from the provider.
+- Defense in depth layers hardware, network, identity, data and application controls.
+- Zero trust (BeyondCorp) grants access by user identity and device state rather than by network.
+- Security Command Center surfaces vulnerabilities, misconfigurations and threats across projects.
+- Phishing-resistant MFA, such as security keys, blocks most credential theft.
+- Faster patching and automated detection reduce the time attackers stay unnoticed.
+| Challenge | Google Cloud response |
+| --- | --- |
+| Stolen credentials | IAM, MFA, security keys |
+| Misconfiguration | Organization policies, Security Command Center |
+| Ransomware and data loss | Backups, object versioning, retention locks |
+| Web attacks and DDoS | Cloud Armor |
+| Too few security experts | Managed services, automated detection |
+? Why does zero trust matter more once employees work from anywhere?
+```bash
+# Enforce two guardrails across the organization
+gcloud resource-manager org-policies enable-enforcement \
+  constraints/iam.disableServiceAccountKeyCreation --organization=123456789012
+gcloud resource-manager org-policies enable-enforcement \
+  constraints/storage.publicAccessPrevention --organization=123456789012
 ```
 
 ###### Building the Business Case: TCO, ROI and Sustainability {p1}
@@ -3552,6 +4482,8 @@ Content-Type: application/json
 - Never trust the client: validate everything on the server.
 - Secrets (database passwords, API keys) live only on the server.
 - Browsers add a CORS check when a page calls another origin; the server must allow it explicitly.
+- A web server serves files such as HTML pages to browsers; a web service (an API) returns data such as JSON for other programs, so front-end and back-end can evolve separately.
+- Send a request from the terminal with curl: `curl -X POST -H "Content-Type: application/json" -d '{"title":"Dune"}' http://localhost:9000/books`; add `-i` to see status and headers.
 | Part | Request | Response |
 | --- | --- | --- |
 | First line | method, path, version | version, status code, reason |
@@ -3679,6 +4611,28 @@ console.log("2 end of script"); // runs before the timer and the file result
 // printed order: 1, 2, 3, 4
 ```
 
+###### The Global and process Objects {p1}
+> You run a JavaScript file with `node index.js`, or type `node` alone for an interactive REPL. Node has no `window` or `document`; its global object is `globalThis` (also called `global`), which holds things available everywhere without importing, such as `console`, `setTimeout`, `setInterval`, `URL`, `fetch` and `structuredClone`. The `process` object describes the running program: `process.env` for configuration, `process.argv` for command-line arguments, `process.memoryUsage()` and `process.cpuUsage()` for resources, `process.exit(code)` to stop, and events such as `exit`. A common mistake is writing browser code that touches `window` or `document`, which throws `ReferenceError` in Node.
+- `node file.js` runs a script; `npm init -y` then `npm run start` is the usual project flow
+- `globalThis` is the standard name for the global object in both Node and browsers
+- Avoid adding your own globals; import what you need instead
+- `process.argv` is an array: `[nodePath, scriptPath, ...args]`
+- `process.env.NODE_ENV` commonly switches development and production behaviour
+- `process.exit(1)` signals failure to the shell; prefer letting the process end naturally when possible
+? Why does `document.querySelector` fail in a Node script?
+```js
+// run: NODE_ENV=development node app.js Alice
+const [, , name = "guest"] = process.argv;
+
+console.log(`Hello, ${name}`);
+console.log("Mode:", process.env.NODE_ENV ?? "production");
+console.log("Node version:", process.version);
+console.log("Heap used (MB):", (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1));
+console.log(typeof globalThis.setTimeout, typeof globalThis.window); // function undefined
+
+process.on("exit", (code) => console.log(`Exiting with code ${code}`));
+```
+
 ###### Modules and npm {p1}
 > A module is a file that exports values so other files can import them, and npm is the package manager that downloads third-party modules. `package.json` records the project name, scripts and dependencies, while `package-lock.json` pins exact versions. Setting `"type": "module"` lets you use `import` and `export`. Never commit `node_modules`; anyone can rebuild it with `npm install`.
 - `npm init -y` creates `package.json`; `npm install @hapi/hapi` adds a dependency.
@@ -3687,6 +4641,8 @@ console.log("2 end of script"); // runs before the timer and the file result
 - `scripts` such as `"start": "node src/server.js"` run with `npm run start`.
 - Add `node_modules` to `.gitignore`; commit `package-lock.json`.
 - `devDependencies` (e.g. `nodemon`, `eslint`) are not needed in production.
+- CommonJS is Node's older module system: `const x = require("./x")` and `module.exports = x`; it is the default when `"type"` is not set, and `.cjs`/`.mjs` force one system per file.
+- Set up a linter with `npm init @eslint/config@latest` and add a `"lint": "eslint ./src"` script so the whole project follows one style guide.
 ```json
 {
   "name": "bookshelf-api",
@@ -3728,6 +4684,38 @@ const file = path.join(import.meta.dirname, "data.json");
 await writeFile(file, JSON.stringify([{ id: randomUUID(), title: "Dune" }]));
 const books = JSON.parse(await readFile(file, "utf8"));
 console.log(books.length); // 1
+```
+
+###### Readable and Writable Streams {p1}
+> A stream processes data piece by piece (in chunks) instead of loading it all into memory first. A readable stream, such as `fs.createReadStream` or an incoming HTTP request, emits `data` events with chunks and an `end` event when finished; a writable stream, such as `fs.createWriteStream` or an HTTP response, accepts chunks with `write()` and is closed with `end()`. Connecting them with `pipeline` moves data from source to destination while respecting backpressure, so a fast reader does not overflow a slow writer. The common mistake is reading a large file with `readFile` in a server, which holds the whole file in memory for every request.
+- Streams emit events: `data`, `end`, `error` (readable) and `finish` (writable)
+- `highWaterMark` sets the chunk size, e.g. `{ highWaterMark: 15 }` for 15 bytes
+- Set `encoding: "utf8"` to receive strings instead of `Buffer` chunks
+- `writable.write(chunk)` returns `false` when the buffer is full; wait for `drain` or use `pipeline`
+- `pipeline(source, ...transforms, destination)` from `node:stream/promises` handles errors and cleanup
+- `req` in `http.createServer` is readable and `res` is writable, so files can be piped straight to clients
+? Why is streaming better than `readFile` for sending a 1 GB file to many clients?
+```js
+import { createReadStream, createWriteStream } from "node:fs";
+import { writeFile } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
+import { Transform } from "node:stream";
+
+await writeFile("input.txt", "streams move data in small chunks\n".repeat(3));
+
+// Readable: log each chunk as it arrives
+const reader = createReadStream("input.txt", { encoding: "utf8", highWaterMark: 32 });
+reader.on("data", (chunk) => console.log("chunk:", JSON.stringify(chunk)));
+reader.on("end", () => console.log("done reading"));
+
+// Readable -> transform -> writable, with backpressure and error handling
+const upper = new Transform({
+  transform(chunk, _enc, callback) {
+    callback(null, chunk.toString().toUpperCase());
+  },
+});
+await pipeline(createReadStream("input.txt"), upper, createWriteStream("output.txt"));
+console.log("output.txt written");
 ```
 
 ###### Environment Variables and Configuration {p1}
@@ -3841,6 +4829,7 @@ server.listen(9000, "localhost", () => console.log("http://localhost:9000"));
 - `h.response(data).code(201)` sets the status; `.header(name, value)` sets a header.
 - Unmatched URLs get a built-in 404 automatically.
 - Split code: `routes.js` (paths), `handler.js` (logic) and `server.js` (start-up).
+- A web framework handles routing, body parsing, errors and plugins so you write only handlers; popular Node choices are Express, hapi, Fastify and Koa, and hapi favours configuration and built-in features over middleware chains.
 ```js
 // src/routes.js
 import { getBooks, addBook } from "./handler.js";
@@ -3922,6 +4911,42 @@ const addBook = (request, h) => {
 ```
 ? Why should a request with a missing required field return 400 rather than 500?
 
+###### Same-Origin Policy and CORS in hapi {p1}
+> Browsers enforce the same-origin policy: a page may only read responses from the same origin, meaning the same scheme, host and port. A front-end on `http://localhost:5173` calling an API on `http://localhost:9000` is therefore cross-origin, and the browser blocks the response unless the server sends CORS headers such as `Access-Control-Allow-Origin`. In hapi you enable this per route with `options: { cors: true }` or for every route with `routes: { cors: { origin: [...] } }` when creating the server. The common mistake is assuming CORS protects the API: it only restricts browsers, while curl, Postman and other servers ignore it, so it does not replace authentication.
+- Origin = scheme + host + port; any difference makes a request cross-origin
+- The browser sends the request but hides the response if the CORS header is missing
+- Non-simple requests (JSON bodies, `PUT`, `DELETE`, custom headers) trigger an `OPTIONS` preflight, which hapi answers automatically when CORS is on
+- `origin: ["*"]` allows any site; list exact origins for a private front-end
+- Postman and curl are not browsers, so CORS errors appear only in the front-end
+| Page origin | API origin | Same origin? |
+| --- | --- | --- |
+| `http://localhost:5173` | `http://localhost:9000` | No, different port |
+| `https://app.example.com` | `https://app.example.com` | Yes |
+| `http://example.com` | `https://example.com` | No, different scheme |
+
+? Why does a request that works in Postman fail with a CORS error in the browser?
+```js
+import Hapi from "@hapi/hapi";
+
+const server = Hapi.server({
+  port: 9000,
+  host: "localhost",
+  routes: {
+    cors: { origin: ["http://localhost:5173"] }, // allow the front-end for every route
+  },
+});
+
+server.route({
+  method: "GET",
+  path: "/notes",
+  handler: () => ({ status: "success", data: { notes: [] } }),
+});
+
+await server.start();
+console.log(`Server running at ${server.info.uri}`);
+// Response now includes: access-control-allow-origin: http://localhost:5173
+```
+
 ###### Consistent Responses and CRUD for the Bookshelf API {p1}
 > A predictable response shape makes an API easy to consume. A common choice is `{ status, message?, data? }`, where `status` is `success` or `fail` and the payload sits under `data`. Combine this with the right status codes and implement full CRUD: create with 201, read with 200, update and delete with 200, and 404 when the id does not exist. Generate unique ids on the server, and set timestamps such as `insertedAt` and `updatedAt` yourself.
 - Success: `{ "status": "success", "data": { ... } }`; failure: `{ "status": "fail", "message": "..." }`.
@@ -3984,6 +5009,7 @@ npm ci --omit=dev && npx pm2 start src/server.js --name api
 - Network tags such as `--tags=api` let firewall rules target specific VMs.
 - `gcloud compute instances list` shows state and external IP.
 - `gcloud compute instances stop NAME` pauses billing for CPU; delete the VM to remove all cost.
+- First create a Google Cloud account with a billing account (new accounts get free trial credit), create a project and enable the Compute Engine API.
 ```bash
 gcloud auth login
 gcloud config set project my-project-id
@@ -3997,6 +5023,32 @@ gcloud compute instances create api-vm \
 gcloud compute instances list
 # NAME    ZONE               MACHINE_TYPE  EXTERNAL_IP    STATUS
 # api-vm  asia-southeast2-a  e2-small      34.101.0.10    RUNNING
+```
+
+###### Publishing the Project to GitHub {p1}
+> The simplest way to move code from your computer to a VM is through a Git repository on GitHub: you push from your machine and `git clone` (later `git pull`) on the VM. This needs Git installed locally, a local repository with the project committed, a GitHub account, and a remote repository linked with `git remote add origin`. A `.gitignore` must exclude `node_modules` and `.env` before the first commit, since dependencies are reinstalled on the VM and secrets must never be published. The common mistake is pushing to a private repository and then failing to clone it on the VM without credentials; use a public repository for practice or set up a deploy key.
+- Install Git and set `user.name` and `user.email` once with `git config --global`
+- `git init`, `git add .`, `git commit -m "..."` creates the local history
+- Create an empty repository on GitHub (no README, so histories do not conflict)
+- `git remote add origin <url>` links local and remote; `git push -u origin main` uploads
+- GitHub no longer accepts account passwords over HTTPS; use a personal access token, SSH key or `gh auth login`
+- On the VM: `git clone <url>` the first time and `git pull` for updates
+? Why must `node_modules` and `.env` be excluded before the first commit?
+```bash
+# on your computer, inside the project folder
+git config --global user.name "Alice Doe"
+git config --global user.email "alice@example.com"
+
+printf "node_modules/\n.env\n" > .gitignore
+git init -b main
+git add .
+git commit -m "Notes API with hapi"
+
+git remote add origin https://github.com/alice/notes-app-back-end.git
+git push -u origin main
+
+# later, on the VM
+git clone https://github.com/alice/notes-app-back-end.git
 ```
 
 ###### Firewall Rules, SSH and a Static IP {p1}
@@ -4029,6 +5081,7 @@ gcloud compute instances add-access-config api-vm --zone=asia-southeast2-a \
 - `localhost` or `127.0.0.1` means "only this machine".
 - Verify from outside with `curl` or Postman using the VM's external IP.
 - If the request times out, check firewall rule, tag, port and bind address in that order.
+- Other common failures: `EADDRINUSE` means the port is taken (stop the old process), `Cannot find module` means `npm ci` was skipped, and a crash on start usually shows its cause in the terminal or `pm2 logs`.
 ```bash
 # on the VM, after: gcloud compute ssh api-vm --zone=asia-southeast2-a
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
@@ -4089,6 +5142,7 @@ pm.test("returns the new book", () => {
 ###### Sending Requests and Organising Collections {p1}
 > A Postman request has a method, a URL, optional query parameters, headers and a body. For a JSON API choose the `raw` body type with JSON, and Postman sets `Content-Type: application/json`. Saving requests into a collection, with folders per resource, gives you a living description of the API that anyone can run. Inspect the status code, response time, headers and pretty-printed body to learn how the server behaves.
 - Choose the method, enter the URL and press Send.
+- Install the Postman desktop app (or use the web version with its agent); the UI has a sidebar for collections and environments, a request builder (method, URL, Params, Headers, Body, Tests tabs) and a response pane.
 - Body tab, `raw`, type `JSON` for POST and PUT payloads.
 - Query params in the Params tab are appended to the URL as `?key=value`.
 - Save requests into a collection with folders such as `Books`.
@@ -4197,6 +5251,31 @@ gcloud billing projects link demo-app-dev-001 --billing-account=AAAAAA-BBBBBB-CC
 gcloud projects list --filter="parent.id=123456789012"
 ```
 
+###### Cloud Computing, Its History and How Google Cloud Works {p2}
+> Cloud computing delivers computing resources (servers, storage, databases, networking, software) over the internet on demand, with pay-as-you-go pricing. It grew out of decades of ideas: mainframe time-sharing in the 1960s, virtualization that let one physical server run many virtual machines, then public clouds from the mid-2000s (Amazon Web Services in 2006, Google App Engine in 2008, followed by Compute Engine and the wider Google Cloud). Google Cloud runs on the same global infrastructure as Google Search and YouTube: data centers grouped into regions and zones, joined by Google's private fiber network, with edge locations close to users. You interact with it through the console, Cloud Shell, the `gcloud` CLI, client libraries and REST APIs.
+- Essential traits: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service.
+- Service models: IaaS (Compute Engine), PaaS (App Engine), SaaS (Workspace), serverless (Cloud Run, Cloud Functions).
+- Virtualization is the technology that made pooling and fast provisioning possible.
+- Every action, whether from the console or the CLI, ends up as a call to a Google Cloud API.
+- Google's private backbone carries traffic between regions instead of the public internet.
+- The Google Cloud console is the web UI; Cloud Shell is a browser terminal with `gcloud` preinstalled; the mobile app shows status and alerts.
+| Year | Milestone |
+| --- | --- |
+| 1960s | Time-sharing on mainframes |
+| 2000s | Server virtualization becomes mainstream |
+| 2006 | First large public IaaS services |
+| 2008 | Google App Engine (PaaS) launches |
+| 2012 onwards | Compute Engine and the full Google Cloud platform |
+? Which essential cloud trait lets you add servers for a sale and remove them afterwards?
+```bash
+# The same API, three front ends: console, Cloud Shell, and the gcloud CLI on your laptop
+gcloud info --format="value(config.account,config.project)"
+gcloud compute regions list --format="table(name,status)" --limit=5
+# The underlying REST call that gcloud makes for you
+curl -s -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  "https://compute.googleapis.com/compute/v1/projects/$(gcloud config get-value project)/regions" | head -20
+```
+
 ###### Resource Hierarchy and Projects {p2}
 > The resource hierarchy is a tree: an organization contains folders, folders contain projects, and projects contain the actual resources such as VMs and buckets. IAM policies and organization policies set on a node are inherited by everything beneath it. A project has three identifiers: a human name, a globally unique project ID that cannot change, and a numeric project number. A common mistake is putting all environments in one project, which makes quotas, billing and permissions impossible to separate cleanly.
 - Use one project per environment per workload, for example `shop-prod` and `shop-dev`.
@@ -4241,6 +5320,30 @@ gcloud config set compute/region asia-southeast2
 gcloud config configurations activate dev     # switch back
 gcloud config list                            # always check before destructive commands
 gcloud compute instances list --format="table(name,zone,status)"
+```
+
+###### Free Trial, Billing Accounts, Budgets and the Pricing Calculator {p2}
+> New users start with the Free Trial, a credit (USD 300 for 90 days) usable on most services, and the Free Tier, a set of monthly allowances that stay free after the trial, such as an e2-micro VM in some US regions, 5 GB of Cloud Storage and Cloud Run and Cloud Functions request quotas. Paid services need a Cloud Billing account linked to the project; one billing account can pay for many projects. A budget compares actual or forecast spend with an amount and sends alerts at thresholds, but it does not stop spending. Before building, estimate cost with the Google Cloud Pricing Calculator. The common surprise is a forgotten resource that keeps billing after the trial ends.
+- Signing up needs a Google account and a payment method for identity verification; no charge happens until you upgrade.
+- After the trial, resources stop unless you upgrade to a paid billing account.
+- Link projects with `gcloud billing projects link`; Billing Account User lets someone attach projects.
+- Budgets can cover a whole billing account, chosen projects, services or labels.
+- Alert thresholds such as 50, 90 and 100 percent go to billing admins by email or to Pub/Sub for automation.
+- The Pricing Calculator needs region, machine type, hours, storage and egress; save and share the estimate.
+| Offer | Duration | What it covers |
+| --- | --- | --- |
+| Free Trial | 90 days | USD 300 credit on most services |
+| Free Tier | Ongoing | Monthly free usage limits per product |
+| Pricing Calculator | Before you build | Estimate of monthly cost |
+? Does a budget alert at 100 percent stop resources from running?
+```bash
+gcloud billing accounts list
+gcloud billing projects link shop-dev-4821 --billing-account=AAAAAA-BBBBBB-CCCCCC
+gcloud billing projects describe shop-dev-4821 --format="value(billingEnabled)"
+gcloud billing budgets create --billing-account=AAAAAA-BBBBBB-CCCCCC \
+  --display-name="shop-dev-monthly" --budget-amount=50USD \
+  --filter-projects=projects/shop-dev-4821 \
+  --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0
 ```
 
 ###### Enabling APIs and Service Usage {p2}
@@ -4388,6 +5491,34 @@ gcloud container clusters get-credentials shop-cluster --region=asia-southeast2
 kubectl get pods
 ```
 
+###### App Engine: A Fully Managed App Platform {p2}
+> App Engine is Google Cloud's platform as a service: you upload source code with an `app.yaml` file and Google builds, runs, scales and load-balances it, with no servers or containers to manage. The standard environment runs supported runtimes (Node.js, Python, Java, Go, PHP, Ruby) in sandboxes that start fast and scale to zero; the flexible environment runs your app in containers on VMs for custom needs but always keeps at least one instance. Every deploy creates a version, and traffic can be split between versions. Each project has one App Engine application whose region cannot be changed later, so choose it carefully.
+- Deploy a Node.js app with `gcloud app deploy`; it runs `npm start` unless `entrypoint` says otherwise.
+- The app must listen on the `PORT` environment variable.
+- `app.yaml` sets runtime, instance class, scaling limits and environment variables.
+- Standard scales to zero; flexible bills for running VMs even when idle.
+- Versions allow instant rollback and traffic splitting by percentage.
+- Services split a large app into parts, each with its own `app.yaml`.
+- For new container-based work, Cloud Run is usually preferred; App Engine stays simple for code-only deploys.
+| Environment | Runs as | Scales to zero | Startup |
+| --- | --- | --- | --- |
+| Standard | Sandboxed runtime | Yes | Seconds |
+| Flexible | Container on VM | No | Minutes |
+? Why must you pick the App Engine region carefully?
+```yaml
+# app.yaml for a Node.js app in the standard environment
+runtime: nodejs22
+instance_class: F1
+env_variables:
+  NODE_ENV: production
+automatic_scaling:
+  min_instances: 0
+  max_instances: 5
+  target_cpu_utilization: 0.65
+# deploy:  gcloud app create --region=asia-southeast2   (once per project)
+#          gcloud app deploy && gcloud app browse
+```
+
 ###### Cloud Functions and Choosing a Compute Option {p2}
 > Cloud Functions runs a single function in response to an event such as an HTTP request, a Pub/Sub message or a Cloud Storage upload. Second generation functions are built on Cloud Run, so they share its scaling and timeout model. You pick a compute service by asking how much control you need, whether the work is request driven, and how spiky the load is. The common mistake is choosing the most powerful option, such as Kubernetes, for a task that a function would solve in twenty lines.
 - A function has one entry point and one trigger.
@@ -4396,6 +5527,7 @@ kubectl get pods
 - Cold starts add latency on the first request after idle.
 - Use secrets from Secret Manager instead of environment variables for credentials.
 - Decision order: Cloud Run or Functions first, GKE if orchestration is needed, VMs only if required.
+- OCR example: a function triggered by an image upload calls the Cloud Vision API `text_detection` and writes the recognised text to another bucket or a database.
 ```python
 # main.py - a Cloud Storage triggered function (2nd gen)
 import functions_framework
@@ -4458,6 +5590,32 @@ gcloud storage sign-url gs://my-demo-bucket-12345/report.pdf \
   --duration=1h --impersonate-service-account=app-sa@shop-prod-9921.iam.gserviceaccount.com
 ```
 
+###### Persistent Disk: Block Storage for VMs {p2}
+> Persistent Disk is the durable block storage behind Compute Engine VMs: it is network-attached, so the data lives independently of the VM and can outlive it, be resized while in use, and be backed up with snapshots. Zonal disks live in one zone; regional disks replicate synchronously across two zones for higher availability. Types trade price for performance, from standard HDD to balanced and SSD, and Hyperdisk lets you set throughput and IOPS separately. Local SSD is faster but physically attached and erased when the VM stops, so it only suits scratch data. Formatting and mounting a new disk inside the VM is a step people often forget.
+- Types: pd-standard (HDD, cheap), pd-balanced (default), pd-ssd (low latency), pd-extreme and Hyperdisk for demanding databases.
+- Performance scales with disk size and the VM's vCPU count.
+- Resize online with `gcloud compute disks resize`, then grow the filesystem inside the VM.
+- Snapshots are incremental and global; snapshot schedules automate backups.
+- A disk can attach read-write to one VM or read-only to many.
+- Disks are encrypted at rest by default; customer-managed keys are optional.
+| Disk | Location | Survives VM deletion | Best for |
+| --- | --- | --- | --- |
+| Zonal persistent disk | One zone | Yes, if not auto-deleted | General VM storage |
+| Regional persistent disk | Two zones | Yes | HA databases |
+| Local SSD | On the host | No | Caches, scratch |
+? What happens to Local SSD data when the VM is stopped?
+```bash
+gcloud compute disks create data-1 --size=100GB --type=pd-balanced --zone=asia-southeast2-a
+gcloud compute instances attach-disk web-1 --disk=data-1 --zone=asia-southeast2-a
+# inside the VM: format once, then mount
+gcloud compute ssh web-1 --zone=asia-southeast2-a --command \
+  "sudo mkfs.ext4 -F /dev/sdb && sudo mkdir -p /mnt/data && sudo mount /dev/sdb /mnt/data"
+gcloud compute resource-policies create snapshot-schedule daily-snap \
+  --region=asia-southeast2 --daily-schedule --start-time=18:00 --max-retention-days=14
+gcloud compute disks add-resource-policies data-1 --resource-policies=daily-snap \
+  --zone=asia-southeast2-a
+```
+
 ###### Cloud SQL: High Availability, Backups and Private IP {p2}
 > Cloud SQL runs MySQL, PostgreSQL or SQL Server and handles patching, backups and failover. High availability adds a standby in another zone that takes over automatically, while read replicas scale reads. Automated backups and point-in-time recovery protect from mistakes. Prefer a private IP in your VPC and connect with the Cloud SQL Auth Proxy so you never open the database to the internet.
 - HA is a regional configuration (`--availability-type=REGIONAL`); ZONAL has no standby.
@@ -4475,6 +5633,30 @@ gcloud sql instances create app-db --database-version=POSTGRES_16 \
   --deletion-protection
 gcloud sql databases create shop --instance=app-db
 cloud-sql-proxy shop-prod-9921:asia-southeast2:app-db --port=5432
+```
+
+###### Cloud Spanner: Globally Distributed Relational Database {p2}
+> Cloud Spanner is a fully managed relational database that scales horizontally: it keeps the SQL, schemas and ACID transactions of a traditional database while spreading data across many servers and, optionally, many regions. It provides strong (external) consistency worldwide using Google's TrueTime clocks, and up to 99.999 percent availability in multi-region configurations. Capacity is set in nodes or processing units and can be changed without downtime. Spanner costs more than Cloud SQL, so it is the right choice only when a single database instance cannot keep up or when you need consistent writes across regions.
+- Regional instances replicate across three zones; multi-region instances span several regions.
+- Primary keys should avoid monotonically increasing values (such as timestamps) to prevent hotspots.
+- Interleaved tables store child rows next to their parent for fast joins.
+- Supports GoogleSQL and a PostgreSQL interface.
+- Scale by adding processing units; no sharding logic in the application.
+- Typical users: global financial ledgers, inventory, gaming and large SaaS back ends.
+| Need | Cloud SQL | Spanner |
+| --- | --- | --- |
+| Scale | Vertical, one primary | Horizontal |
+| Regions | One region (plus replicas) | One or many |
+| Availability SLA | 99.95% (HA) | Up to 99.999% |
+| Cost | Lower | Higher |
+? Why is an auto-incrementing primary key a problem in Spanner?
+```bash
+gcloud spanner instances create shop-spanner --config=regional-asia-southeast2 \
+  --description="Shop" --processing-units=100
+gcloud spanner databases create orders --instance=shop-spanner \
+  --ddl='CREATE TABLE Orders (OrderId STRING(36) NOT NULL, UserId STRING(36), Total NUMERIC) PRIMARY KEY (OrderId)'
+gcloud spanner databases execute-sql orders --instance=shop-spanner \
+  --sql="SELECT COUNT(*) FROM Orders"
 ```
 
 ###### Firestore: Document Database with Realtime Listeners {p2}
@@ -4504,6 +5686,24 @@ def on_change(snapshots, changes, read_time):
 ref.on_snapshot(on_change)
 ```
 
+###### Cloud Bigtable: Wide-Column NoSQL at Scale {p2}
+> Cloud Bigtable is a fully managed wide-column NoSQL database built for very large tables (terabytes to petabytes) with single-digit millisecond reads and writes at high throughput. Data is stored in rows sorted by a single row key, grouped into column families, and every cell can keep several timestamped versions. There are no joins or secondary indexes, so the row key design decides performance: related rows should sit together, and writes should spread across the key space to avoid hotspots. It suits time series, IoT, financial ticks and personalization data, and it is compatible with the HBase API.
+- Throughput scales roughly linearly with the number of nodes; autoscaling can adjust them.
+- Row key example: `sensor#42#2026-01-15T10:00` keeps one sensor's readings together in time order.
+- Avoid keys that start with a timestamp, which send all writes to one node.
+- Replication across clusters in different zones or regions adds availability.
+- Query with the `cbt` CLI, client libraries or GoogleSQL for Bigtable.
+- Use BigQuery for ad hoc analytics; Bigtable is for fast key-based access.
+? Why does a row key that starts with the current timestamp create a hotspot?
+```bash
+gcloud bigtable instances create iot-bt --display-name="IoT" \
+  --cluster-config=id=iot-c1,zone=asia-southeast2-a,nodes=1
+cbt -instance=iot-bt createtable readings
+cbt -instance=iot-bt createfamily readings m
+cbt -instance=iot-bt set readings "sensor#42#2026-01-15T10:00" m:temp=27.5
+cbt -instance=iot-bt read readings prefix="sensor#42#"
+```
+
 ###### BigQuery: Partitioning, Clustering and Cost {p2}
 > BigQuery is a serverless columnar data warehouse where you write SQL and Google provisions the compute. On-demand pricing charges for the bytes your query scans, so reading fewer columns and rows directly cuts the bill. Partitioning splits a table by date or integer range and clustering sorts data within partitions, letting queries skip unneeded blocks. The classic mistake is `SELECT *` on a huge table without a partition filter.
 - Columnar storage means selecting fewer columns scans less data.
@@ -4529,6 +5729,57 @@ SELECT user_id, SUM(total) AS spend
 FROM shop.orders
 WHERE DATE(created_at) = "2026-01-15"
 GROUP BY user_id;
+```
+
+###### Pub/Sub: Asynchronous Messaging {p2}
+> Pub/Sub is a fully managed, global messaging service that decouples the systems that produce events from the systems that process them. Publishers send messages to a topic; each subscription attached to the topic receives a copy and delivers it to its subscribers, either by pull (the consumer asks) or push (Pub/Sub calls an HTTPS endpoint). A message is redelivered until it is acknowledged, so consumers must be idempotent. Pub/Sub absorbs traffic spikes, fans out one event to many services, and feeds streaming pipelines into Dataflow and BigQuery.
+- Topic: where messages are published; subscription: a named stream of those messages for one consumer group.
+- Delivery is at least once by default; exactly-once delivery can be enabled on pull subscriptions.
+- The acknowledgement deadline is how long a subscriber has before the message is redelivered.
+- Dead-letter topics catch messages that keep failing.
+- Ordering keys keep related messages in order when needed.
+- Messages are retained up to 7 days by default for unacknowledged delivery.
+? Why must a Pub/Sub subscriber be safe to run twice on the same message?
+```bash
+gcloud pubsub topics create orders
+gcloud pubsub subscriptions create orders-email --topic=orders --ack-deadline=30
+gcloud pubsub topics publish orders --message='{"order_id": "A-1042", "total": 125000}'
+gcloud pubsub subscriptions pull orders-email --auto-ack --limit=5
+```
+
+###### Dataproc and Dataflow: Processing Big Data {p2}
+> Large datasets need distributed processing, and Google Cloud offers two managed engines. Dataproc runs Apache Spark and Hadoop clusters that start in about 90 seconds, so existing Spark jobs move to the cloud with little change and clusters can be deleted after each job to save money. Dataflow runs Apache Beam pipelines serverlessly: you write one pipeline for batch or streaming data and Dataflow provisions and autoscales the workers. A typical streaming design reads events from Pub/Sub, transforms them in Dataflow and writes results to BigQuery. Choose Dataproc for existing Spark or Hadoop code, Dataflow for new pipelines and streaming.
+- Dataproc: ephemeral clusters per job, Spot workers for cost, data kept in Cloud Storage rather than HDFS.
+- Dataproc Serverless runs Spark batches without managing a cluster.
+- Dataflow: Apache Beam SDK (Java, Python, Go), autoscaling, exactly-once processing for streams.
+- Windowing groups streaming events by time, for example per minute.
+- Dataflow templates launch common pipelines, such as Pub/Sub to BigQuery, without code.
+- Both write to BigQuery, Cloud Storage and Bigtable.
+| Need | Choose |
+| --- | --- |
+| Existing Spark or Hadoop jobs | Dataproc |
+| New batch or streaming pipelines | Dataflow |
+| SQL analytics on the results | BigQuery |
+? A team has hundreds of existing Spark jobs. Which service lets them move fastest?
+```python
+# Dataflow (Apache Beam): count orders per minute from Pub/Sub into BigQuery
+import apache_beam as beam
+from apache_beam.options.pipeline_options import PipelineOptions
+from apache_beam.transforms import window
+import json
+
+opts = PipelineOptions(streaming=True, project="my-project-id", region="asia-southeast2",
+                       runner="DataflowRunner", temp_location="gs://my-demo-bucket-12345/tmp")
+with beam.Pipeline(options=opts) as p:
+    (p
+     | beam.io.ReadFromPubSub(topic="projects/my-project-id/topics/orders")
+     | beam.Map(lambda b: json.loads(b))
+     | beam.WindowInto(window.FixedWindows(60))
+     | beam.Map(lambda o: ("orders", 1))
+     | beam.CombinePerKey(sum)
+     | beam.Map(lambda kv: {"metric": kv[0], "count": kv[1]})
+     | beam.io.WriteToBigQuery("my-project-id:shop.orders_per_minute",
+                               schema="metric:STRING,count:INTEGER"))
 ```
 
 ##### Networking Services on Google Cloud {p2}
@@ -4656,6 +5907,23 @@ gcloud dns record-sets create db.internal.example.com. --zone=internal-zone \
 gcloud compute vpn-gateways create ha-vpn --network=app-vpc --region=asia-southeast2
 ```
 
+###### Cloud CDN: Caching at the Edge {p2}
+> Cloud CDN caches content at Google's edge locations around the world so users download it from a nearby point instead of from your backend. It is enabled on a backend service or backend bucket of the global external Application Load Balancer, so it needs no separate setup beyond that load balancer. Responses are cached according to `Cache-Control` headers and the cache mode, and the cache key decides which requests share an entry. Serving cached content lowers latency, backend load and egress cost. Caching personalized responses by mistake, or forgetting to invalidate after a deploy, are the common problems.
+- Works with instance groups, Cloud Run (serverless NEGs) and Cloud Storage backend buckets.
+- Cache modes: `CACHE_ALL_STATIC` (default), `USE_ORIGIN_HEADERS` and `FORCE_CACHE_ALL`.
+- `Cache-Control: public, max-age=3600` makes a response cacheable for an hour.
+- Never cache responses containing user data; send `Cache-Control: private` for them.
+- Invalidate a path with `gcloud compute url-maps invalidate-cdn-cache` after updating content.
+- Signed URLs or signed cookies protect cached private content.
+- Monitor the cache hit ratio; a low ratio means headers or cache keys need tuning.
+? Why must personalized API responses send Cache-Control private?
+```bash
+gcloud compute backend-buckets create static-be --gcs-bucket-name=my-demo-bucket-12345 --enable-cdn
+gcloud compute backend-services update web-be --global --enable-cdn \
+  --cache-mode=CACHE_ALL_STATIC --default-ttl=3600
+gcloud compute url-maps invalidate-cdn-cache web-map --path="/static/*" --async
+```
+
 ##### Cloud Monitoring and Logging {p2}
 > Operating on Google Cloud means seeing what your system is doing. Cloud Logging stores logs, Cloud Monitoring stores metrics and drives dashboards and alerts, and together with Trace and Error Reporting they form the observability suite. The sub-topics cover gathering signals, querying them, turning them into alerts and recording who did what.
 - Logs describe events; metrics describe numbers over time; traces follow a request across services.
@@ -4757,6 +6025,36 @@ notificationChannels: []
 gcloud logging read \
   'logName:"cloudaudit.googleapis.com%2Factivity" AND protoPayload.methodName:"setIamPolicy"' \
   --limit=5 --format="table(timestamp,protoPayload.authenticationInfo.principalEmail)"
+```
+
+###### Error Reporting, Cloud Trace and Cloud Profiler {p2}
+> Three more tools in Google Cloud's operations suite help with application problems. Error Reporting scans logs and reported exceptions, groups identical stack traces into one error, counts occurrences and notifies you when a new error appears. Cloud Trace records how long each request spends in every service and call, shown as a waterfall of spans, so you can see which step is slow. Cloud Profiler continuously samples CPU time and memory allocation in production with very low overhead and shows which functions consume the most. Together with logs and metrics they let you go from "users see errors" to the exact line and slow call.
+- Error Reporting works automatically for Cloud Run, App Engine and Cloud Functions when stack traces are written to logs.
+- Errors can be marked acknowledged or resolved; a resolved error that comes back reopens.
+- Trace data comes from OpenTelemetry or built-in instrumentation; Cloud Run and App Engine add some traces automatically.
+- Trace latency reports compare distributions before and after a release.
+- Profiler supports Go, Java, Node.js and Python with an agent started in code.
+- Flame graphs in Profiler show which call stacks use the most CPU or memory.
+| Tool | Answers | Data source |
+| --- | --- | --- |
+| Error Reporting | Which exceptions are new or frequent? | Logs and the API |
+| Cloud Trace | Where is a request slow? | Spans from instrumentation |
+| Cloud Profiler | Which code uses CPU and memory? | Continuous sampling |
+? A request takes 3 seconds but CPU is low. Which tool shows where the time goes?
+```python
+# Python service: report a handled error and start the profiler
+import googlecloudprofiler
+from google.cloud import error_reporting
+
+googlecloudprofiler.start(service="checkout", service_version="1.4.0")   # continuous profiling
+errors = error_reporting.Client(service="checkout")
+
+def charge(order):
+    try:
+        return payment_gateway.charge(order)
+    except Exception:
+        errors.report_exception()      # grouped and counted in Error Reporting
+        raise
 ```
 
 ##### Identity and Access Management on Google Cloud {p2}
@@ -4867,6 +6165,23 @@ commit -> Cloud Build -> Artifact Registry -> Cloud Run revision -> traffic shif
                           Cloud SQL (private) + Secret Manager + Cloud Logging
 ```
 
+###### Deploying Solutions from Google Cloud Marketplace {p2}
+> Google Cloud Marketplace is a catalogue of ready-made solutions from Google and partners: software stacks on VMs (such as WordPress or a LAMP stack), Kubernetes apps, SaaS products and datasets. Choosing one and clicking Launch deploys all its resources (VMs, disks, firewall rules, sometimes load balancers) into your project with a preconfigured setup, which saves hours compared to installing by hand. Billing appears on your Google Cloud bill, combining the infrastructure cost with any licence fee. You still own the deployed resources, so updates, backups and security hardening remain your job.
+- Solutions are tagged by type: VM, Kubernetes app, SaaS, API or dataset.
+- Check the pricing tab: infrastructure plus licence, billed hourly or by subscription.
+- Deployments are managed as a group, so you can review or delete everything the solution created.
+- Change default passwords and restrict firewall rules after launch.
+- Private Marketplace lets an organization curate approved solutions.
+- Prefer solutions from verified publishers and review their update policy.
+? After a Marketplace WordPress launch, which tasks are still yours?
+```bash
+# Resources created by a Marketplace VM solution are ordinary resources in your project
+gcloud compute instances list --filter="labels.goog-dm:*" --format="table(name,zone,status)"
+gcloud compute firewall-rules list --filter="name~wordpress"
+# tighten the admin port the solution opened
+gcloud compute firewall-rules update wordpress-1-tcp-443 --source-ranges=203.0.113.0/24
+```
+
 ###### Building and Storing Container Images {p2}
 > A Dockerfile describes how to build an image, and Cloud Build runs that build on Google's servers so you do not need Docker locally. The resulting image is pushed to Artifact Registry, a regional repository with IAM, vulnerability scanning and cleanup policies. Tag images with an immutable identifier such as a git commit SHA so every deployment can be traced back to source. A mistake is deploying the `latest` tag, which hides which code is actually running.
 - Use small base images and multi-stage builds to shrink images and attack surface.
@@ -4955,6 +6270,32 @@ gcloud run services update-traffic api --region=asia-southeast2 \
   --to-revisions=api-00001-xyz=100
 ```
 
+###### Best Practices for Implementing Cloud Solutions {p2}
+> Google's Architecture Framework groups the lessons of many deployments into pillars: operational excellence, security, reliability, cost optimization and performance. In practice that means automating everything (infrastructure as code, CI/CD), granting least privilege with dedicated service accounts, designing for failure across zones with health checks and backups, monitoring what users experience, and treating cost as a metric you review. Start with managed services so Google carries the operational load, and document decisions so the next engineer knows why. Skipping these for a quick launch usually costs more later in outages and rework.
+- Operational excellence: IaC, CI/CD, runbooks, observability from day one.
+- Security: least privilege, no service account keys, secrets in Secret Manager, private networking.
+- Reliability: multiple zones, health checks, autoscaling, tested backups and restores, SLOs.
+- Cost: right-size, autoscale to zero where possible, labels, budgets, committed use for steady load.
+- Performance: pick regions close to users, cache with Cloud CDN and Memorystore, load test before launch.
+- Separate projects per environment and promote the same artifact from dev to prod.
+| Pillar | Example practice |
+| --- | --- |
+| Operational excellence | Terraform plus Cloud Build trigger |
+| Security | Dedicated service account per service |
+| Reliability | Regional MIG or Cloud Run across zones |
+| Cost optimization | Budgets and labels on every project |
+| Performance | Cloud CDN for static content |
+? Why promote the same container image from staging to production instead of rebuilding it?
+```text
+Pre-launch checklist
+[ ] Infrastructure in Terraform, state in a GCS bucket
+[ ] CI/CD builds once, deploys the same image to staging then prod
+[ ] Dedicated service accounts, no keys, secrets in Secret Manager
+[ ] Resources spread over zones; backups enabled and a restore tested
+[ ] Uptime check, alert policies and an SLO dashboard
+[ ] Labels, budget and alerts on the project
+```
+
 #### Becoming a Google Cloud Architect {p3} {#course-becoming-a-google-cloud-architect}
 > Designing Google Cloud architectures from VMs to highly available, scalable and automated solutions, with preparation for the Professional Cloud Architect exam. Afterwards you can choose services against requirements and justify trade-offs. (Advanced level.)
 - Start from requirements: availability, latency, compliance, cost, then pick services.
@@ -4974,6 +6315,26 @@ gcloud run services update-traffic api --region=asia-southeast2 \
 - Quotas protect you and Google; request increases before launches.
 - Shared responsibility: Google secures the infrastructure; you secure configuration, identity and data.
 
+###### Cloud Computing, Google's Network, Regions and Zones {p3}
+> Cloud computing means renting computing, storage and networking on demand, provisioned by API and billed by use, instead of buying and running hardware. Google Cloud runs it on Google's own global infrastructure: data centers grouped into regions (independent geographic areas such as asia-southeast2 in Jakarta), each with three or more zones (isolated failure domains), connected by Google's private fiber backbone with many edge points of presence near users. For an architect, these physical facts drive design: zones define what can fail together, regions define latency and data residency, and the backbone makes global services such as the external Application Load Balancer and multi-region storage possible.
+- Essential traits: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service.
+- A zone failure is survived by spreading across zones; a regional outage needs a second region.
+- Resources are zonal (VMs, zonal disks), regional (subnets, regional MIGs, Cloud SQL HA) or global (VPC, global load balancer, images).
+- Pick regions by user latency, data residency rules, service availability and price.
+- Edge points of presence and Cloud CDN bring traffic onto Google's network close to the user.
+- Not every product or machine type exists in every region; check before committing.
+| Scope | Example | Fails with |
+| --- | --- | --- |
+| Zonal | VM, zonal persistent disk | One zone |
+| Regional | Subnet, regional MIG | One region |
+| Global | VPC, global load balancer | Rarely, by design |
+? A design runs two VMs in the same zone behind a load balancer. What failure does it not survive?
+```bash
+gcloud compute regions list --format="table(name,status)" --limit=10
+gcloud compute zones list --filter="region:asia-southeast2" --format="value(name)"
+gcloud compute machine-types list --zones=asia-southeast2-a --filter="name:c3-*" --limit=3
+```
+
 ###### Resource Hierarchy, Projects and Folders {p3}
 > Google Cloud resources live in projects, projects live in folders, and folders live under one organization node tied to your Cloud Identity or Workspace domain. The hierarchy is a tree for inheritance: an IAM binding or policy applied to a folder flows to every project below it. A common layout separates environments (prod, staging, dev) and teams into folders and gives each workload its own project, so blast radius, billing and quotas stay isolated. Moving a project changes which policies apply.
 - Project has a name, a globally unique project ID that cannot change, and a project number.
@@ -4983,6 +6344,7 @@ gcloud run services update-traffic api --region=asia-southeast2 \
 - Labels organize resources for billing and filtering; tags drive policy and firewall rules.
 - Billing accounts link to projects; budgets and alerts watch spend.
 - Deleting a project schedules it for deletion with a 30 day recovery window.
+- Getting started: sign up with a Google account, activate the Free Trial credit, create a project, then grant teammates access on the IAM page or with `gcloud projects add-iam-policy-binding`.
 ```bash
 gcloud resource-manager folders create --display-name="prod" --organization=123456789
 gcloud projects create shop-prod-001 --folder=987654321
@@ -4990,6 +6352,33 @@ gcloud billing projects link shop-prod-001 \
   --billing-account=0X0X0X-0X0X0X-0X0X0X
 gcloud services enable compute.googleapis.com run.googleapis.com \
   --project=shop-prod-001
+```
+
+###### Interacting with Google Cloud: Console, Cloud Shell, gcloud and APIs {p3}
+> Every Google Cloud action is an API call, and there are several ways to make it. The Google Cloud console is the web interface for exploring and one-off tasks. Cloud Shell is a free browser terminal with `gcloud`, `kubectl`, `terraform` and 5 GB of persistent home storage. The Google Cloud CLI (`gcloud`, plus `gcloud storage` and `bq`) scripts everything from a laptop or pipeline. Client libraries call the APIs from application code, and infrastructure as code tools call them declaratively. An architect should treat the console as a viewer and keep repeatable changes in scripts or code, so environments can be reproduced and reviewed.
+- `gcloud init` and named configurations store account, project and default region.
+- `--format` and `--filter` turn gcloud output into script-friendly values.
+- Client libraries use Application Default Credentials: an attached service account in the cloud, `gcloud auth application-default login` locally.
+- The console's "Equivalent command line" link shows the gcloud command for a form.
+- The Cloud mobile app shows incidents, billing and basic resource status.
+- Billing export to BigQuery is configured in the console under Billing, then queried with SQL for cost analysis.
+| Tool | Best for |
+| --- | --- |
+| Console | Exploring, visual checks |
+| Cloud Shell | Quick CLI work without local setup |
+| gcloud CLI | Scripts and automation |
+| Client libraries | Application code |
+| Terraform | Reproducible infrastructure |
+? Why should production changes go through scripts or IaC rather than console clicks?
+```bash
+gcloud config configurations create shop-prod
+gcloud config set project shop-prod-001
+gcloud config set compute/region asia-southeast2
+gcloud compute instances list --filter="status=RUNNING" --format="value(name,zone.basename())"
+bq query --use_legacy_sql=false \
+  'SELECT service.description, ROUND(SUM(cost), 2) AS cost
+   FROM `shop-prod-001.billing.gcp_billing_export_v1_0X0X0X_0X0X0X_0X0X0X`
+   GROUP BY 1 ORDER BY 2 DESC LIMIT 5'
 ```
 
 ###### IAM: Principals, Roles and Service Accounts {p3}
@@ -5075,6 +6464,7 @@ gcloud billing budgets create --billing-account=0X0X0X-0X0X0X-0X0X0X \
 - App Engine is a fully managed platform, now less common than Cloud Run for new work.
 - Use stateless designs so instances are disposable and scalable.
 - Requirement keywords: "lowest ops" points to Cloud Run or Functions; "existing Kubernetes" points to GKE.
+- Add storage to a VM with `gcloud compute disks create` and `gcloud compute instances attach-disk`, then format and mount it inside the guest; persistent disks outlive the VM and can be resized online.
 | Service | Unit | Scales to zero | Pick when |
 | --- | --- | --- | --- |
 | Compute Engine | VM | No | Full OS control, lift-and-shift |
@@ -5141,6 +6531,55 @@ gcloud compute routers create nat-router --network=host-vpc \
 gcloud compute routers nats create nat-config --router=nat-router \
   --region=asia-southeast2 --auto-allocate-nat-external-ips \
   --nat-all-subnet-ip-ranges
+```
+
+###### Containers and Kubernetes: Deploying to GKE {p3}
+> A container packages an application and its dependencies into an image that runs the same everywhere. Kubernetes orchestrates containers across a cluster of nodes: you declare a Deployment (how many replicas of which image) and a Service (a stable address and load balancer for them), and Kubernetes keeps reality matching that declaration, restarting failed pods and rolling out new versions. GKE is Google's managed Kubernetes: Autopilot mode also manages the nodes and bills per pod, while Standard mode leaves node pools to you. Choose GKE when you run many cooperating services or need the Kubernetes ecosystem; a single stateless API is usually simpler on Cloud Run.
+- Images are built with Cloud Build or Docker and stored in Artifact Registry.
+- Pod: one or more containers scheduled together; Deployment: manages replica pods; Service: exposes them.
+- A Service of type `LoadBalancer` creates a Google Cloud network load balancer; an Ingress or Gateway creates an Application Load Balancer.
+- Regional clusters spread the control plane and nodes across zones.
+- Workload Identity lets pods act as Google service accounts without keys.
+- Rolling updates replace pods gradually; `kubectl rollout undo` rolls back.
+? What does a Kubernetes Service add on top of a Deployment?
+```bash
+gcloud container clusters create-auto shop-gke --region=asia-southeast2
+gcloud container clusters get-credentials shop-gke --region=asia-southeast2
+
+kubectl create deployment web --image=us-docker.pkg.dev/google-samples/containers/gke/hello-app:1.0
+kubectl scale deployment web --replicas=3
+kubectl expose deployment web --type=LoadBalancer --port=80 --target-port=8080
+kubectl get service web --watch            # wait for the EXTERNAL-IP
+kubectl set image deployment/web hello-app=us-docker.pkg.dev/google-samples/containers/gke/hello-app:2.0
+kubectl rollout status deployment/web
+```
+
+###### Big Data and Machine Learning: BigQuery, Looker Studio, Pub/Sub and Vertex AI {p3}
+> Google Cloud's data platform follows a pipeline: ingest, process, store, analyze and act. Pub/Sub ingests streams of events from apps and devices, decoupling producers from consumers. Dataflow (Apache Beam) and Dataproc (Spark and Hadoop) process data in batch or streaming. BigQuery stores and analyzes it with SQL at petabyte scale without servers, and Looker Studio turns query results into shareable dashboards. Vertex AI trains, tunes and serves machine learning and generative AI models, while BigQuery ML trains models directly with SQL and pre-trained APIs handle vision, speech and language. An architect picks the managed, serverless pieces first and connects them with Pub/Sub.
+- Pub/Sub: topics and subscriptions, at-least-once delivery, push or pull, global and autoscaling.
+- BigQuery: separate storage and compute, partition and cluster tables, pay per bytes scanned or reserved slots.
+- Looker Studio connects to BigQuery and refreshes charts from live queries.
+- Streaming design: Pub/Sub to Dataflow to BigQuery for near real-time dashboards.
+- Vertex AI covers datasets, training, model registry, endpoints and pipelines.
+- Choose pre-trained APIs or foundation models before building a custom model.
+| Stage | Service |
+| --- | --- |
+| Ingest | Pub/Sub |
+| Process | Dataflow, Dataproc |
+| Store and analyze | BigQuery |
+| Visualize | Looker Studio |
+| Machine learning | Vertex AI, BigQuery ML |
+? Why place Pub/Sub between event producers and the processing pipeline?
+```bash
+gcloud pubsub topics create clicks
+gcloud pubsub subscriptions create clicks-bq --topic=clicks \
+  --bigquery-table=shop-prod-001:analytics.clicks --use-topic-schema
+gcloud pubsub topics publish clicks --message='{"page": "/cart", "user": "u-7"}'
+
+bq query --use_legacy_sql=false \
+  'SELECT page, COUNT(*) AS views FROM `shop-prod-001.analytics.clicks`
+   GROUP BY page ORDER BY views DESC LIMIT 10'
+# Looker Studio: add BigQuery as a data source and chart views per page
 ```
 
 ##### Management and Monitoring for Architects {p3}
@@ -5254,6 +6693,28 @@ def get_order(order_id: str):
 - GKE has horizontal pod, vertical pod and cluster autoscaling.
 - Terraform and Cloud Build make infrastructure and deployments repeatable.
 
+###### Network Interconnection: VPN, Interconnect and Peering {p3}
+> Hybrid and multi-network designs need private links between networks. Cloud VPN creates IPsec tunnels over the internet to an on-premises or other-cloud gateway; HA VPN with two tunnels and BGP gives a 99.99 percent SLA and up to 3 Gbps per tunnel. Cloud Interconnect provides private physical connectivity: Dedicated Interconnect (10 or 100 Gbps circuits in a colocation facility) or Partner Interconnect (50 Mbps to 50 Gbps through a provider). Cloud Router exchanges routes dynamically with BGP. Between Google Cloud VPCs, VPC Network Peering connects networks privately, and Shared VPC shares one network across projects. Peering also offers direct and carrier peering to reach Google's public services.
+- Choose VPN for fast, low-cost setup and encryption; Interconnect for high bandwidth, steady latency and lower egress price.
+- Interconnect is not encrypted by default; add MACsec or HA VPN over Interconnect when required.
+- Redundant Interconnect (two connections in different edge availability domains) is needed for the 99.99 percent SLA.
+- VPC peering is non-transitive and requires non-overlapping ranges.
+- Network Connectivity Center builds hub-and-spoke designs across VPN, Interconnect and VPCs.
+- Plan IP ranges for all connected networks before building anything.
+| Option | Bandwidth | Path | Encrypted by default |
+| --- | --- | --- | --- |
+| HA VPN | Up to 3 Gbps per tunnel | Internet | Yes |
+| Partner Interconnect | 50 Mbps to 50 Gbps | Provider | No |
+| Dedicated Interconnect | 10 or 100 Gbps per link | Direct | No |
+| VPC peering | Full VPC speed | Google network | Inside Google |
+? A company needs 20 Gbps of steady traffic to on-premises. Which option fits?
+```bash
+gcloud compute vpn-gateways create ha-vpn --network=host-vpc --region=asia-southeast2
+gcloud compute routers create vpn-router --network=host-vpc --region=asia-southeast2 --asn=65001
+gcloud compute networks peerings create host-to-data --network=host-vpc \
+  --peer-project=data-project-id --peer-network=data-vpc
+```
+
 ###### Managed Instance Groups and Autoscaling {p3}
 > A managed instance group (MIG) creates and manages identical VMs from an instance template. It autoheals by recreating instances that fail a health check, autoscales by policy and supports rolling updates. Regional MIGs distribute instances over several zones, so a zone outage removes only a share of capacity. Autoscaling policies target a metric: average CPU, HTTP load balancing utilization or a custom Monitoring metric. A cool-down period tells the autoscaler how long a new VM takes to initialize.
 - Instance template is immutable; create a new template and roll it out to update.
@@ -5315,6 +6776,8 @@ spec:
 - Run plan in pull requests and apply from a pipeline with a deploy service account.
 - Import existing resources and detect drift by running plan regularly.
 - Avoid putting secrets in code or state; use Secret Manager references.
+- Cloud Deployment Manager is Google's older IaC service: a YAML config (optionally with Jinja or Python templates) lists resources, `gcloud deployment-manager deployments create web --config=web.yaml` creates them and `update` applies changes.
+- Deployment Manager is being retired in favor of Infrastructure Manager and Terraform, so learn it to read existing setups but write new infrastructure in Terraform.
 ```hcl
 terraform {
   backend "gcs" {
@@ -5361,6 +6824,33 @@ images:
 - 'asia-southeast2-docker.pkg.dev/$PROJECT_ID/app/api:$COMMIT_SHA'
 ```
 
+###### Choosing a Load Balancer {p3}
+> Google Cloud has several load balancers, and the choice follows four questions: is the traffic HTTP(S) or plain TCP and UDP, does it come from the internet or from inside the VPC, must it be global or can it be regional, and do you need the client IP preserved (passthrough) or terminated at a proxy. HTTP(S) from users worldwide points to the global external Application Load Balancer, with one anycast IP, URL routing, managed certificates, Cloud CDN and Cloud Armor. Internal HTTP between services uses the internal Application Load Balancer, and TCP or UDP traffic uses a proxy or passthrough Network Load Balancer. The usual exam trap is choosing a regional balancer when users are global, or a proxy when the client IP must reach the backend unchanged.
+- Application Load Balancers work at layer 7 and route by host, path and headers.
+- Proxy Network Load Balancers terminate TCP or SSL; passthrough Network Load Balancers forward packets and keep the client IP.
+- Only external Application and proxy Network Load Balancers can be global.
+- Backends: managed instance groups, network endpoint groups (including serverless NEGs for Cloud Run) and buckets.
+- Health checks need firewall rules for `130.211.0.0/22` and `35.191.0.0/16`.
+- Premium network tier is required for global load balancing.
+| Traffic | Source | Choose |
+| --- | --- | --- |
+| HTTP(S), worldwide users | Internet | Global external Application LB |
+| HTTP(S), one region | Internet | Regional external Application LB |
+| HTTP(S) between services | Inside VPC | Internal Application LB |
+| TCP/SSL, global | Internet | Global external proxy Network LB |
+| TCP/UDP, keep client IP | Internet | External passthrough Network LB |
+| TCP/UDP internal | Inside VPC | Internal passthrough Network LB |
+? A UDP game server must see each client's real IP address. Which load balancer fits?
+```bash
+# Global external Application Load Balancer in front of a regional MIG
+gcloud compute firewall-rules create allow-hc --network=host-vpc \
+  --allow=tcp:8080 --source-ranges=130.211.0.0/22,35.191.0.0/16 --target-tags=web
+gcloud compute url-maps create web-map --default-service=web-bes
+gcloud compute target-http-proxies create web-proxy --url-map=web-map
+gcloud compute forwarding-rules create web-fr --global \
+  --load-balancing-scheme=EXTERNAL_MANAGED --target-http-proxy=web-proxy --ports=80
+```
+
 ##### Designing and Deploying Cloud Solutions {p3}
 > This module turns requirements into a deployable design that is highly available, secure, cost-efficient and operable. You start by classifying requirements, then eliminate single points of failure, plan disaster recovery by RTO and RPO, and balance cost. The final skill is to document trade-offs, because architecture is explicit compromise.
 - Translate business requirements into technical ones: availability, latency, compliance, cost.
@@ -5368,6 +6858,33 @@ images:
 - Regional versus multi-regional is a trade between cost and resilience.
 - Plan disaster recovery by RTO and RPO.
 - Balance cost with commitments, Spot and autoscaling.
+
+###### Choosing an Application Architecture: Monolith to Microservices {p3}
+> Designing a solution starts by turning requirements into services, then picking an application architecture. A monolith keeps all features in one deployable unit: simple to build, test and deploy at first, but it scales as one piece and every change redeploys everything. Microservices split the system into small services owned by separate teams, each with its own data and deploy cycle, communicating through APIs and events: they scale and evolve independently but add network calls, distributed data and operational complexity. Event-driven designs with Pub/Sub decouple services further. The network architecture follows: which services are public, which stay private, and how they reach databases. Starting with microservices for a small team is a frequent over-design.
+- Define services from business capabilities (orders, payments, catalog), not from technical layers.
+- Each microservice owns its data; no shared database tables between services.
+- Synchronous calls (REST, gRPC) are simple but couple availability; asynchronous messaging (Pub/Sub) absorbs failures and spikes.
+- Use an API gateway (API Gateway, Apigee) as the single entry point with authentication and quotas.
+- Design for failure: timeouts, retries with backoff, circuit breakers and idempotent handlers.
+- Deploy each service independently on Cloud Run, GKE or Cloud Functions, with its own service account.
+- Trace requests across services with Cloud Trace and correlate logs by trace ID.
+| Aspect | Monolith | Microservices |
+| --- | --- | --- |
+| Deploy | One unit | Per service |
+| Scaling | Whole app | Per service |
+| Team fit | Small team | Several autonomous teams |
+| Main risk | Slow, risky releases | Distributed complexity |
+? Why should each microservice own its database?
+```text
+Requirement: online shop, 3 teams, traffic spikes on sales days
+
+Public entry     Global external Application LB -> API Gateway
+Services         orders (Cloud Run), catalog (Cloud Run), payments (Cloud Run, private)
+Async events     orders publishes "order.created" to Pub/Sub -> email and stock services subscribe
+Data             orders: Cloud SQL; catalog: Firestore; analytics: BigQuery
+Network          Cloud Run egress through Serverless VPC Access to private Cloud SQL IPs
+Identity         one service account per service, least privilege
+```
 
 ###### Eliminating Single Points of Failure: Zones, Health Checks and Load Balancers {p3}
 > A zone is a failure domain, a region is a group of zones, and a global load balancer fronts backends in several regions. High availability means no single zone or component whose failure takes the service down. Put instances in a regional managed instance group, put a load balancer in front, and attach health checks so unhealthy backends are removed from rotation automatically. Make sure the surviving capacity can carry the load when a zone is lost.
@@ -5412,6 +6929,32 @@ Design choice:
   Traffic     global load balancer with health checks, automatic failover
   Data store  Cloud Storage dual-region bucket
 Trade-off: cost of idle standby accepted to meet the 30 minute RTO.
+```
+
+###### Designing Secure Systems {p3}
+> A secure design applies defense in depth: identity, network, data and application controls, each assuming the others may fail. Identity comes first, with least-privilege IAM, a dedicated service account per workload and no long-lived keys. The network keeps backends private (no external IPs, Cloud NAT for egress, Private Google Access), exposes only the load balancer, and protects it with Cloud Armor. Data is encrypted by default, with Cloud KMS customer-managed keys when compliance demands key control, secrets in Secret Manager, and VPC Service Controls around sensitive APIs to block exfiltration. Audit logs, Security Command Center and organization policies make the posture visible and enforced.
+- Shared responsibility: Google secures the infrastructure; you secure identities, configuration and data.
+- Organization policies enforce guardrails such as no external IPs and no service account keys.
+- Identity-Aware Proxy gives identity-based access to internal apps and SSH without a VPN.
+- Cloud Armor adds WAF rules, rate limiting and DDoS protection at the edge.
+- CMEK with Cloud KMS lets you control, rotate and revoke encryption keys.
+- Binary Authorization ensures only signed, scanned images are deployed.
+- Data Access audit logs and log sinks to a separate security project support investigations.
+| Layer | Control |
+| --- | --- |
+| Identity | IAM least privilege, service accounts, Workload Identity Federation |
+| Network | Private backends, firewall rules, Cloud Armor, IAP |
+| Data | Default encryption, Cloud KMS, Secret Manager, VPC Service Controls |
+| Operations | Audit logs, Security Command Center, organization policies |
+? Which control stops data from a BigQuery dataset being copied to a project outside the company with stolen credentials?
+```bash
+gcloud kms keyrings create app-ring --location=asia-southeast2
+gcloud kms keys create data-key --keyring=app-ring --location=asia-southeast2 \
+  --purpose=encryption --rotation-period=90d --next-rotation-time=2027-01-01T00:00:00Z
+gcloud compute security-policies create web-armor
+gcloud compute security-policies rules create 1000 --security-policy=web-armor \
+  --expression="evaluatePreconfiguredWaf('sqli-v33-stable')" --action=deny-403
+gcloud compute backend-services update web-bes --global --security-policy=web-armor
 ```
 
 ###### Cost Optimization and Documenting Trade-offs {p3}

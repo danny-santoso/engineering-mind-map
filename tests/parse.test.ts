@@ -37,7 +37,12 @@ describe('parseContent', () => {
 
   it('keeps code blocks verbatim, including lines that look like markup', () => {
     const [, , caching] = parseContent(md(SAMPLE));
-    expect(caching.code).toEqual({ l: 'python', src: '# a comment, not a heading\n- not a key idea' });
+    expect(caching.code).toEqual([{ l: 'python', src: '# a comment, not a heading\n- not a key idea' }]);
+  });
+
+  it('keeps one code block per language, in order', () => {
+    const [, topic] = parseContent(md('# R\n> r\n## A\n> a\n```swift\nlet a = 1\n```\n```kotlin\nval a = 1\n```\n```dart\nfinal a = 1;\n```\n'));
+    expect(topic.code?.map((c) => c.l)).toEqual(['swift', 'kotlin', 'dart']);
   });
 
   it('parses tables, skipping the separator row and honouring escaped pipes', () => {
@@ -67,6 +72,7 @@ describe('parseContent', () => {
     ['unknown related titles', '# R\n> r\n## A\n> a\n~ Nope\n', /Related topic "Nope" does not exist/],
     ['missing summaries', '# R\n> r\n## A\n- key\n', /"A" has no summary/],
     ['skipped heading levels', '# R\n> r\n### Deep\n> d\n', /skips a level/],
+    ['two code blocks in one language', '# R\n> r\n## A\n> a\n```js\n1\n```\n```js\n2\n```\n', /already has a js code block/],
     ['unclosed code blocks', '# R\n> r\n```js\nconst a = 1;\n', /never closed/],
     ['stray text', '# R\n> r\nplain text\n', /Unrecognised line/],
     ['unknown attributes', '# R\n> r\n## A {hot}\n> a\n', /Unknown heading attribute/],

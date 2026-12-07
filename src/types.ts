@@ -29,7 +29,8 @@ export interface TopicRecord {
   q?: string[];
   /** Related topic ids. */
   r?: string[];
-  code?: CodeSample;
+  /** Code samples, at most one per language; several are shown as tabs. */
+  code?: CodeSample[];
   /** Table rows; the first row is the header. */
   tb?: string[][];
 }
@@ -44,7 +45,8 @@ export interface TopicNode {
   keys: string[];
   questions: string[];
   related: string[];
-  code?: CodeSample;
+  /** Code samples, at most one per language; several are shown as tabs. */
+  code: CodeSample[];
   /** Table rows; the first row is the header. */
   table?: string[][];
   parent: TopicNode | null;

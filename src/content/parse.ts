@@ -10,13 +10,13 @@
  *   ? Self-check question
  *   ~ Related Title; Another Title; #or-an-id
  *   ```swift
- *   one code block per topic, copied verbatim
- *   ```
+ *   a code block, copied verbatim; a topic may have one block per language,
+ *   ```               shown as tabs (e.g. the same example in Swift, Kotlin and Dart)
  *   | Header | Header |       one table per topic; the first row is the header,
  *   | --- | --- |             separator rows are skipped, `\|` escapes a pipe
  *   | cell | cell |
  */
-import type { Priority, TopicRecord } from '../types';
+import type { CodeSample, Priority, TopicRecord } from '../types';
 
 export interface ContentFile {
   name: string;
@@ -43,7 +43,7 @@ interface Draft {
   relatedRefs: string[];
   priority?: Priority;
   explicitId?: string;
-  code?: { l: string; src: string };
+  code: CodeSample[];
   table?: string[][];
   tableEnded?: boolean;
   parent: Draft | null;
@@ -98,7 +98,7 @@ export function parseContent(files: readonly ContentFile[]): TopicRecord[] {
 
       if (fence) {
         if (line.trim() === '```') {
-          if (current) current.code = { l: fence.lang, src: fence.lines.join('\n').trimEnd() };
+          if (current) current.code.push({ l: fence.lang, src: fence.lines.join('\n').trimEnd() });
           fence = null;
         } else {
           fence.lines.push(line);
@@ -108,8 +108,11 @@ export function parseContent(files: readonly ContentFile[]): TopicRecord[] {
 
       if (line.startsWith('```')) {
         if (!current) throw new ContentError('Code block before the first heading', file.name, lineNo);
-        if (current.code) throw new ContentError(`"${current.title}" already has a code block`, file.name, lineNo);
-        fence = { lang: line.slice(3).trim() || 'text', start: lineNo, lines: [] };
+        const lang = line.slice(3).trim() || 'text';
+        if (current.code.some((c) => c.l === lang)) {
+          throw new ContentError(`"${current.title}" already has a ${lang} code block (one block per language)`, file.name, lineNo);
+        }
+        fence = { lang, start: lineNo, lines: [] };
         continue;
       }
 
@@ -129,6 +132,7 @@ export function parseContent(files: readonly ContentFile[]): TopicRecord[] {
           keys: [],
           questions: [],
           relatedRefs: [],
+          code: [],
           priority: attrs.priority,
           explicitId: attrs.id,
           parent,
@@ -240,7 +244,7 @@ function toRecords(drafts: Draft[]): TopicRecord[] {
     if (d.keys.length) rec.k = d.keys;
     if (d.questions.length) rec.q = d.questions;
     if (d.relatedRefs.length) rec.r = d.relatedRefs.map((ref) => resolveRef(ref, d));
-    if (d.code) rec.code = d.code;
+    if (d.code.length) rec.code = d.code;
     if (d.table) {
       if (d.table.length < 2) throw new ContentError(`"${d.title}" has a table with no body rows`, d.file, d.line);
       rec.tb = d.table;

@@ -226,6 +226,10 @@ figure.code { margin: 0; border: 1px solid var(--line); border-radius: 12px; ove
 .code-h { display: flex; align-items: center; justify-content: space-between; padding: 5px 6px 5px 12px; border-bottom: 1px solid var(--line); font: 500 11.5px var(--font-mono); color: var(--ink-3); }
 .code-h button { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font: 500 12px var(--font-body); cursor: pointer; }
 .code-h button:hover { border-color: var(--c); }
+.code-tabs { display: flex; gap: 2px; }
+.code-h .code-tabs button { height: 26px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px; background: none; font: 500 11.5px var(--font-mono); color: var(--ink-3); }
+.code-h .code-tabs button[aria-selected="true"] { border-color: var(--line); background: var(--surface); color: var(--ink); }
+.code-h .code-tabs button:hover { color: var(--ink); }
 pre { margin: 0; padding: 12px 14px; overflow: auto; font: 400 12.4px/1.6 var(--font-mono); tab-size: 4; color: var(--ink); }
 .pbody pre code { all: unset; white-space: pre; font: inherit; }
 .tk-k { color: var(--tk-k); font-weight: 500; } .tk-s { color: var(--tk-s); } .tk-c { color: var(--tk-c); font-style: italic; }

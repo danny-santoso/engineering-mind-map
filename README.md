@@ -86,7 +86,7 @@ Topics live in `content/*.md`. Files are read in name order and form one tree, s
 ? Why can filling with the mean distort a distribution?            ← self-check question
 ~ Exploratory Data Analysis; #course-data-analysis-fundamentals    ← related topics, by title or #id
 ```python
-# One code block per topic, copied verbatim.
+# A code block, copied verbatim. One per language: several become tabs.
 ```
 ````
 
@@ -95,6 +95,7 @@ Rules the parser enforces (errors show in the dev overlay and fail the build, wi
 - Every heading needs a summary (`> `) line.
 - Headings can't skip a level, and only one `#` root is allowed.
 - Lines must start with `> `, `- `, `? `, `~ `, `|`, a heading, or be inside a code block.
+- One code block per language per topic. A shared mobile course gives the same example in Swift, Kotlin and Dart, and the panel shows them as tabs.
 - One table per topic, every row with the same number of cells. Use `\|` for a literal pipe inside a cell. Use tables, not code blocks, for anything tabular.
 - Related topics must exist. Refer to them by exact title, or by `#id` when a title appears more than once.
 - Priorities are `{p1}` Core, `{p2}` Important, `{p3}` Deep dive.

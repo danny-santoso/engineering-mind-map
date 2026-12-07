@@ -21,6 +21,7 @@ const KEYWORDS: Record<string, string> = {
   yaml: 'true false null',
   hcl: 'resource variable output provider module data locals terraform true false null for in if',
   nginx: 'server location listen server_name proxy_pass proxy_set_header root index return rewrite upstream include http events ssl_certificate ssl_certificate_key try_files add_header limit_req',
+  groovy: 'pipeline agent stages stage steps post always success failure environment when def return if else for in try catch finally true false null node sh echo script parallel withCredentials',
   ruby: 'def end do lane desc platform default_platform if else elsif unless true false nil require module class self yield return',
 };
 const ALIASES: Record<string, string> = { ts: 'js', tsx: 'js', jsx: 'js', javascript: 'js', typescript: 'js', sh: 'bash', shell: 'bash', yml: 'yaml', tf: 'hcl', terraform: 'hcl' };
