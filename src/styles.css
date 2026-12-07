@@ -131,6 +131,7 @@ mark { background: color-mix(in srgb, var(--c, var(--focus)) 24%, transparent); 
 .node.d2 text { font: 600 14px var(--font-body); }
 .node.d3 .pill { fill: color-mix(in srgb, var(--c) 10%, var(--surface)); stroke: color-mix(in srgb, var(--c) 24%, transparent); stroke-width: 1; }
 .node.d3 text { font: 500 13px var(--font-body); }
+.node.shared .pill { stroke: color-mix(in srgb, var(--c) 70%, transparent); stroke-width: 1.4; stroke-dasharray: 4 3; }
 .node:hover .pill { stroke: var(--c); }
 .node.d0:hover .pill, .node.d1:hover .pill { stroke: transparent; }
 .node:hover .halo { opacity: .3; }
@@ -174,6 +175,7 @@ mark { background: color-mix(in srgb, var(--c, var(--focus)) 24%, transparent); 
 .legend b { font-weight: 600; color: var(--ink-2); }
 .lg { display: inline-flex; align-items: center; gap: 6px; }
 .lg svg { width: 10px; height: 10px; }
+.lg svg.wide { width: 16px; }
 
 /* Panel */
 #panel {

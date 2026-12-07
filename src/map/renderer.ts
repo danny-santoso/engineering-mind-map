@@ -128,7 +128,7 @@ export class MapRenderer {
     const m = metricsFor(node.depth);
     const { width: w, height: h } = node;
     const g = svgEl('g', {
-      class: `node d${depthClass}${node.priority ? ` p${node.priority}` : ''}`,
+      class: `node d${depthClass}${node.priority ? ` p${node.priority}` : ''}${node.shared ? ' shared' : ''}`,
       'data-id': node.id,
       tabindex: 0,
       role: 'button',

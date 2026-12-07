@@ -36,6 +36,7 @@ Then open http://localhost:5173.
 - **Drag** to pan, **pinch** or **Ctrl/⌘ + scroll** to zoom, **double-click** the background to fit everything.
 - **/** focuses search, **Esc** closes the panel. Every topic has its own URL (`#data-data-analyst`), and the browser's Back button returns to the previous topic.
 - Dots show priority: **Core** (know it well), **Important** (know how it works), **Deep dive** (specialist depth).
+- A **dashed outline** marks a shared course: one that appears in more than one learning path. It is written in full once, and the other paths link to it.
 - **I understand this** tracks progress per domain. It's stored in your browser's `localStorage`, so it doesn't sync between browsers or devices.
 
 ## Project structure

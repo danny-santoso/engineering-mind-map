@@ -3969,6 +3969,182 @@ struct MealsSplitView: View {
 }
 ```
 
+##### Case Study: Concurrency, Networking and Multitasking {p2}
+> Puts the three previous modules together in one feature: a screen that loads a list from a REST API, shows thumbnails, stays responsive while it works, and keeps its data fresh when the app is in the background. The point is to see how the pieces meet: networking runs off the main thread with `async`/`await`, results are published on the main actor, parallel work is structured so it can be cancelled, and background refresh reuses the same client. The sub-topics walk through the feature in the order you would build it.
+- Design the data flow first: API client, view model, view, and who owns each piece of state
+- One protocol-based API client is shared by the screen and by background refresh
+- The view model is `@MainActor`, so every state change reaches the UI on the main thread
+- Model loading, loaded and failed as one state value the view switches on
+- Download thumbnails in parallel with a `TaskGroup`, and cancel them when the screen goes away
+- Schedule a `BGAppRefreshTask` that calls the same client and stores the result
+- Test the view model with a fake client before touching the real network
+| Layer | Runs on | Responsibility |
+| --- | --- | --- |
+| `APIClient` | Any thread (async) | Build requests, check status, decode JSON |
+| `ListViewModel` | Main actor | Hold screen state, start and cancel tasks |
+| `ListView` | Main thread | Render the state, forward user actions |
+| Refresh task | Background | Fetch and cache new data on the system's schedule |
+
+###### Designing the Feature and Its Data Flow {p2}
+> Before writing code, decide which object owns which state and which thread each part runs on. A small, clear split is: an API client that only talks to the network, a view model that turns results into screen state, and a view that renders that state. Dependencies point one way, from view to view model to client, and the client sits behind a protocol so it can be replaced in tests and reused by background work. Skipping this step usually ends with networking code inside the view and data races between callbacks.
+- The view never calls the network directly; it asks the view model
+- The view model owns the screen state and is the only thing that mutates it
+- The API client is stateless and safe to call from any task
+- Define a protocol for the client so tests and background refresh can use it
+- Decide up front which work must be on the main thread (UI and screen state only)
+- Write the states the screen can be in before writing the networking
+? Why should the API client sit behind a protocol instead of being a concrete type the view model creates itself?
+```swift
+struct Article: Decodable, Identifiable {
+    let id: Int
+    let title: String
+    let thumbnailURL: URL
+}
+
+protocol ArticleService: Sendable {
+    func latestArticles() async throws -> [Article]
+}
+
+enum ScreenState {
+    case loading
+    case loaded([Article])
+    case failed(String)
+}
+```
+
+###### Async API Client with URLSession {p2}
+> The client builds the request, awaits `URLSession`, checks the HTTP status and decodes the body. Because it uses `async`/`await`, the call suspends instead of blocking a thread, and errors propagate with `throw` instead of through nested completion handlers. Checking the status code is the step most often forgotten: `URLSession` only throws for transport failures, so a 404 or 500 arrives as ordinary data unless you reject it yourself.
+- `try await session.data(for:)` suspends without blocking the calling thread
+- Cast the response to `HTTPURLResponse` and accept only 2xx status codes
+- Decode with a configured `JSONDecoder` (for example `.convertFromSnakeCase`)
+- Map failures to your own error type so the UI can show a useful message
+- Inject `URLSession` so tests can use a session with a mock protocol
+- Mark the client `Sendable` so it can be shared between tasks safely
+? What does `URLSession` do when the server answers with status 500, and how should the client react?
+```swift
+enum APIError: Error { case badStatus(Int), decoding }
+
+struct LiveArticleService: ArticleService {
+    let session: URLSession = .shared
+    let baseURL = URL(string: "https://api.example.com")!
+
+    func latestArticles() async throws -> [Article] {
+        let request = URLRequest(url: baseURL.appending(path: "articles"))
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw APIError.badStatus((response as? HTTPURLResponse)?.statusCode ?? -1)
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        do { return try decoder.decode([Article].self, from: data) }
+        catch { throw APIError.decoding }
+    }
+}
+```
+
+###### Main-Actor View Model and Loading State {p2}
+> The view model is annotated `@MainActor`, so its properties are only touched on the main thread and SwiftUI or UIKit can read them safely. It starts a `Task` to load data, sets the state to loading, awaits the client (which runs off the main actor), and publishes the result. Holding the task lets the view model cancel it when the screen disappears or when the user pulls to refresh again, so stale responses never overwrite newer ones.
+- `@MainActor` on the class makes every state update happen on the main thread
+- `await` on the client hops off the main actor and back automatically
+- Keep a reference to the running `Task` and cancel it before starting another
+- Ignore `CancellationError`; it is not a failure the user needs to see
+- Show a retry action in the failed state instead of an empty screen
+- In SwiftUI, `.task { }` starts work on appear and cancels it on disappear
+? Why does the view model not need `DispatchQueue.main.async` when it updates its state?
+```swift
+import SwiftUI
+
+@MainActor
+final class ListViewModel: ObservableObject {
+    @Published private(set) var state: ScreenState = .loading
+    private let service: ArticleService
+    private var loadTask: Task<Void, Never>?
+
+    init(service: ArticleService) { self.service = service }
+
+    func load() {
+        loadTask?.cancel()
+        state = .loading
+        loadTask = Task {
+            do { state = .loaded(try await service.latestArticles()) }
+            catch is CancellationError { }
+            catch { state = .failed("Could not load articles. Try again.") }
+        }
+    }
+}
+```
+
+###### Parallel Thumbnails with TaskGroup {p2}
+> Once the list arrives, each row needs an image. Downloading them one after another wastes time, so the case study fetches them in parallel with a `TaskGroup`, limits how many run at once, and stores results in an actor-protected cache so concurrent tasks cannot corrupt it. Because the group is structured, cancelling the parent task cancels every download, which matters when the user scrolls away or leaves the screen.
+- `withTaskGroup` runs child tasks in parallel and waits for all of them
+- Children inherit cancellation from the parent task
+- Cap concurrency by adding new children only as earlier ones finish
+- Put the image cache in an `actor` so reads and writes never race
+- Decode images off the main thread; only assign the finished image on the main actor
+- Check `Task.isCancelled` before doing expensive work in a child
+? What happens to the in-flight downloads in a task group when the parent task is cancelled?
+```swift
+import UIKit
+
+actor ImageCache {
+    private var images: [URL: UIImage] = [:]
+    func image(for url: URL) -> UIImage? { images[url] }
+    func insert(_ image: UIImage, for url: URL) { images[url] = image }
+}
+
+func loadThumbnails(for urls: [URL], cache: ImageCache, maxConcurrent: Int = 4) async {
+    await withTaskGroup(of: Void.self) { group in
+        var pending = urls.makeIterator()
+        func addNext() {
+            guard let url = pending.next() else { return }
+            group.addTask {
+                if await cache.image(for: url) != nil || Task.isCancelled { return }
+                guard let (data, _) = try? await URLSession.shared.data(from: url),
+                      let image = UIImage(data: data) else { return }
+                await cache.insert(image, for: url)
+            }
+        }
+        for _ in 0..<maxConcurrent { addNext() }
+        while await group.next() != nil { addNext() }
+    }
+}
+```
+
+###### Keeping Data Fresh with Background Refresh {p2}
+> The last step adds multitasking: a `BGAppRefreshTask` lets the system wake the app occasionally to fetch new articles, so the list is already current when the user opens it. The refresh handler reuses the same `ArticleService`, saves the result, schedules the next refresh, and handles expiration by cancelling its work. The system decides when, and whether, the task runs, so the feature must still work if refresh never happens.
+- Register the task identifier in `Info.plist` under `BGTaskSchedulerPermittedIdentifiers`
+- Register the handler at launch, before the app finishes launching
+- Submit a `BGAppRefreshTaskRequest` with an earliest begin date; the system picks the actual time
+- Reuse the same service the screen uses; do not duplicate networking code
+- Set an expiration handler that cancels the work, and always call `setTaskCompleted`
+- Schedule the next refresh inside the handler so refreshes keep coming
+? Why must the screen still load data on appear even though background refresh exists?
+```swift
+import BackgroundTasks
+
+enum Refresh {
+    static let id = "com.example.articles.refresh"
+
+    static func register(service: ArticleService, store: @escaping @Sendable ([Article]) -> Void) {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: id, using: nil) { task in
+            schedule()
+            let work = Task {
+                let articles = try? await service.latestArticles()
+                if let articles { store(articles) }
+                task.setTaskCompleted(success: articles != nil)
+            }
+            task.expirationHandler = { work.cancel() }
+        }
+    }
+
+    static func schedule() {
+        let request = BGAppRefreshTaskRequest(identifier: id)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 60 * 60)
+        try? BGTaskScheduler.shared.submit(request)
+    }
+}
+```
+
 ##### Working with Data {p2}
 > Almost every app must keep data between launches, and the right storage depends on what you are saving. This module goes from tiny preferences in `UserDefaults` and files, through structured databases with Core Data and SwiftData, to querying and migrating them, and finally the Keychain for secrets. Choosing correctly matters for performance, security and what happens when your data model changes later. The sub-topics are ordered from simplest to most powerful.
 - `UserDefaults` for small preferences only, never for large or sensitive data

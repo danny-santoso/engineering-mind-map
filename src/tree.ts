@@ -30,6 +30,7 @@ export function buildTree(records: readonly TopicRecord[]): Tree {
       side: 0,
       color: '--ink',
       descendantCount: 0,
+      shared: false,
       width: 0,
       height: 0,
     };
@@ -62,6 +63,10 @@ export function buildTree(records: readonly TopicRecord[]): Tree {
     };
     stamp(domain);
   });
+
+  const courseTitles = new Map<string, number>();
+  for (const n of order) if (n.depth === 3) courseTitles.set(n.title, (courseTitles.get(n.title) ?? 0) + 1);
+  for (const n of order) if (n.depth === 3) n.shared = courseTitles.get(n.title)! > 1;
 
   const count = (n: TopicNode): number => (n.descendantCount = n.kids.reduce((sum, c) => sum + 1 + count(c), 0));
   count(root);

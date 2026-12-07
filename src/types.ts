@@ -56,6 +56,8 @@ export interface TopicNode {
   /** CSS custom property name holding the domain colour, e.g. `--be`. */
   color: string;
   descendantCount: number;
+  /** A course that appears in more than one learning path. */
+  shared: boolean;
   /** Pill size in map units, measured from the rendered font. */
   width: number;
   height: number;
