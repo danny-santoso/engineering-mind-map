@@ -29,6 +29,7 @@
 - Every layout is boxes: understanding the box model explains most CSS surprises
 - **Final project:** a responsive multi-section website built from scratch
 ? Why prefer semantic elements like `<nav>` over styled `<div>`s?
+= Semantic elements describe meaning, so screen readers, keyboard navigation, search engines and other developers know what each part of the page is, for example a landmark for navigation. A styled `<div>` looks the same but carries no meaning, so assistive technology can't identify it.
 
 ##### Introduction to HTML {p1}
 > HTML is a markup language: elements wrap content and tell the browser what it is. Every page follows the same skeleton of doctype, `html`, `head` and `body`, and the browser turns the text into a DOM tree. This module starts with the skeleton, then covers text content, links and images, and finally how the browser handles broken markup. Getting these basics right affects accessibility, SEO and how every later CSS and JavaScript step behaves.
@@ -50,6 +51,7 @@
 - Stylesheets in `<head>` block rendering; scripts should use `defer`
 - The DOM is what JavaScript sees; "View Source" shows the original HTML, DevTools Elements shows the live DOM
 ? Why does an unclosed tag not produce an error in the browser?
+= HTML parsers are deliberately error-tolerant: the HTML spec defines how to recover from malformed markup, so the browser closes or adjusts tags automatically and renders something instead of failing. The result may still differ from what you intended, so validate your markup.
 ```html
 <!DOCTYPE html>
 <html lang="en">
@@ -152,6 +154,7 @@
 | `div` | Pure styling or scripting hook with no meaning |
 
 ? When would you pick `section` over `article`?
+= Use `article` for self-contained content that makes sense on its own and could be syndicated, like a blog post or comment; use `section` for a thematic grouping of content within a page or article, usually with its own heading, such as chapters or tabs.
 ```html
 <body>
   <header>
@@ -243,6 +246,7 @@
 - `inputmode` and `autocomplete` improve the mobile keyboard and let browsers fill values
 - The Constraint Validation API (`checkValidity()`, `setCustomValidity()`) adds custom rules in JavaScript
 ? Why is a `pattern` attribute not enough to protect a server?
+= Client-side validation runs in the user's browser and can be bypassed by disabling it, editing the HTML, or sending requests directly with tools like `curl`. It's only for user experience; the server must always validate and sanitize input itself.
 ```html
 <form action="/register" method="post">
   <label for="user">Username (letters and digits, 3 to 12)</label>
@@ -284,6 +288,7 @@
 | Inline | `style` attribute | No, one element only |
 
 ? Why is an external stylesheet usually better than inline styles?
+= It separates content from presentation, can be reused across many pages and changed in one place, is cached by the browser, and keeps HTML clean. Inline styles have to be repeated on every element and have high specificity that is hard to override.
 ```html
 <!DOCTYPE html>
 <html lang="en">
@@ -355,6 +360,7 @@ li:not(:last-child) {
 | `style="..."` | Beats all selectors |
 
 ? Which wins: `.a .b` or `#c`, and why?
+= `#c` wins: an ID selector has specificity (1,0,0), which beats any number of class selectors such as `.a .b` at (0,2,0), regardless of source order.
 ```css
 p { color: black; }              /* 0,0,1 */
 .note { color: blue; }           /* 0,1,0 beats p */
@@ -433,6 +439,7 @@ h1 {
 | `text-shadow` | `0 1px 2px #0004` | Glyph shadow |
 
 ? Why should `font-family` always end with a generic family such as `sans-serif`?
+= If none of the named fonts are available on the user's device, the browser falls back to the generic family, so the text still renders with a similar style rather than the browser default, usually a serif font.
 ```html
 <head>
   <link rel="stylesheet"
@@ -478,6 +485,7 @@ h1 {
 | Margin | Yes (outside) | No, transparent |
 
 ? A box has `width: 200px; padding: 20px; border: 5px solid` with `content-box`. What is its rendered width?
+= **250px**: with `content-box` the width applies to content only, so 200 + 20 + 20 padding + 5 + 5 border = 250px.
 ```css
 *,
 *::before,
@@ -570,6 +578,7 @@ h1 {
 | Columns drop to a new line | `border-box` and widths that add up to 100% |
 
 ? Why does a container whose children are all floated have zero height?
+= Floated elements are taken out of normal flow, so the parent doesn't account for their height when sizing itself and collapses. Fix it with a clearfix, `display: flow-root` on the container, or by using flexbox or grid instead.
 ```css
 *, *::before, *::after { box-sizing: border-box; }
 .container {
@@ -657,6 +666,7 @@ tr:nth-child(even) {
 | `gap` | Both | `1rem` |
 
 ? In `flex-direction: column`, which property centers items horizontally?
+= `align-items: center`, because in a column the cross axis is horizontal; `justify-content` then controls vertical placement along the main axis.
 ```css
 .navbar {
   display: flex;
@@ -754,6 +764,7 @@ img {
 | Desktop-first | `max-width` | Large screens |
 
 ? Why is mobile-first usually easier to maintain?
+= The base styles are the simple single-column layout, and media queries with `min-width` only add complexity as space grows, so you rarely have to override or undo styles. It also forces you to prioritize content and keeps small devices from downloading unnecessary styles.
 ```css
 .nav {
   display: flex;
@@ -783,6 +794,7 @@ img {
 - Tests, a linter and a formatter turn working code into maintainable code
 - **Final project:** a submission that evaluates the whole course with automated tests
 ? What is the difference between `==` and `===`?
+= `==` compares after type coercion, so `0 == "0"` and `null == undefined` are true; `===` compares value and type with no conversion, so it is predictable and should be the default.
 
 ##### Introduction to JavaScript {p1}
 > JavaScript runs in browsers and in Node.js. You run code in the browser console or with `node`, and write output with `console.log`. The language was created in 1995 and standardized as ECMAScript, with yearly releases since ES6 (2015). This module explains where JavaScript runs, how to execute a first program and which conventions keep code predictable.
@@ -810,6 +822,7 @@ img {
 | Examples | C, Go, Rust | JavaScript, Python, Ruby |
 
 ? Why is JavaScript usually called a scripting language even though modern engines compile it?
+= It is typically run from source by a host environment such as a browser or Node without a separate build step by the developer and was designed to script pages. Engines JIT-compile it internally at runtime, but that is an implementation detail invisible to the author.
 ```js
 // An algorithm: steps that turn input into output
 function average(numbers) {
@@ -858,6 +871,7 @@ console.log(isBrowser ? "running in a browser" : "running in Node.js");
 - Read errors: type and message first, then the first frame of the stack trace in your code
 - Add `"type": "module"` to `package.json` to use `import` in Node
 ? What is the difference between `console.log` and a breakpoint for finding a bug?
+= `console.log` prints values at points you chose in advance, then the code keeps running. A breakpoint pauses execution so you can inspect all variables, the call stack and scope at that moment and step line by line, without editing the code.
 ```js
 const users = [
   { name: "Alice", age: 30 },
@@ -944,6 +958,7 @@ try {
 | `var` | Function | Yes | Hoisted as `undefined` |
 
 ? What does the `var` version of a `setTimeout` loop print, and why?
+= It prints the final value several times, for example `3 3 3` for a loop to 3, because `var` is function-scoped, so all callbacks share one `i` that has already reached its end value when the timers fire. Using `let` creates a new binding per iteration and prints `0 1 2`.
 ```js
 const limit = 3;
 // limit = 4;                  // TypeError: assignment to constant variable
@@ -1011,6 +1026,7 @@ console.log(Number.MAX_SAFE_INTEGER, 2n ** 64n);
 | `===` | Strict equality | `1 === "1"` is `false` |
 
 ? Why is `count ?? 10` safer than `count || 10` when `count` can be zero?
+= `||` falls back for any falsy value, so a legitimate `0` becomes `10`, while `??` only falls back when the value is `null` or `undefined`, keeping `0` (and `""` and `false`) as valid values.
 ```js
 console.log(0 == "", null == undefined, "1" == 1); // true true true (avoid ==)
 console.log(0 === "", null === undefined, "1" === 1); // false false false
@@ -1176,6 +1192,7 @@ console.log(slowSquare(9), slowSquare(9));        // second call is cached
 - In DOM event handlers written as regular functions, `this` is the element
 - Prefer passing data explicitly over relying on `this` in simple functions
 ? Why does `setTimeout(user.sayHi, 100)` print `undefined` for the name?
+= Passing `user.sayHi` passes the bare function, detached from `user`; when the timer calls it, `this` is not `user` (undefined in strict mode or the global object), so `this.name` is undefined. Use `setTimeout(() => user.sayHi(), 100)` or `user.sayHi.bind(user)`.
 ```js
 const user = {
   name: "Alice",
@@ -1278,6 +1295,7 @@ console.log(user.profile?.bio);              // undefined, no error
 - State libraries and React rely on creating new objects instead of mutating
 - Passing an object to a function passes the reference, so the function can mutate it
 ? After `const b = a` (arrays), what does `b.push(1)` do to `a`?
+= It adds `1` to `a` as well, because arrays are objects and `b = a` copies the reference, not the array; both names point to the same array. Copy with `[...a]` or `structuredClone(a)` if you need independence.
 ```js
 const a = { name: "Alice", tags: ["x"] };
 const b = a;                       // same object
@@ -1424,6 +1442,7 @@ while (true) {
 - `error.cause` chains a lower-level error: `new Error("msg", { cause: err })`
 - In async code use `try`/`catch` with `await` or `.catch()` on Promises
 ? Why does `try { setTimeout(() => { throw new Error("x") }) } catch {}` not catch the error?
+= `setTimeout` only schedules the callback; the `try` block finishes immediately, and the callback runs later from the event loop on a fresh call stack after the `try/catch` is gone. Put the `try/catch` inside the callback, or use Promises with `.catch` or `await`.
 ```js
 class ValidationError extends Error {
   constructor(field, message) {
@@ -1479,6 +1498,7 @@ for (const raw of ["30", "abc", "-5"]) {
 | Rename | `export { add as sum }` | `import { sum as plus } from ...` |
 
 ? What happens if two files import the same module?
+= The module is evaluated only once and cached; both importers receive the same live instance, so any top-level code runs once and module-level state is shared between them.
 ```js
 // math.js
 export const PI = 3.14159;
@@ -1703,6 +1723,7 @@ acct.balance = 1_000_000;                // ignored (TypeError in strict mode)
 - Keep hierarchies shallow, two or three levels at most
 - Built-ins can be extended: `class HttpError extends Error`
 ? Why must `super()` come before the first use of `this`?
+= In a derived class, `this` does not exist until the parent constructor has run and created and initialized the object, so accessing `this` before `super()` throws a `ReferenceError`.
 ```js
 class Shape {
   constructor(name) {
@@ -1789,6 +1810,7 @@ console.log(tom instanceof Object);                        // true
 - Interfaces are by convention: anything with the right methods works (duck typing)
 - Keep each class focused on a single responsibility
 ? When would a mixin be better than a subclass?
+= When you want to share a capability, such as serializable or event-emitting, across classes that aren't related by an is-a relationship, or need several behaviors at once. JavaScript classes have single inheritance, so a mixin adds behavior without forcing a deep or awkward class hierarchy.
 ```js
 const canSwim = (state) => ({
   swim: () => `${state.name} swims`,
@@ -1937,6 +1959,7 @@ console.log(names);                       // [ 'ALICE' ]
 - Naive recursive Fibonacci repeats work exponentially; cache results (memoization) or iterate
 - Prefer a loop when depth can reach tens of thousands of levels
 ? What happens if a recursive function has no base case?
+= It keeps calling itself until the call stack runs out of space and throws a stack overflow error, in JavaScript `RangeError: Maximum call stack size exceeded`.
 ```js
 const factorial = (n) => (n <= 1 ? 1 : n * factorial(n - 1));
 console.log(factorial(5)); // 120
@@ -1978,6 +2001,7 @@ console.log(countFiles({ children: [{}, { children: [{}, {}] }] })); // 3
 | Macrotasks | `setTimeout`, events, I/O | One per loop turn |
 
 ? In what order do "A", "B", "C" and "D" print in the example?
+= A, B, C (then C2), D: the synchronous logs A and B run first, then the microtask queue is drained (the Promise callback C and the `queueMicrotask` C2), and only then does the `setTimeout(..., 0)` macrotask print D.
 ```js
 console.log("A: sync start");
 
@@ -2067,6 +2091,7 @@ getUser(-1).catch((e) => console.log(e.message)); // "bad id"
 - Return `await promise` inside `try` if you want the `catch` to handle its rejection
 - Convert errors at the boundary: catch, add context, rethrow or return a result
 ? Why does `items.forEach(async (i) => { await save(i); })` not wait before the next line?
+= `forEach` ignores the promises returned by the async callback, so it starts every `save` and returns immediately without waiting. Use `for...of` with `await` for sequential saves, or `await Promise.all(items.map(save))` to run them in parallel and wait for all.
 ```js
 const wait = (ms, value) => new Promise((r) => setTimeout(() => r(value), ms));
 
@@ -2194,6 +2219,7 @@ try {
 | TypeScript | `.ts` syntax | Yes (`tsc`, or a runtime like Bun) |
 
 ? Why do TypeScript types not protect you from bad JSON returned by an API?
+= Types are erased at compile time and only describe what you assume; at runtime `response.json()` returns whatever the server sent, typed as `any` or asserted to your type. Validate the data at runtime, for example with a schema library such as Zod.
 ```js
 // @ts-check
 
@@ -2269,6 +2295,7 @@ export default [
 | `toBeCloseTo(0.3)` | Floating point within tolerance |
 
 ? Why does `expect({ a: 1 }).toBe({ a: 1 })` fail while `toEqual` passes?
+= `toBe` uses `Object.is`, checking that both are the same object reference, and two separate literals are different objects. `toEqual` recursively compares values, so objects with the same properties pass.
 ```js
 // cart.js
 export function total(items) {
@@ -2314,6 +2341,7 @@ describe("total", () => {
 | Jest | `npx jest` | Global `expect` |
 
 ? What changes when you move a Jest test file to the Node.js built-in runner?
+= You import `test` and `describe` from `node:test` and replace `expect` matchers with `node:assert` calls such as `assert.equal` and `assert.deepEqual`, replace `jest.fn()` with `mock.fn()`, and run it with `node --test` instead of `jest`, with no Jest globals or config.
 ```js
 // sum.test.js, run with: node --test
 import { describe, test } from "node:test";
@@ -2411,6 +2439,7 @@ function onSubmit(readPrice, readQty, store) {   // dependencies injected
 - Always treat user input as untrusted: prefer `textContent` and validate
 - **Final project:** a Bookshelf app with add, move and delete features stored in localStorage
 ? What is the difference between `localStorage` and `sessionStorage`?
+= Both store string key-value pairs per origin, but `localStorage` persists across browser restarts until cleared, while `sessionStorage` is scoped to a single tab and is cleared when that tab closes.
 
 ##### BOM and DOM {p1}
 > The BOM exposes browser features (`window`, `location`, `history`); the DOM represents the document as a tree of nodes you can query and change. Together they are the API through which JavaScript controls a page. This module covers the browser object model, how to find elements, how to create and modify them safely, and how scripts must be loaded so the elements exist when your code runs.
@@ -2488,6 +2517,7 @@ console.log(missing); // null, so guard before using it
 - `template` elements with `content.cloneNode(true)` stamp out repeated markup
 - Batch inserts with `DocumentFragment` or `replaceChildren` to avoid repeated reflow
 ? Why is `el.innerHTML = userInput` dangerous?
+= The browser parses the string as HTML, so input containing markup like `<img src=x onerror=...>` runs attacker script, a cross-site scripting (XSS) attack. Use `textContent` for text, or create elements with DOM methods or a sanitizer.
 ```js
 function createBookItem(book) {
   const li = document.createElement("li");
@@ -2598,6 +2628,7 @@ button.removeEventListener("click", handleLike); // works: same reference
 - Capturing is enabled with `{ capture: true }`, used rarely
 - Keep the delegation container narrow; do not attach everything to `document`
 ? Why does delegation work for items added after the listener was attached?
+= The listener is on a parent that already exists, and events from any child bubble up to it; in the handler you check `event.target` (for example with `closest()`) to see which item was clicked, so new children are handled without new listeners.
 ```js
 const shelf = document.querySelector("#shelf");
 
@@ -2709,6 +2740,7 @@ addBook("Clean Code"); // logs "Render 1 books"
 | Size | About 5 MB | About 5 MB | About 4 KB |
 
 ? Why does `localStorage.getItem("count") + 1` give `"51"`?
+= `localStorage` stores only strings, so `getItem` returns `"5"` and `+ 1` concatenates strings. Convert first with `Number(localStorage.getItem("count")) + 1`.
 ```js
 localStorage.setItem("theme", "dark");
 console.log(localStorage.getItem("theme"));   // "dark"
@@ -2806,6 +2838,7 @@ render(books);
 - Choose Grid for two-dimensional page layout and Flexbox for one-dimensional rows or columns
 - **Final project:** a bundled web app with Web Components consuming a REST API
 ? Why bundle JavaScript modules for production?
+= Bundling combines many modules into a few optimized files, reducing network requests, and lets tools minify, tree-shake unused code, transpile and add content hashes for caching, so pages load faster.
 
 ##### Advanced HTML Forms {p2}
 > Forms are the main way users send data to a web app, and the browser can validate and guide that input without any JavaScript. Constraint attributes declare the rules, the Constraint Validation API lets scripts read and customize them, and CSS pseudo-classes show the result. Richer controls such as `datalist`, `autocomplete` and `inputmode` improve speed and accuracy on mobile. Client-side checks are a usability layer only; the server must always re-validate.
@@ -2834,6 +2867,7 @@ render(books);
 | `pattern` | text, tel, email, password | `patternMismatch` |
 
 ? Why does an empty field with a `pattern` still count as valid?
+= Constraint attributes such as `pattern` and `minlength` only check values that have been entered; an empty value is skipped. Add `required` if the field must not be empty.
 ```html
 <form id="reg">
   <label for="user">Username</label>
@@ -3289,6 +3323,7 @@ npm ls --depth=0               # list top-level packages
 | `*` | anything | 5.0.0 |
 
 ? Why use `npm ci` rather than `npm install` in a build pipeline?
+= `npm ci` installs exactly the versions in `package-lock.json`, fails if the lockfile and `package.json` disagree, and starts from a clean `node_modules`, giving reproducible and faster builds. `npm install` may update the lockfile and resolve different versions.
 ```bash
 npm install express@4      # choose a major
 npm outdated
@@ -3456,6 +3491,7 @@ Location: /users/42
 | JSON body | `JSON.parse(xhr.responseText)` | `await res.json()` |
 
 ? Why must you still check `xhr.status` inside `onload`?
+= `onload` fires whenever the server responds, including 404 and 500 errors; `onerror` only covers network failures. You must check `xhr.status` (for example 200 to 299) to know the request actually succeeded.
 ```js
 function insertBook(book) {
   const xhr = new XMLHttpRequest();
@@ -3570,6 +3606,7 @@ async function search(term) {
 - Powerful APIs (camera, location, push) require HTTPS and explicit user permission
 - **Projects:** a first project with maps and media, and a final PWA with offline support
 ? What three things make a site installable as a PWA?
+= It must be served over **HTTPS**, have a **web app manifest** with name, icons and start URL, and register a **service worker** that handles requests (for offline support).
 
 ##### Accessibility {p3}
 > Accessibility means people with disabilities can perceive, operate and understand your pages, whether they use a keyboard, screen reader, magnifier or voice control. Most of it comes from correct semantic HTML rather than extra code, and ARIA only fills gaps that native elements cannot. It also improves usability and SEO for everyone. The sub-topics cover semantics, keyboard use, text alternatives, color, and announcing dynamic changes.
@@ -3814,6 +3851,7 @@ a { color: var(--link); text-decoration: underline; }  /* underline: not color a
 | Routing and history | Browser handles it | App must handle it |
 
 ? In MVP, why should the View never call `fetch` itself?
+= MVP separates concerns: the View only renders and forwards user events, while the Presenter calls the Model for data. Keeping `fetch` out of the View keeps it simple and lets you test or change data logic without touching the UI.
 ```js
 // model.js
 export const StoryModel = {
@@ -3863,6 +3901,7 @@ async function renderRoute() {
 | `::view-transition-new(name)` | Live view of the new state |
 
 ? What happens if two visible elements share the same `view-transition-name`?
+= The view transition fails: `view-transition-name` must be unique among rendered elements, so duplicate names cause the transition to be skipped (with an error in the console) and the DOM simply updates without animation.
 ```js
 // SPA: animate a route change
 async function navigate(renderPage) {
@@ -3969,6 +4008,7 @@ function stopCamera() {
 - Save locally with an anchor: `a.href = url; a.download = "photo.jpg"; a.click()`
 - Mirror the preview for the front camera with `transform: scaleX(-1)`, but keep the saved image unmirrored
 ? Why might a captured photo come out black?
+= The canvas was drawn before the video had any frames, for example before `loadedmetadata` or playing began, or with zero width or height, or the stream wasn't started. Draw only after the video is playing and set the canvas size to `videoWidth` and `videoHeight`.
 ```js
 const video = document.querySelector("#cam");
 const canvas = document.querySelector("#shot");
@@ -4079,6 +4119,7 @@ document.querySelector("#locate").addEventListener("click", locate);
 | Control | UI to switch layers | `L.control.layers` |
 
 ? Why does a GeoJSON point appear in the ocean when passed directly to `L.marker`?
+= GeoJSON stores coordinates as `[longitude, latitude]`, while Leaflet's `L.marker` expects `[lat, lng]`, so the values are swapped. Reverse them or use `L.geoJSON` to read the data correctly.
 ```js
 const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: "&copy; OpenStreetMap contributors",
@@ -4159,6 +4200,7 @@ console.log(haversineKm([-6.2, 106.8], [-6.9, 107.6]).toFixed(1), "km");
 | Send data while leaving | `navigator.sendBeacon` |
 
 ? Why is `visibilitychange` safer than `beforeunload` for saving a draft?
+= `beforeunload` often doesn't fire reliably, especially on mobile when the browser is backgrounded or the tab is killed. `visibilitychange` fires when the page becomes hidden, which is the last reliable moment to save state.
 ```js
 let poller;
 
@@ -4329,6 +4371,7 @@ self.addEventListener("fetch", (e) => {
 | `workbox-expiration` | Limit entries and age |
 
 ? What is the difference between precaching and runtime caching?
+= Precaching downloads a known list of files (the app shell) at service worker install time so they are available offline from the start. Runtime caching stores responses as the app requests them, using strategies such as cache-first or network-first for API data and images.
 ```js
 // sw.js (bundled with InjectManifest)
 import { precacheAndRoute } from "workbox-precaching";
@@ -4408,6 +4451,7 @@ self.addEventListener("notificationclick", (e) => {
 | IndexedDB | Structured objects, Blobs | Yes | Offline records, queues |
 
 ? Why do you need to increase the version number when adding a new object store?
+= The database structure can only be changed inside the `onupgradeneeded` event, which fires only when you open the database with a higher version number. Without the bump, the new object store is never created.
 ```js
 import { openDB } from "idb";
 
@@ -4499,6 +4543,7 @@ ls -lh dist/assets          # check bundle sizes
 | `git log --oneline` | Show history |
 
 ? Why should `dist` usually be in `.gitignore`?
+= `dist` is generated build output, reproducible from source with a build command, so committing it bloats history and creates noisy diffs and merge conflicts; CI or the host builds it from source.
 ```bash
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
@@ -4528,6 +4573,7 @@ git push -u origin main
 | Firebase Hosting | `firebase init hosting` | `firebase deploy` |
 
 ? Why do assets return 404 on a GitHub Pages project site when they worked locally?
+= A project site is served from a subpath such as `/repo-name/`, but absolute asset paths like `/assets/app.js` point to the domain root. Set the base path in your build tool (for example `base` in Vite) or use relative paths.
 ```bash
 # GitHub Pages
 npm run build
@@ -4599,6 +4645,7 @@ jobs:
 - Cost is a design input: purchase options, storage classes and data transfer decide the bill as much as instance size.
 - The course closes with Cloud Practitioner fundamentals and AWS AI services such as Amazon Bedrock.
 ? Why does moving to the cloud change spending from CapEx to OpEx?
+= Instead of buying servers up front as capital expenditure, you rent resources and pay for what you use as an operating expense, avoiding large upfront purchases and guessing capacity.
 
 ##### Introduction to Amazon Web Services {p1}
 > Cloud computing delivers IT resources over the internet with pay-as-you-go pricing. AWS offers them through the console, CLI and SDKs, all backed by the same API. This module explains why organizations move to the cloud, which service and deployment models exist, who is responsible for what, and how you interact with AWS programmatically. These ideas appear in every later module, so the vocabulary here is worth learning precisely.
@@ -4615,6 +4662,7 @@ jobs:
 | Shared responsibility | Who secures which layer? |
 | Access methods | How do I talk to AWS? |
 ? Who patches the guest OS on an EC2 instance?
+= You do. Under the shared responsibility model AWS secures the hardware, host and virtualization layer, while the customer is responsible for the guest operating system, its patches, applications and configuration on EC2.
 ```bash
 # Same API behind the console: confirm which identity you are using
 aws sts get-caller-identity
@@ -4638,6 +4686,7 @@ aws ec2 describe-regions --query "Regions[].RegionName" --output text
 | Weeks to provision | Minutes to provision |
 | One data center | Many Regions worldwide |
 ? A shop sees ten times normal traffic every Black Friday. Which advantage helps most?
+= **Stop guessing capacity** (elasticity): Auto Scaling adds capacity for the peak and removes it afterwards, so the shop pays only for what it uses instead of buying servers for the peak.
 ```text
 Traditional: buy 50 servers, use 5 all year  -> 45 idle servers
 Cloud:       run 5 servers, scale to 50 for 3 days -> pay for 50 only briefly
@@ -4658,6 +4707,7 @@ Cloud:       run 5 servers, scale to 50 for 3 days -> pay for 50 only briefly
 | SaaS | Your usage and settings | Amazon WorkMail |
 | Serverless | Code and configuration | Lambda |
 ? Which service model is Lambda closest to, and what do you still manage?
+= It is closest to **platform as a service (PaaS)**, or serverless functions as a service: AWS runs the servers, OS and scaling, while you still manage your code, its configuration such as memory and timeout, IAM permissions and the data it handles.
 ```text
 Stack layers (top = least effort for you)
 Application    <- SaaS: provider manages everything
@@ -4681,6 +4731,7 @@ Hardware       <- always AWS
 | Database engine patches | You | AWS | Not applicable |
 | Hypervisor and hardware | AWS | AWS | AWS |
 ? Who is responsible if an S3 bucket holding customer data is publicly readable?
+= The customer. AWS secures the S3 infrastructure, but bucket policies, access settings and encryption are configured by the customer, so a public bucket is a customer misconfiguration.
 ```text
 Customer:  data, identity, applications, OS, network config   (security IN the cloud)
 AWS:       compute, storage, database, networking, Regions,
@@ -4697,6 +4748,7 @@ AWS:       compute, storage, database, networking, Regions,
 - CloudShell gives a browser-based CLI already authenticated as you.
 - Managed provisioning: Elastic Beanstalk builds the environment from your code and a few settings, while CloudFormation creates any set of resources from a JSON or YAML template, safely and repeatably.
 ? Why is `aws sts get-caller-identity` a good first debugging command?
+= It shows which account and identity (user or role) your CLI credentials actually resolve to, so you can quickly confirm that a permission or "resource not found" error isn't just from using the wrong profile, account or role.
 ```bash
 # Use a named profile instead of the default
 aws s3 ls --profile dev
@@ -4747,6 +4799,7 @@ aws ec2 run-instances \
 | Storage optimized | I, D | High IOPS, data warehouses |
 | Accelerated | P, G | ML training, graphics |
 ? Which family would you try first for an in-memory cache with a large dataset?
+= A **memory optimized** family such as R (or X for very large memory), since an in-memory cache needs lots of RAM per vCPU.
 ```bash
 # Launch with a startup script (user data) that installs a web server
 aws ec2 run-instances \
@@ -4773,6 +4826,7 @@ aws ec2 stop-instances --instance-ids i-0123456789abcdef0
 | Spot | None | Yes | Batch, fault tolerant |
 | Dedicated Host | Optional | No | Licensing, compliance |
 ? A nightly video-encoding job can restart if killed. Which option is cheapest?
+= **Spot Instances**: they use spare capacity at a large discount and can be interrupted, which is fine for a fault-tolerant batch job that can restart.
 ```bash
 # Request a Spot instance
 aws ec2 run-instances --image-id ami-0abcdef1234567890 \
@@ -4797,6 +4851,7 @@ aws ec2 describe-spot-price-history --instance-types c6i.large \
 | ECS on Fargate | Only tasks | No server management |
 | EKS | Kubernetes objects and nodes | Portable Kubernetes |
 ? Why might a small team choose ECS on Fargate over EKS?
+= Fargate removes servers and the Kubernetes control plane to manage: ECS is simpler, AWS-native and has no cluster fee, so a small team can run containers without Kubernetes expertise. EKS makes sense when you need Kubernetes portability or its ecosystem.
 ```bash
 aws ecr create-repository --repository-name story-app
 aws ecs create-cluster --cluster-name demo
@@ -4816,6 +4871,7 @@ aws ecs run-task --cluster demo --launch-type FARGATE \
 - Memory from 128 MB to 10 GB; more memory also means more CPU.
 - Free tier includes 1 million requests per month.
 ? Why would a 3 hour video transcode not fit directly in Lambda?
+= Lambda functions have a maximum run time of 15 minutes, so a 3 hour job would be killed. Use a batch or container service such as AWS Batch, ECS or EC2, or a managed media service, or split the work into smaller chunks.
 ```python
 import json
 
@@ -4842,6 +4898,7 @@ def handler(event, context):
 | Network (NLB) | 4 | TCP/UDP, extreme performance, static IP |
 | Gateway (GWLB) | 3 | Third-party virtual appliances |
 ? What does an Auto Scaling group do when an instance fails its health check?
+= It marks the instance unhealthy, terminates it and launches a replacement to keep the desired capacity, and with a load balancer it stops sending traffic to the failed instance.
 ```bash
 aws autoscaling create-auto-scaling-group \
   --auto-scaling-group-name web-asg \
@@ -4866,6 +4923,7 @@ aws autoscaling create-auto-scaling-group \
 | Storage | Holds messages until processed | No storage |
 | Typical use | Buffer work, smooth spikes | Notify many systems |
 ? An order must update inventory, send an email and record analytics. Which pattern delivers it to all three?
+= **Fan-out**: publish the order event to an SNS topic subscribed by three SQS queues (inventory, email, analytics), so each consumer gets its own copy and processes it independently.
 ```bash
 aws sns create-topic --name order-placed
 aws sqs create-queue --queue-name inventory-updates
@@ -4893,6 +4951,7 @@ aws sns publish \
 | Availability Zone | Isolated data center group | Fault tolerance |
 | Edge location | CDN and DNS point of presence | Low latency delivery |
 ? Why is one AZ not enough for production?
+= An AZ is one or more data centers in a single location, which can fail from power, network or a disaster. Running in at least two AZs means the application keeps working if one AZ goes down.
 ```bash
 # AZs available in the current Region
 aws ec2 describe-availability-zones \
@@ -4908,6 +4967,7 @@ aws ec2 describe-availability-zones \
 - Some Regions are opt-in and must be enabled in the account.
 - Set the default with `aws configure` or the `--region` flag.
 ? A customer insists that data never leaves Indonesia. Which factor decides the Region?
+= **Data sovereignty and compliance**: legal requirements decide the Region, so you must pick the Asia Pacific (Jakarta) Region, regardless of latency or price.
 ```bash
 # See all Regions
 aws ec2 describe-regions --all-regions \
@@ -4930,6 +4990,7 @@ aws ec2 describe-instances --region ap-southeast-3
 | Fault tolerance | No visible interruption | Active-active across AZs |
 | Disaster recovery | Recover from Region loss | Backups copied to another Region |
 ? Why must a Multi-AZ design have a subnet in each AZ?
+= Each subnet lives in exactly one AZ, so to place instances or database replicas in several AZs you need a subnet in each one; otherwise everything ends up in one AZ and fails together.
 ```text
 Region ap-southeast-3
  ├─ AZ a: subnet 10.0.1.0/24  -> web-1   (ALB target)
@@ -4951,6 +5012,7 @@ Region ap-southeast-3
 | Route 53 | DNS and traffic routing | DNS |
 | Global Accelerator | Static IPs, backbone routing | TCP/UDP |
 ? Which service lowers latency for static images, and which one fails over DNS to another Region?
+= **CloudFront** caches static images at edge locations near users to cut latency; **Route 53** with health checks and failover routing redirects DNS to another Region when the primary is unhealthy.
 ```bash
 aws cloudfront create-invalidation \
   --distribution-id E1ABCDEFGHIJKL --paths "/images/*"
@@ -4988,6 +5050,7 @@ aws ec2 create-internet-gateway
 - VPC peering and Transit Gateway connect VPCs; ranges must not overlap.
 - Enable DNS hostnames to resolve instance names inside the VPC.
 ? How many usable addresses does a /24 subnet have in AWS?
+= **251**: a /24 has 256 addresses and AWS reserves 5 in every subnet (network address, VPC router, DNS, future use and broadcast).
 ```bash
 aws ec2 create-vpc --cidr-block 10.0.0.0/16 \
   --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=story-vpc}]'
@@ -5012,6 +5075,7 @@ aws ec2 create-subnet --vpc-id vpc-0123456789abcdef0 \
 | Private (app) | NAT Gateway | App servers |
 | Isolated (data) | None | Databases |
 ? Why does an instance with a public IP in a subnet without an IGW route still have no internet access?
+= A public IP alone does nothing without a path out: the subnet's route table needs a `0.0.0.0/0` route to an internet gateway attached to the VPC. Without it traffic has no way to reach the internet, so the subnet is effectively private.
 ```bash
 aws ec2 create-route-table --vpc-id vpc-0123456789abcdef0
 aws ec2 create-route --route-table-id rtb-0123 \
@@ -5035,6 +5099,7 @@ aws ec2 associate-route-table --route-table-id rtb-0123 \
 | Rules | Allow only | Allow and deny |
 | Evaluation | All rules together | In number order |
 ? Which one would you use to block a single malicious IP address for a whole subnet?
+= A **network ACL**: it applies to the whole subnet and supports explicit deny rules, whereas security groups only allow traffic and can't deny a specific IP.
 ```bash
 # Allow HTTPS from anywhere
 aws ec2 authorize-security-group-ingress --group-id sg-0web \
@@ -5060,6 +5125,7 @@ aws ec2 authorize-security-group-ingress --group-id sg-0app \
 | Site-to-Site VPN | Internet, encrypted | Minutes to hours | Quick hybrid link |
 | Direct Connect | Dedicated line | Weeks | Steady high throughput |
 ? Which option gives consistent latency for a large nightly data transfer from a data center?
+= **AWS Direct Connect**: a dedicated private connection gives consistent bandwidth and latency, unlike a VPN that runs over the public internet.
 ```bash
 aws ec2 create-vpc-peering-connection \
   --vpc-id vpc-0aaa --peer-vpc-id vpc-0bbb
@@ -5113,6 +5179,7 @@ aws s3api put-bucket-lifecycle-configuration --bucket my-demo-bucket-12345 \
 | Glacier Flexible | Rare | Minutes to hours | Archives |
 | Glacier Deep Archive | Very rare | Up to 12 hours | Compliance, cheapest |
 ? Which class suits data you rarely read but must serve instantly when asked?
+= **S3 Standard-Infrequent Access** (or Glacier Instant Retrieval for very rarely read data): lower storage cost than Standard with millisecond access, at the price of a retrieval fee.
 ```bash
 aws s3 mb s3://my-demo-bucket-12345 --region ap-southeast-3
 aws s3api put-public-access-block --bucket my-demo-bucket-12345 \
@@ -5133,6 +5200,7 @@ aws s3 presign s3://my-demo-bucket-12345/reports/q1.pdf --expires-in 3600
 - S3 Storage Lens and Storage Class Analysis suggest transitions.
 - Intelligent-Tiering avoids guessing at the cost of a small monitoring fee.
 ? Why can moving tiny, short-lived objects to Glacier raise your bill?
+= Glacier classes charge per object for transitions and requests, add metadata overhead per object, and have minimum storage durations (for example 90 days), so deleting early is still billed. For many tiny or short-lived objects these fees outweigh the storage savings.
 ```json
 {
   "Rules": [{
@@ -5164,6 +5232,7 @@ aws s3 presign s3://my-demo-bucket-12345/reports/q1.pdf --expires-in 3600
 | S3 | Object | Via API | Persistent |
 | Instance store | Block | No | Lost on stop |
 ? Which storage lets a fleet of web servers in three AZs share one folder of uploads?
+= **Amazon EFS**: a managed NFS file system that many instances across multiple AZs can mount at once. EBS volumes attach to a single instance in one AZ.
 ```bash
 aws ec2 create-volume --availability-zone ap-southeast-3a \
   --size 100 --volume-type gp3 --encrypted
@@ -5187,6 +5256,7 @@ aws ec2 create-snapshot --volume-id vol-0123 --description "nightly"
 | Failover | Automatic | Manual promotion |
 | Readable | No (standby) | Yes |
 ? Your database is overloaded by reporting queries. Multi-AZ or read replica?
+= A **read replica**: it offloads read-only reporting queries from the primary. Multi-AZ adds a synchronous standby for failover and availability but does not serve read traffic.
 ```bash
 aws rds create-db-instance --db-instance-identifier story-db \
   --engine postgres --db-instance-class db.t3.micro \
@@ -5211,6 +5281,7 @@ aws rds create-db-instance --db-instance-identifier story-db \
 | Sub-millisecond cache | ElastiCache |
 | Graph relationships | Neptune |
 ? Which service would you use for a leaderboard needing sub-millisecond reads?
+= **Amazon ElastiCache** (Redis), whose in-memory sorted sets are ideal for leaderboards with sub-millisecond reads.
 ```bash
 aws dynamodb create-table --table-name Stories \
   --attribute-definitions AttributeName=storyId,AttributeType=S \
@@ -5239,6 +5310,7 @@ aws dynamodb get-item --table-name Stories \
 | Find vulnerabilities | Inspector |
 | Compliance reports | Artifact |
 ? What is the difference between an IAM user and an IAM role?
+= An IAM user is a long-lived identity for one person or application with permanent credentials such as a password or access keys. An IAM role has no permanent credentials; trusted users, services or applications assume it to get temporary credentials.
 ```json
 {
   "Version": "2012-10-17",
@@ -5265,6 +5337,7 @@ aws dynamodb get-item --table-name Stories \
 | Group | None | Bundle of users |
 | Role | Temporary, assumed | AWS services, cross-account, federation |
 ? Why is a role better than access keys for an application running on EC2?
+= An instance profile role delivers temporary, automatically rotated credentials to the instance, so no long-lived access keys are stored on disk or in code where they could leak, and permissions can be changed centrally.
 ```json
 {
   "Version": "2012-10-17",
@@ -5284,6 +5357,7 @@ aws dynamodb get-item --table-name Stories \
 - ACM provides free public TLS certificates for ALB, CloudFront and API Gateway.
 - Secrets Manager rotates secrets; Systems Manager Parameter Store is a simpler option for config.
 ? Why is storing a database password in application code a problem that Secrets Manager solves?
+= Hardcoded passwords end up in source control and in everyone's copy, are hard to rotate, and leak if code is shared. Secrets Manager stores them encrypted, controls access with IAM, audits use, and can rotate them automatically while the app fetches them at runtime.
 ```bash
 aws kms create-key --description "story-app data key"
 aws kms create-alias --alias-name alias/story-app \
@@ -5309,6 +5383,7 @@ aws secretsmanager get-secret-value --secret-id prod/story-db
 | Security groups | Unwanted ports | 3, 4 |
 | Network Firewall | Deep traffic inspection | 3 to 7 |
 ? Which service blocks SQL injection attempts against your web app?
+= **AWS WAF**, a web application firewall with rules (including managed rule sets) that inspect HTTP requests and block SQL injection and cross-site scripting.
 ```bash
 aws wafv2 list-web-acls --scope REGIONAL
 # Associate a web ACL with an Application Load Balancer
@@ -5332,6 +5407,7 @@ aws wafv2 associate-web-acl \
 | Macie | S3 data | Sensitive data |
 | Security Hub | All findings | Aggregated posture |
 ? Which service would tell you an EC2 instance is talking to a known malicious IP?
+= **Amazon GuardDuty**, which analyzes logs such as VPC Flow Logs, DNS and CloudTrail with threat intelligence to flag communication with known malicious IPs.
 ```bash
 aws guardduty create-detector --enable
 aws guardduty list-findings --detector-id abc123 \
@@ -5371,6 +5447,7 @@ aws cloudwatch put-metric-alarm --alarm-name high-cpu \
 - EventBridge reacts to events and schedules tasks.
 - Composite alarms combine alarms to reduce noise.
 ? Why does an alarm on memory usage for EC2 need an extra agent?
+= CloudWatch sees EC2 only from the hypervisor, so it gets CPU, network and disk metrics but not memory, which lives inside the guest OS. The CloudWatch agent must run on the instance to report memory metrics.
 ```bash
 aws logs create-log-group --log-group-name /story-app/api
 aws logs put-retention-policy --log-group-name /story-app/api \
@@ -5394,6 +5471,7 @@ aws logs tail /story-app/api --follow
 | Config | Resource state history | Was it encrypted last week? |
 | Trusted Advisor | Best-practice checks | Where am I wasting money? |
 ? A security group was changed overnight. Which service tells you who changed it?
+= **AWS CloudTrail**, which records API calls with the identity, time and source, such as the `AuthorizeSecurityGroupIngress` call. AWS Config shows how the configuration changed over time.
 ```bash
 # Find recent security group changes
 aws cloudtrail lookup-events \
@@ -5418,6 +5496,7 @@ aws configservice describe-compliance-by-config-rule
 | Query | Athena, Redshift |
 | Visualize | QuickSight |
 ? Why does converting CSV logs to partitioned Parquet reduce Athena cost?
+= Athena charges per amount of data scanned. Parquet is columnar and compressed, so queries read only the needed columns and far fewer bytes, and partitions (such as by date) let Athena skip files outside the query's filter.
 ```sql
 -- Athena: query files in S3 with plain SQL
 CREATE EXTERNAL TABLE logs (
@@ -5465,6 +5544,7 @@ aws budgets create-budget --account-id 123456789012 \
 | 12 months | From sign-up | 750 hours EC2 t2/t3 micro per month |
 | Trial | Short | Short-term service trials |
 ? Which direction of data transfer is free, into AWS or out of AWS?
+= Data transfer **into** AWS from the internet is free; data transferred **out** to the internet is charged.
 ```text
 Monthly estimate (illustrative)
   1 x t3.small On-Demand (730 h)       compute
@@ -5489,6 +5569,7 @@ Monthly estimate (illustrative)
 | Budgets | Ongoing | Alert on thresholds |
 | Cost and Usage Report | Past, detailed | Deep analysis |
 ? Which tool would you use to compare the cost of two architectures before launching either?
+= The **AWS Pricing Calculator**, which estimates the cost of architectures before you build them.
 ```bash
 # Last month's cost grouped by service
 aws ce get-cost-and-usage \
@@ -5506,6 +5587,7 @@ aws ce get-cost-and-usage \
 - Use OUs to apply policy to groups such as Prod and Sandbox.
 - Separate accounts limit the damage of a compromised credential.
 ? Does an SCP that allows an action give a user permission to perform it?
+= No. An SCP only sets the maximum permissions available in an account; it grants nothing. The user still needs an IAM policy that allows the action.
 ```json
 {
   "Version": "2012-10-17",
@@ -5537,6 +5619,7 @@ aws ce get-cost-and-usage \
 | Enterprise On-Ramp | Critical production | Pool of TAMs |
 | Enterprise | Mission critical | Designated TAM, 15 min response |
 ? A company runs production and needs 24/7 phone support but no TAM. Which plan fits?
+= **Business** Support: 24/7 phone, chat and email access to engineers for production workloads, without a TAM, which comes with Enterprise On-Ramp and Enterprise.
 ```text
 Case severity examples
   General guidance          -> Developer
@@ -5559,6 +5642,7 @@ Case severity examples
 | Move huge data offline | Snow family |
 | Move data online | DataSync, Transfer Family |
 ? Which of the 7 Rs is the cheapest in effort and which gives most cloud benefit?
+= **Retire** (or retain) needs the least effort since you just switch off or leave the workload; among migrations, **rehost** is cheapest. **Refactor** (re-architect) takes the most effort but gives the greatest cloud benefit, using cloud-native services.
 ```bash
 aws dms create-replication-task --replication-task-identifier orders-migration \
   --source-endpoint-arn $SRC --target-endpoint-arn $DST \
@@ -5583,6 +5667,7 @@ aws dms create-replication-task --replication-task-identifier orders-migration \
 | Repurchase | Medium | Switch CRM to SaaS |
 | Refactor | High | Rebuild as microservices on Lambda |
 ? A team moves its self-managed MySQL VM to Amazon RDS without changing the app. Which R is this?
+= **Replatform** (lift, tinker and shift): moving to a managed database gains benefits without changing the application's core architecture.
 ```text
 Portfolio of 100 apps
   15 retire | 10 retain | 40 rehost | 15 replatform | 10 repurchase | 10 refactor
@@ -5603,6 +5688,7 @@ Portfolio of 100 apps
 | 100 TB | Low | Snowball Edge |
 | 5 TB | High | DataSync |
 ? Why would a company ship a Snowball Edge instead of uploading 200 TB over a 100 Mbps link?
+= At 100 Mbps, 200 TB would take more than six months to upload even at full speed. A Snowball Edge device is shipped, loaded locally and sent back, moving the data in days to weeks without saturating the network.
 ```bash
 aws datasync create-task \
   --source-location-arn arn:aws:datasync:ap-southeast-3:123456789012:location/loc-src \
@@ -5625,6 +5711,7 @@ aws datasync start-task-execution --task-arn arn:aws:datasync:ap-southeast-3:123
 | Workflow | Step Functions |
 | Notifications | SNS, EventBridge |
 ? How does putting an SQS queue between an upload service and an image processor improve resilience?
+= The queue decouples the services: if the image processor is slow or down, uploads still succeed and messages wait in the queue to be processed later and retried on failure, and processing can scale independently.
 ```bash
 aws sqs create-queue --queue-name image-jobs
 aws sqs send-message \
@@ -5662,6 +5749,7 @@ aws sns create-topic --name order-events
 | Security | Protection | CISO |
 | Operations | Run and monitor | COO, ops lead |
 ? A company has great tools but no staff trained on them. Which CAF perspective flags this?
+= The **People** perspective, which covers skills, training, culture and organizational change.
 ```text
 Transformation phases
   Envision -> Align -> Launch -> Scale
@@ -5685,6 +5773,7 @@ Transformation phases
 | Cost optimization | Spot for batch, delete unused resources |
 | Sustainability | Higher utilization, serverless |
 ? Which pillar does enabling Auto Scaling mostly support, and which other one does it help?
+= Mainly **Performance Efficiency** (matching capacity to demand), and it also helps **Cost Optimization** by removing unused capacity, as well as reliability by replacing failed instances.
 ```text
 Design principles
   Stop guessing capacity     -> Auto Scaling
@@ -5702,6 +5791,7 @@ Design principles
 - Lenses exist for SaaS, serverless, ML, data analytics and more.
 - Trusted Advisor automates a subset of checks, the tool covers broader process questions.
 ? Why does loose coupling improve reliability?
+= Components interact through well-defined interfaces or queues and don't depend on each other's internals or availability, so a failure in one is isolated and doesn't cascade, and each part can scale or recover independently.
 ```text
 Anti-pattern  : one big EC2 holding web + DB + jobs
 Better design : ALB -> ASG of web nodes (2 AZ) -> RDS Multi-AZ
@@ -5717,6 +5807,7 @@ Better design : ALB -> ASG of web nodes (2 AZ) -> RDS Multi-AZ
 - Questions test selecting the best answer, not just a possible one.
 - Understand why a wrong option is wrong; distractors are often real services in the wrong role.
 ? Which service helps forecast spend and which one analyses past spend?
+= **AWS Cost Explorer** analyzes past spending and also forecasts it; **AWS Budgets** sets thresholds against forecast and actual spend with alerts. The Pricing Calculator estimates costs before you build.
 | Scenario | Best answer | Why |
 | --- | --- | --- |
 | Infrequent batch job, runs 2 h daily, tolerates interruption | EC2 Spot Instances | Lowest cost, and interruptions are acceptable |
@@ -5738,6 +5829,7 @@ Better design : ALB -> ASG of web nodes (2 AZ) -> RDS Multi-AZ
 | Cloud technology and services | Compute, storage, network, database, AI |
 | Billing, pricing and support | Pricing models, tools, support plans |
 ? Why is building a small lab more effective than only reading service descriptions?
+= Hands-on work shows how services actually behave and connect, such as IAM, networking and billing, which makes the concepts memorable and helps answer scenario questions that test understanding rather than recall.
 ```text
 Service cheat sheet
   S3 object | EBS block | EFS file
@@ -5762,6 +5854,7 @@ Service cheat sheet
 | Audit API calls | CloudTrail |
 | Forecast spending | Cost Explorer |
 ? A company needs to record who terminated an EC2 instance. Which service answers it?
+= **AWS CloudTrail**, which logs the `TerminateInstances` API call with the user identity, time and source IP.
 ```text
 Requirement: "store 5 TB of backups, rarely accessed, lowest cost"
   -> storage? -> object -> S3 -> infrequent -> Glacier class
@@ -5783,6 +5876,7 @@ Requirement: "store 5 TB of backups, rarely accessed, lowest cost"
 | Grant IAM permissions | Customer |
 | Encrypt S3 objects | Customer chooses, AWS provides |
 ? A forecast needs to be created for the next quarter. Which billing tool provides it?
+= **AWS Cost Explorer**, which shows past costs and forecasts future spending; AWS Budgets can then alert against that forecast.
 ```text
 Before building : Pricing Calculator
 While running   : Budgets (alerts)
@@ -5803,6 +5897,7 @@ After the fact  : Cost Explorer (analysis and forecast)
 | Foundation models | Bedrock | Prompts, optionally your data |
 | Custom ML | SageMaker | Data, training code |
 ? When would you choose Bedrock over training a model in SageMaker?
+= Choose Bedrock when a foundation model, prompted or with RAG or light fine-tuning, can do the task, since it gives API access to managed models without data science or infrastructure work. Use SageMaker when you need to train a custom model on your own data for a specialized prediction task.
 ```bash
 aws bedrock-runtime converse \
   --model-id anthropic.claude-3-haiku-20240307-v1:0 \
@@ -5826,6 +5921,7 @@ aws bedrock-runtime converse \
 | Image generation | Design drafts, illustrations |
 | Search and Q&A | Answer questions over company documents |
 ? What is the difference between a model that classifies emails as spam and a model that writes a reply?
+= The spam filter is a **discriminative** (predictive) model that assigns a label to existing input; the reply writer is a **generative** model that creates new content, such as text.
 ```text
 Artificial intelligence  (machines doing "intelligent" tasks)
  └─ Machine learning      (learn patterns from data)
@@ -5850,6 +5946,7 @@ Artificial intelligence  (machines doing "intelligent" tasks)
 | Translate | Translate |
 | Detect sentiment | Comprehend |
 ? Which service would you use to pull line items from scanned invoices?
+= **Amazon Textract**, which extracts text, forms and tables from scanned documents, with a specialized expense analysis for invoices and receipts.
 ```bash
 aws rekognition detect-labels \
   --image '{"S3Object":{"Bucket":"my-demo-bucket-12345","Name":"photos/cat.jpg"}}' \
@@ -5872,6 +5969,7 @@ aws comprehend detect-sentiment --language-code en \
 | Bedrock | Low to medium | Prompts, fine-tuning, RAG |
 | SageMaker | High | Full |
 ? Why must you delete a SageMaker endpoint that is no longer used?
+= A real-time endpoint keeps instances running and billing per hour even with no traffic, so idle endpoints keep adding cost until you delete them.
 ```python
 import sagemaker
 from sagemaker.sklearn.estimator import SKLearn
@@ -5902,6 +6000,7 @@ predictor = estimator.deploy(initial_instance_count=1, instance_type="ml.m5.larg
 | Fine-tuning | Adapt style or task | Higher |
 | Training from scratch | Full control | Highest |
 ? Why is RAG often preferred over fine-tuning to answer questions about company documents?
+= RAG retrieves relevant passages from the documents at query time and feeds them to the model, so answers stay current when documents change, can cite sources and reduce hallucination, with no costly training. Fine-tuning changes style and behavior but is poor at reliably memorizing facts and must be repeated when documents change.
 ```python
 import boto3
 
@@ -5931,6 +6030,7 @@ print(resp["output"]["message"]["content"][0]["text"])
 | PartyRock | Anyone learning | Build no-code generative AI apps |
 | Amazon Bedrock | Builders | Call foundation models through an API |
 ? Why is PartyRock a useful first step before building an application on the Bedrock API?
+= It lets you prototype a generative AI app in the browser with no code or AWS account setup, so you can test prompts and whether the idea works before investing in API integration, IAM and infrastructure.
 ```js
 // Typed comment prompt in VS Code; Amazon Q Developer suggests the body inline.
 // Function: return the total price of cart items, applying a 10% discount above 100.
@@ -5959,6 +6059,7 @@ console.log(cartTotal([{ price: 60, qty: 2 }])); // 108
 | Bias | Evaluation, diverse test data |
 | Prompt injection | Input filtering, least privilege for tools |
 ? Why should you avoid pasting customer personal data into a prompt by default?
+= Prompts may be logged, stored or reviewed and can be sent to third parties, so personal data could leak or breach privacy laws and policies. Remove or mask personal data unless it is truly needed and the service is approved for it.
 ```text
 Role:    You are a support assistant for Story App.
 Task:    Summarize the customer message below in two sentences.
@@ -5981,6 +6082,7 @@ Message: """{customer_message}"""
 - Deployment means a server, a process manager, environment variables and a reverse proxy.
 - **Final project:** a Bookshelf API (CRUD for books with filtering) built with Node.js.
 ? Which HTTP status code should a successful resource creation return?
+= **201 Created**, usually with a `Location` header pointing to the new resource and the created resource in the body.
 
 ##### Introduction to Back-End {p1}
 > The back-end is the part of a system that runs on servers: business logic, data storage and APIs. Clients such as browsers and mobile apps talk to it over HTTP and never touch the database directly. Understanding the request and response cycle, how HTTP works and what a back-end is responsible for is the foundation for everything else. The sub-topics cover client-server architecture, the anatomy of HTTP messages, what a back-end does, and REST.
@@ -6017,6 +6119,7 @@ Content-Type: application/json
 - A web server serves content (HTML, files) to browsers; a web service exposes data and operations over HTTP for other programs, usually as JSON.
 - `curl -i http://localhost:9000/books` sends a request from the terminal and prints the status line, headers and body.
 ? Why must the database never be reachable directly from the browser?
+= The browser is fully under the user's control, so anyone could read the credentials and run any query, bypassing authorization and validation. The server must sit in between, exposing only controlled endpoints and keeping database credentials secret.
 ```text
 Browser / Mobile app        Back-end server            Database
         |  HTTP request  ->      |   query  ->            |
@@ -6091,6 +6194,7 @@ if (!error) console.log(createBook({ name: 'Dune', pageCount: 600, readPage: 100
 | Update | `PUT /books/{id}` | 200 |
 | Delete | `DELETE /books/{id}` | 200 |
 ? What is the difference between `PUT` and `POST` in terms of idempotency?
+= `PUT` is idempotent: sending the same request repeatedly sets the resource to the same state. `POST` is not: each repeat usually creates a new resource or triggers the action again.
 ```http
 PUT /books/abc123 HTTP/1.1
 Host: localhost:9000
@@ -6136,6 +6240,7 @@ console.log('PORT env:', process.env.PORT ?? '(not set)');
 - Handle `SIGTERM` to shut down cleanly when a process manager stops the app.
 - The global object in Node is `globalThis` (alias `global`), not `window`; `console`, `setTimeout`, `process`, `Buffer` and `URL` are available everywhere without importing.
 ? Why is `process.env.PORT` a string and why does that matter?
+= Environment variables are always strings, so `process.env.PORT` is `"3000"`, not a number. Arithmetic or strict comparisons then go wrong (`"3000" + 1` is `"30001"`), so convert with `Number()` and provide a default.
 ```js
 const port = Number(process.env.PORT ?? 9000); // env values are strings
 const host = process.env.HOST ?? 'localhost';
@@ -6190,6 +6295,7 @@ console.log(pkg.name);
 - A synchronous loop or `readFileSync` on the request path blocks all clients.
 - Use `worker_threads` for CPU-heavy tasks.
 ? What does this print: a timeout of 0, a resolved promise and a plain log, in which order?
+= The plain log prints first, then the resolved promise's callback (a microtask), and finally the `setTimeout(..., 0)` callback (a macrotask): `1 start`, `2 end`, `3 promise`, `4 timeout`.
 ```js
 console.log('1 start');
 
@@ -6268,6 +6374,7 @@ server.listen(9000, () => console.log('http://localhost:9000'));
 | Writable | `fs.createWriteStream`, `res` | `write()`, `end()`, `finish` |
 | Transform | `zlib.createGzip()` | Reads and writes, changing data |
 ? Why does copying a 4 GB log file with streams use little memory while `readFile` may crash?
+= Streams process the file in small chunks, reading a piece and writing it before the next, so memory use stays small and constant. `readFile` loads the entire 4 GB into memory at once, which can exceed the buffer size limit or available RAM.
 ```js
 import { createReadStream, createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
@@ -6348,6 +6455,7 @@ app.listen(9000, 'localhost', () => console.log('Server running on http://localh
 - `res.end(body)` sends the body and finishes the response; call it exactly once.
 - Custom headers such as `X-Powered-By` are metadata only; avoid leaking server details in them.
 ? What happens if a handler forgets to call `res.end()`?
+= The response never finishes, so the client hangs waiting until it times out and the connection stays open, using server resources.
 ```js
 import { createServer } from 'node:http';
 
@@ -6399,6 +6507,7 @@ server.listen(5000, 'localhost', () => console.log('http://localhost:5000'));
 | JSON body | Collect stream chunks and parse | `express.json()` then `req.body` |
 | Respond | `res.statusCode`, `res.end()` | `res.status().json()` |
 ? Why is `req.body` undefined in an Express POST handler, and how do you fix it?
+= Express does not parse request bodies by default, so `req.body` stays undefined. Add body-parsing middleware such as `app.use(express.json())` before the routes (and make sure the client sends `Content-Type: application/json`).
 ```js
 import express from 'express';
 
@@ -6431,6 +6540,7 @@ app.listen(3000, () => console.log('http://localhost:3000'));
 - Never trust ids or payload fields; look the resource up and check it exists.
 - Do not spread an untrusted payload directly into your stored object.
 ? Why should you pick fields from the payload instead of spreading all of it?
+= Spreading the whole payload lets clients set fields they shouldn't, such as `id`, `role` or timestamps (mass assignment), and stores unexpected data. Picking only the allowed fields keeps control over what is saved.
 ```js
 app.get('/books', (req, res) => {
   const { name, reading, finished } = req.query;
@@ -6484,6 +6594,7 @@ app.post('/books', (req, res) => {
 - A Joi validation middleware placed before the handler rejects bad bodies automatically.
 - Client-side validation is a convenience; server-side validation is a requirement.
 ? Why is `if (!payload.pageCount)` a buggy check for "pageCount is missing"?
+= `!payload.pageCount` is also true for a valid `0`, and for `NaN` or `""`, so a legitimate zero would be rejected as missing. Check `payload.pageCount === undefined` (or `== null`) and validate the type separately.
 ```js
 import Joi from 'joi';
 
@@ -6523,6 +6634,7 @@ app.post('/books', validate(bookSchema), (req, res) => {
 | `src/handler.js` | Request logic and responses |
 | `src/notes.js` | In-memory data store |
 ? Why install ESLint with `-D` instead of as a regular dependency?
+= ESLint is only needed during development, so `-D` saves it as a `devDependency`; production installs (for example `npm ci --omit=dev`) skip it, keeping deployments smaller.
 ```json
 {
   "name": "notes-app-back-end",
@@ -6630,6 +6742,7 @@ app.listen(9000, 'localhost');
 - Set a timeout with `AbortSignal.timeout` and handle errors with `try/catch`.
 - Cache data that rarely changes to avoid repeated calls.
 ? Why run the two fetches with `Promise.all` instead of awaiting them one after the other?
+= The two requests are independent, so `Promise.all` runs them concurrently and the total time is about the slower one instead of the sum of both; it also rejects early if either fails.
 ```js
 const BASE = 'https://jsonplaceholder.typicode.com';
 
@@ -6684,6 +6797,7 @@ node --version
 - Disable password login and root login over SSH.
 - Apply security updates regularly.
 ? Why open only some ports in the security group?
+= Each open port is an entry point for attackers. Opening only what the service needs, such as 80 and 443 for the web and SSH restricted to your IP, reduces the attack surface.
 ```bash
 # firewall on the server itself, as a second layer
 sudo ufw default deny incoming
@@ -6703,6 +6817,7 @@ sudo ufw status
 - On the server, `git clone` the first time and `git pull` for each update, then `npm ci`.
 - Use SSH keys or a token for authentication, never your account password.
 ? Why should `node_modules` not be pushed, and how does the server get the dependencies?
+= `node_modules` is large, generated from `package.json` and the lockfile, and may contain platform-specific binaries. The server clones the repo and runs `npm install` (or `npm ci`) to rebuild it from the lockfile.
 ```bash
 # on your computer
 git init
@@ -6781,6 +6896,7 @@ module.exports = {
 - Test config with `sudo nginx -t` before `sudo systemctl reload nginx`.
 - The app can then bind to `127.0.0.1` and stay hidden from the internet.
 ? What does a reverse proxy add that your Node app does not provide on its own?
+= It handles HTTPS/TLS termination, serves on ports 80 and 443 while the app runs on an internal port, and can serve static files, compress responses, add caching, limits and headers, and load balance across instances.
 ```nginx
 server {
     listen 80;
@@ -6856,6 +6972,7 @@ Content-Type: application/json
 - A `500` from a bad request means the server lacks validation.
 - Use the cookie jar and the console to debug auth problems.
 ? Why test requests that you expect to fail?
+= Real clients will send bad input, missing auth and unknown IDs, so you must check that the API rejects them with the right status codes (400, 401, 404) and clear messages instead of crashing or accepting invalid data.
 ```http
 GET /books?name=dune&finished=0 HTTP/1.1
 Host: localhost:9000
@@ -6922,6 +7039,7 @@ pm.test('responds in under 500 ms', () => {
 - `pm.environment.unset` cleans up after the run.
 - A pre-request script can compute values such as timestamps or signatures.
 ? Why order requests create, read, update, delete?
+= Each step depends on the previous one: create returns the ID that read, update and delete use, typically saved to a variable, and running them in order tests the full lifecycle and leaves no leftover test data.
 ```js
 // Request 1: POST /auth/login  (Tests tab)
 const login = pm.response.json();
@@ -7007,6 +7125,7 @@ async function summarise(text) {
 | Separate model service | Scales and deploys independently | Extra service to run |
 | Hosted provider API | No infrastructure | Cost per call, data leaves your server |
 ? Why load the model at startup instead of inside the route handler?
+= Loading a model is slow and memory-heavy, so doing it per request adds huge latency and can exhaust memory. Loading once at startup keeps it in memory so each request only runs inference.
 ```js
 import express from 'express';
 import * as tf from '@tensorflow/tfjs-node';
@@ -7036,6 +7155,7 @@ app.listen(3000);
 - Package the service with Docker so it runs the same locally and in the cloud.
 - Keep the model service on a private network; only the back-end should call it.
 ? What do you gain and what new failure mode do you introduce by moving the model into its own service?
+= You gain independent scaling, deployment and resource sizing (for example GPUs) and isolation so the model's crashes or memory don't take down the API. The new failure mode is the network: the model service can be slow, down or unreachable, so you need timeouts, retries and error handling.
 ```js
 import express from 'express';
 
@@ -7075,6 +7195,7 @@ app.listen(3000);
 - Tag as `<account>.dkr.ecr.<region>.amazonaws.com/<repo>:<tag>` before pushing.
 - Use explicit version tags instead of only `latest` so deployments are reproducible.
 ? Why does Docker need to log in to ECR before `docker push` works?
+= ECR is a private registry, so pushes must be authenticated; `aws ecr get-login-password` gives a temporary token that Docker uses via `docker login`, which is checked against your IAM permissions.
 ```bash
 aws configure                      # access key, secret, region, output
 aws sts get-caller-identity        # confirm the identity
@@ -7101,6 +7222,7 @@ docker push "$REPO:1.0.0"
 - Check `res.ok` before parsing and handle non-2xx responses.
 - Mock this function in tests rather than calling a paid API.
 ? Why isolate the provider call in its own function?
+= It keeps provider-specific details such as URL, API key, request format and error handling in one place, so you can test or mock it, add retries and timeouts, and switch providers or models without touching the rest of the code.
 ```js
 export async function callModel(prompt, { signal } = {}) {
   const res = await fetch(process.env.AI_URL, {
@@ -7154,6 +7276,7 @@ const res = await fetch('/summaries', {
 - Keep your instructions separate from user content and label the content clearly.
 - Never give the model access to secrets or powers it does not need.
 ? What is prompt injection and why can you not fully prevent it with input checks?
+= Prompt injection is when user input contains instructions that make the model ignore its system prompt, for example to leak data or misuse tools. Instructions and data share the same natural language channel, and attacks can be phrased endlessly, so filters can't catch them all; limit the model's permissions and validate its outputs too.
 ```js
 const MAX_CHARS = 5000;
 
@@ -7215,6 +7338,7 @@ export async function summaryRoute(req, res) {
 - Every decision is a trade-off between cost, performance, resilience, security and operability; write it down.
 - **Final project:** a layered, highly available application architecture.
 ? What does decoupling buy you when a downstream service is slow?
+= A queue or event bus absorbs the backlog, so the upstream service can accept requests and return immediately instead of waiting or failing. The slow consumer works through messages at its own pace, can scale independently, and failures are retried rather than cascading back up the call chain.
 
 ##### Simplest Architecture on S3 {p2}
 > The simplest cloud architecture is a static website in S3 served via CloudFront. There are no servers to patch, durability is extreme and the cost is tiny. It is the baseline every later layer is added to, and it teaches the core S3 controls: access, versioning and replication.
@@ -7235,6 +7359,7 @@ export async function summaryRoute(req, res) {
 - Static hosting endpoints are HTTP only, so HTTPS requires CloudFront.
 - Typical S3 use cases: static website assets, backup and archive, data lakes for analytics, media hosting, application data and software delivery.
 ? Why is a private bucket plus OAC safer than static website hosting?
+= Static website hosting requires a public bucket and serves HTTP only, so anyone can hit S3 directly. With **OAC** the bucket stays fully private and its policy allows only `cloudfront.amazonaws.com` for your specific distribution ARN, so all traffic goes through CloudFront with HTTPS, edge caching and optional WAF, and SSE-KMS encrypted objects still work.
 ```json
 {
   "Version": "2012-10-17",
@@ -7296,6 +7421,7 @@ aws cloudfront create-invalidation --distribution-id E123ABC --paths "/*"
 | Partners using SFTP | Transfer Family |
 | Hundreds of terabytes, slow link | Snow family |
 ? How long would 50 TB take over a 100 Mbps link, and what would you use instead?
+= 50 TB is about 400 terabits, so at 100 Mbps it takes roughly 4 million seconds, around 46 days even at full utilisation, and longer in practice. Ship it offline on Snowball Edge devices instead, then use DataSync or the network only for the ongoing changes.
 ```bash
 # The CLI switches to multipart uploads above the threshold automatically
 aws configure set default.s3.multipart_threshold 64MB
@@ -7348,6 +7474,7 @@ aws s3 cp ./video.mp4 s3://my-data-bucket/uploads/ --endpoint-url https://s3-acc
 | Retrieval fee | None | Per GB | Per GB |
 | Use | Active data | Archives | Long-term compliance |
 ? Audit logs must be kept seven years and are read perhaps once a year. Which class fits?
+= **S3 Glacier Deep Archive** is the cheapest class and suits data read about once a year where a retrieval time of hours is acceptable. Add a lifecycle rule to move logs there and S3 Object Lock or Vault Lock to enforce the seven-year write-once retention.
 ```bash
 # Restore an archived object for 7 days using the cheaper bulk tier
 aws s3api restore-object --bucket my-archive-bucket --key logs/2019/app.log.gz \
@@ -7373,6 +7500,7 @@ aws s3api put-bucket-analytics-configuration --bucket my-archive-bucket --id log
 | Services | Does the Region offer what we need? |
 | Cost | How do prices compare for our usage? |
 ? Users are in Indonesia but a needed service exists only in Singapore. How do you decide?
+= Check compliance first: if residency law requires data in Indonesia, that decides it. Otherwise compare latency from Singapore (close, often acceptable), the service's availability, and cost; a common answer is to run in Singapore, add CloudFront for static content, or keep most workloads in the Jakarta Region and call the Singapore-only service cross-Region, accepting transfer charges.
 ```bash
 # List Regions and check service availability with the SSM public parameters
 aws ec2 describe-regions --query "Regions[].RegionName" --output text
@@ -7427,6 +7555,7 @@ aws ec2 run-instances --image-id ami-0abcdef1234567890 \
 - Never commit access keys; use secret scanning and rotate any leaked key at once.
 - Use separate roles per application so a compromise has a small blast radius.
 ? Why attach a role to EC2 instead of putting access keys in code?
+= Access keys in code or files leak easily and never expire. An instance profile delivers short-lived credentials through the metadata service that the SDK picks up and rotates automatically, so there is nothing to commit or steal permanently, and permissions follow a least-privilege role per application.
 ```json
 {
   "Version": "2012-10-17",
@@ -7469,6 +7598,7 @@ aws ec2 run-instances --image-id ami-0abcdef1234567890 \
 | FSx for Lustre | File, parallel | Compute clusters | HPC, ML training |
 | Instance store | Block, ephemeral | No | Cache, scratch |
 ? A fleet of Linux web servers across three AZs must share one uploads folder. Which service fits?
+= **Amazon EFS**: it is a regional NFS file system that many Linux instances in different AZs can mount at once. EBS attaches to a single instance in one AZ, and FSx for Windows targets SMB workloads.
 ```bash
 aws ec2 create-volume --availability-zone ap-southeast-3a \
   --size 100 --volume-type gp3 --iops 4000 --encrypted
@@ -7511,6 +7641,7 @@ sudo mount -t efs -o tls fs-0123456789abcdef0:/ /mnt/shared
 | Consistency | Strong, ACID | Often eventual, tunable |
 | AWS examples | RDS, Aurora | DynamoDB, DocumentDB, Neptune |
 ? An order system needs multi-table transactions; a session store needs millions of key reads per second. Which model fits each?
+= The order system fits a **relational** database (RDS or Aurora) because it needs ACID transactions across tables and joins. The session store fits a **key-value** or in-memory store such as DynamoDB or ElastiCache, which gives predictable, very fast lookups by key at huge scale.
 ```sql
 -- Relational: one transaction spans two tables and stays consistent
 BEGIN;
@@ -7528,6 +7659,7 @@ COMMIT;
 - Use `--manage-master-user-password` so RDS stores the password in Secrets Manager.
 - Maintenance windows apply patches; Multi-AZ shortens the impact.
 ? Multi-AZ vs read replica: which one gives high availability?
+= **Multi-AZ** gives high availability: a synchronous standby in another AZ takes over automatically, usually within one to two minutes, behind the same endpoint. Read replicas are asynchronous, add read capacity and must be promoted manually, so they are for scale, not automatic failover.
 ```bash
 aws rds create-db-instance --db-instance-identifier app-db \
   --engine postgres --db-instance-class db.t3.micro \
@@ -7602,6 +7734,7 @@ aws dynamodb query --table-name Orders \
 | Heterogeneous | Oracle to Aurora PostgreSQL | Schema conversion first |
 | Continuous replication | RDS to S3 data lake | CDC task that keeps running |
 ? Why does full load plus CDC allow a cutover with only minutes of downtime?
+= The full load copies the existing data while the source stays online, and CDC then streams every change made during and after that copy, keeping the target nearly in sync. At cutover you only stop writes, wait for the small remaining replication lag to drain, and repoint the application.
 ```bash
 aws dms create-endpoint --endpoint-identifier src-mysql --endpoint-type source \
   --engine-name mysql --server-name 10.0.5.20 --port 3306 \
@@ -7785,6 +7918,7 @@ aws elbv2 create-rule --listener-arn $LISTENER --priority 10 \
 | Permission boundary | User or role | No, sets a ceiling |
 | SCP | Account or OU | No, sets a ceiling |
 ? Can an SCP grant a permission that no IAM policy grants?
+= No. An **SCP** only sets the maximum permissions for accounts in an organization and never grants anything; a principal still needs an identity or resource policy that allows the action, and effective permissions are the intersection.
 ```json
 {
   "Version": "2012-10-17",
@@ -7829,6 +7963,7 @@ aws sts assume-role \
 - Multi-account setups use AWS Organizations plus Identity Center permission sets.
 - AWS Organizations groups accounts into organizational units (OUs) such as Prod, Dev and Security, centralizes billing and applies SCPs per OU.
 ? Why federate human users instead of creating IAM users?
+= Federation through IAM Identity Center or an external identity provider gives people temporary credentials tied to one central identity, so there are no long-lived access keys to leak, MFA and offboarding are managed in one place, and access to many accounts is assigned through roles rather than per-account users.
 ```json
 {
   "Version": "2012-10-17",
@@ -7857,6 +7992,7 @@ aws sts assume-role \
 | Output | JWT tokens | Temporary IAM credentials |
 | Typical use | Protect your API | Direct access to S3 or DynamoDB |
 ? Why should a mobile app's customers never be IAM users?
+= IAM is for people and workloads that operate the AWS account, has low user limits and grants AWS-level permissions, so it does not scale to customers and is dangerous to expose. **Cognito user pools** handle sign-up, sign-in and tokens for app users, and identity pools give them scoped temporary credentials when needed.
 ```bash
 aws cognito-idp create-user-pool --pool-name app-users \
   --auto-verified-attributes email \
@@ -7907,6 +8043,7 @@ aws autoscaling put-scaling-policy --auto-scaling-group-name web-asg \
 - Stateless instances make replacement easy; keep sessions in a cache or database.
 - Test failure: terminate instances or run fault injection (AWS FIS) on purpose.
 ? If you run two AZs and one fails, what must be true for users not to notice?
+= The surviving AZ must have enough capacity to carry the full load (N+1 sizing), every tier including the database must already run across both AZs, health checks must stop routing to the failed AZ, and instances must be stateless with sessions kept in a shared cache or database.
 ```yaml
 # Fragment of a CloudFormation Auto Scaling group spanning two AZs
 WebAsg:
@@ -7958,6 +8095,7 @@ aws cloudwatch put-metric-alarm --alarm-name web-5xx-high \
 | VPC Flow Logs | IP traffic metadata | What connected, and was it allowed? |
 | Cost Explorer | Spend by service and tag | Where does the money go? |
 ? An instance cannot reach the database. Which log shows whether the traffic was rejected?
+= **VPC Flow Logs**. A `REJECT` record for the traffic between the instance and database IPs on the database port points to a security group or network ACL blocking it; CloudTrail only records API calls, not packets.
 ```bash
 aws cloudtrail create-trail --name org-trail --s3-bucket-name audit-logs-example \
   --is-multi-region-trail --enable-log-file-validation
@@ -7983,6 +8121,7 @@ aws ec2 create-flow-logs --resource-type VPC --resource-ids vpc-0123 \
 | Aurora | Up to 15 replicas, replica auto scaling | Larger writer or Serverless v2 |
 | DynamoDB | On-demand or RCU auto scaling | On-demand or WCU auto scaling |
 ? Reports slow down the checkout database every night. Which scaling step comes first?
+= Move the reporting queries to a **read replica** so they stop competing with checkout writes on the primary, and point the reports at the replica endpoint. Only scale the primary vertically if it is still overloaded afterwards; caching can also help if reports repeat the same queries.
 ```bash
 # Vertical: resize the instance class
 aws rds modify-db-instance --db-instance-identifier app-db \
@@ -8067,6 +8206,7 @@ aws ssm send-command --document-name AWS-RunPatchBaseline \
 | Systems Manager | Instance configuration and operations | Fleet-level |
 | OpsWorks (retired) | Chef or Puppet recipes | Configuration |
 ? When would Elastic Beanstalk be a better first choice than writing a CloudFormation template?
+= When a small team just wants to deploy a standard web application (Node.js, Python, Java, Docker and so on) quickly without designing every resource. Beanstalk provisions instances, load balancing, Auto Scaling, monitoring and rolling deployments for you; a template is better once you need full, reviewable control of the whole infrastructure.
 ```bash
 pip install awsebcli
 eb init my-app --platform node.js --region ap-southeast-3
@@ -8224,6 +8364,7 @@ aws sqs send-message --queue-url $QUEUE_URL \
 - Raw message delivery avoids the SNS JSON envelope in SQS.
 - Failed deliveries can be sent to a DLQ on the subscription.
 ? Why must an SQS consumer be safe to run twice on the same message?
+= SQS and SNS deliver **at least once**, so a message can arrive twice, for example after a visibility timeout expires before the delete. An idempotent consumer, using an order or message ID with a conditional write, makes the second run a harmless no-op instead of charging or shipping twice.
 ```python
 import boto3
 from botocore.exceptions import ClientError
@@ -8382,6 +8523,7 @@ TaskDef:
 | Warm standby | Minutes | Seconds to minutes | Medium |
 | Multi-site active-active | Near zero | Near zero | Highest |
 ? A 5 minute RPO needs what from your data replication?
+= Continuous, near real-time replication to the recovery location with lag well under five minutes, because lag is your actual RPO. Periodic backups or hourly snapshots are not enough; use something like Aurora Global Database, DynamoDB global tables or cross-Region replication, and monitor the lag.
 ```text
 Primary Region (ap-southeast-3)        Recovery Region (ap-southeast-1)
 ALB + ASG (full size)                  ALB + ASG (min size 1)   <- warm standby
@@ -8421,6 +8563,7 @@ aws backup create-backup-selection --backup-plan-id $PLAN_ID \
 - Monitor replication lag, because lag is your actual RPO.
 - Update the plan after every drill or real incident.
 ? How would you prove your architecture meets a 15 minute RTO?
+= Run a recovery drill or game day, for example with Fault Injection Service, that simulates the failure, follow the runbook, and measure the time from failure to service restored. If the measured time is consistently under 15 minutes across repeated drills, record it as evidence; otherwise fix the gaps and repeat.
 ```bash
 aws rds describe-db-instances --db-instance-identifier app-db-replica-1   --query 'DBInstances[0].StatusInfos'
 
@@ -8462,6 +8605,7 @@ aws rds wait db-instance-available --db-instance-identifier app-db-replica-1
 - Watch cross-AZ and NAT data charges; use VPC endpoints and keep chatty services together.
 - Trusted Advisor and Compute Optimizer list savings opportunities.
 ? Which three levers usually save the most for a steady web workload?
+= **Right-sizing** instances to actual usage, buying **Savings Plans** or reserved capacity for the steady baseline, and **removing waste** such as idle resources and stopping non-production environments out of hours. Cheaper architecture choices like Graviton help too.
 ```bash
 aws ce get-cost-and-usage --time-period Start=2026-10-01,End=2026-11-01 \
   --granularity MONTHLY --metrics UnblendedCost \
@@ -8503,6 +8647,7 @@ def call_with_backoff(fn, attempts=5, base=0.2):
 - Node is single-threaded for JavaScript; CPU-heavy work goes to worker threads or child processes.
 - **Final projects:** two evaluation submissions that apply the early (modules, async, events, errors) and later (buffers, streams, fs, processes, testing) material.
 ? What problem does stream backpressure solve?
+= **Backpressure** stops a fast producer from overwhelming a slow consumer. When the writable's buffer passes its `highWaterMark`, `write()` returns `false` and the producer pauses until `'drain'`, so memory stays bounded instead of buffering the whole input.
 
 ##### Node Binary and CLI {p2}
 > The `node` executable runs scripts, a REPL and one-liners, and exposes flags that change runtime behaviour. Knowing it helps with scripting, tuning and shipping command-line tools. The sub-topics go from running code, to tuning the runtime, to reading arguments, to packaging a real executable.
@@ -8652,6 +8797,7 @@ try {
 }
 ```
 ? Why use `process.exitCode = 1` rather than `process.exit(1)` in the middle of a CLI?
+= `process.exit()` terminates immediately, so pending async work such as buffered `stdout` writes, open file handles or log flushes can be cut off. Setting `process.exitCode` lets the event loop finish naturally and still reports failure to the shell.
 
 ##### Debugging and Diagnostics {p2}
 > Node ships with tools to find bugs and performance problems: the inspector, console helpers, profilers and diagnostic reports. They let you pause code, measure time and memory, and understand a crash after it happened. The sub-topics move from interactive debugging to quick console measurements, then to profiles and reports.
@@ -9056,6 +9202,7 @@ async function loadSafely(files) {
 }
 ```
 ? What is the difference between `Promise.all` and `Promise.allSettled`?
+= `Promise.all` rejects as soon as any promise rejects, discarding the other results. `Promise.allSettled` waits for every promise and returns an array of `{status, value}` or `{status, reason}` objects, so you can collect both successes and failures.
 
 ###### The Event Loop and Task Queues {p2}
 > Node runs JavaScript on one thread and delegates I/O to the operating system and a libuv thread pool. The event loop repeatedly processes phases: timers, pending callbacks, poll for I/O, check (`setImmediate`) and close callbacks. Between callbacks Node drains the microtask queue, where `process.nextTick` callbacks run first and promise reactions next. The practical lesson is that long synchronous code starves everything else, and that ordering between `setTimeout`, `setImmediate`, promises and `nextTick` follows these rules.
@@ -9483,6 +9630,7 @@ process.on('unhandledRejection', (reason) => {
 Promise.reject(new Error('nobody handled me')); // triggers fatal
 ```
 ? Why is resuming normal work after an `uncaughtException` unsafe?
+= After an uncaught exception the code stopped at an arbitrary point, so the application state is unknown: locks, transactions, half-written data or resources may be left inconsistent. The safe path is to log, clean up with a deadline, exit non-zero and let a supervisor restart a clean process.
 
 ##### Working with Buffers {p2}
 > A `Buffer` is a fixed-size chunk of raw bytes allocated outside the V8 heap. It is how Node represents binary data such as files, network packets, images and cryptographic values. Strings are sequences of characters; buffers are sequences of bytes, and converting between them requires an encoding. The sub-topics cover creating buffers and encodings, reading and writing binary structures, and the memory behaviour that surprises people.
@@ -9610,6 +9758,7 @@ await pipeline(
 ); // errors from any stage reject the promise
 ```
 ? Why is `pipeline` safer than chaining `.pipe()`?
+= `.pipe()` does not forward errors along the chain or destroy the other streams when one fails, which can leak file descriptors and hang. `pipeline` propagates any error to a single callback or promise and cleans up every stream in the chain.
 
 ###### The Four Stream Types and Why Streams {p2}
 > Reading a 4 GB file with `readFile` needs 4 GB of memory and delays the first byte until the whole file is loaded. A stream delivers data in chunks, so memory use stays flat and processing starts immediately. Readable streams produce data, Writable streams consume it, Duplex streams do both independently (a TCP socket) and Transform streams are duplex streams whose output is computed from their input (gzip). Knowing which type you hold tells you which methods and events apply.
@@ -10038,6 +10187,7 @@ try {
 }
 ```
 ? Why does passing input as an `execFile` argument prevent shell injection while building an `exec` command string does not?
+= `execFile` starts the program directly and passes each array element as one literal argument, so characters like `;` or `|` are never interpreted. `exec` hands a whole string to a shell, which parses it, so user input like `x; rm -rf ~` becomes an extra command.
 
 ###### spawn and Streaming Output {p2}
 > `spawn` starts a process and returns immediately with streams for its stdin, stdout and stderr, so output can be processed as it arrives without buffering. It suits long-running commands, large output and interactive tools. The `close` event reports the exit code and signal. A frequent mistake is ignoring the `error` event, which fires when the command cannot be started, for example because the executable does not exist.
@@ -10331,6 +10481,7 @@ test('unknown route returns 404', async () => {
 - Each backing service (database, broker, bucket, cache) is configured through environment variables and reached over a private network, never hard-coded.
 - **Final projects:** an OpenMusic API (database, validation, auth), then a version with exports, uploads and caching.
 ? Why should a refresh token be stored server-side?
+= So it can be revoked. A server-side record (for example a table of valid refresh tokens) lets the server check that the token is still valid on refresh, and logout or a suspected theft deletes it, which a purely stateless token cannot support.
 
 ##### Middleware and Data Validation {p2}
 > Middleware is code that runs around a request: logging, parsing, auth and error handling. Validation rejects bad input before it reaches business logic. Together they form the request pipeline: parse, validate, authenticate, handle, map errors, respond. Keeping these concerns out of handlers makes the handlers short and the behaviour consistent across every route.
@@ -10367,6 +10518,7 @@ export const validateSongPayload = (payload) => {
 - A handler should only translate HTTP to a use-case call and back; keep business logic out of it.
 - Error-handling middleware has a distinct signature (four arguments) and must be registered last.
 ? In Express, where must the error-handling middleware be registered?
+= Last, after all routes and other middleware. Express recognises it by its four-argument signature `(err, req, res, next)` and only reaches it when something calls `next(err)` or throws, so it must come after the code that can produce errors.
 ```js
 import express from 'express';
 import { randomUUID } from 'node:crypto';
@@ -10648,6 +10800,7 @@ export async function transfer(fromId, toId, amount) {
 - Return not-found as a 404 when `rowCount` is 0 instead of assuming success.
 - Group one table's queries in a repository module (`createNote`, `getNotes`, `getNoteById`, `editNoteById`, `deleteNoteById`) so controllers never write SQL; edit and delete check `rowCount` to report a missing id.
 ? Why can a placeholder not be used for a column name in ORDER BY?
+= Placeholders bind **values** as data after the statement is parsed, but identifiers like column names and sort direction are part of the SQL structure that must be known at parse time. Map the user's choice to a fixed allowlist of column names instead.
 ```js
 // VULNERABLE: input becomes part of the SQL text
 // pool.query(`SELECT * FROM songs WHERE title = '${title}'`);
@@ -10700,6 +10853,7 @@ export const mapSongRow = ({ id, title, year, album_id }) => ({
 - Keep secret keys in env; rotate and use strong random values.
 - Logout deletes the stored refresh token.
 ? What is the difference between a 401 and a 403 response?
+= **401 Unauthorized** means the request is not authenticated: the token is missing, invalid or expired. **403 Forbidden** means the user is authenticated but not allowed to perform the action on this resource.
 ```js
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
@@ -10807,6 +10961,7 @@ console.log(res.status);
 - HS256 uses a shared secret; RS256 uses a key pair so other services can verify without being able to sign.
 - Set an explicit algorithm on verification; never accept `alg: none`.
 ? Why can a server trust a JWT without querying the database?
+= The token is signed with a secret or private key, so the server can verify the signature and expiry locally. Any change to the header or payload invalidates the signature, so if it verifies, the claims such as `sub` and `exp` are exactly what the server issued.
 | Token | Lifetime | Stored where | Used for |
 | --- | --- | --- | --- |
 | Access token | minutes (e.g. 15) | client memory, sent in `Authorization` | calling the API |
@@ -11005,6 +11160,7 @@ CREATE TABLE song_genres (
 - Denormalise only after measuring; keep the normalised table as the source of truth.
 - A cache (Redis) is often a better answer than denormalised columns for read load.
 ? What is the N+1 query problem and how do you avoid it?
+= **N+1** is fetching a list with one query and then running one more query per item, so 100 items cost 101 round trips. Avoid it by using a join or a single batched query such as `WHERE id = ANY($1)`, or an ORM's eager loading.
 ```sql
 -- songs in a playlist with their artist, ordered by title
 SELECT s.id, s.title, a.name AS artist
@@ -11122,6 +11278,7 @@ await ch.consume(queue, (msg) => {
 - Use publisher confirms (`createConfirmChannel`) when the producer must know the broker accepted a message.
 - Malformed messages should be rejected without requeue, otherwise they loop forever.
 ? Why does at-least-once delivery force consumers to be idempotent?
+= Because a message that was processed but not acknowledged, for example when the consumer crashed before acking, is redelivered. The work may therefore run twice, so consumers need a job ID with a unique constraint or an already-done check to make the repeat harmless.
 ```js
 await ch.assertExchange('dlx', 'fanout', { durable: true });
 await ch.assertQueue('export:dead', { durable: true });
@@ -11397,6 +11554,7 @@ redis-cli DEL songs:playlist:42
 - Cache stampede: many requests miss at once when a hot key expires; add jitter to TTLs or a lock.
 - Client-side (HTTP) caching uses `Cache-Control: max-age=60` and `ETag`/`If-None-Match` (304 Not Modified) so browsers and CDNs reuse responses; server-side caching stores computed results in Redis and helps every client at once.
 ? What goes wrong if the cache key omits the user id for user-specific data?
+= Every user would share one cache entry, so the first user's data is cached and served to everyone else until the TTL expires. That is both a correctness bug and a data leak; the key must include everything that changes the result, such as the user id.
 | Strategy | On read | On write | Trade-off |
 | --- | --- | --- | --- |
 | Cache-aside | app checks cache, falls back to DB | write DB, delete key | simple, may serve stale until invalidated |
@@ -11469,6 +11627,7 @@ export async function updateAlbum(id, name) {
 - Documentation (OpenAPI) and automation (CI/CD) are part of the product, not afterthoughts.
 - **Final projects:** a Forum API with Clean Architecture and tests, then a version with CI/CD, HTTPS, rate limiting and deployment.
 ? Which layer may depend on which in Clean Architecture?
+= Dependencies point inward only: frameworks and drivers depend on interface adapters, adapters on use cases, and use cases on entities. Inner layers (entities and use cases) know nothing about outer ones like the database or web framework and talk to them through interfaces.
 
 ##### Automated Testing for APIs {p3}
 > Automated tests protect an API as it grows. Unit tests cover use cases, while integration tests exercise repositories against a real database and HTTP endpoints. A healthy suite has many fast unit tests, fewer integration tests and very few end-to-end tests. The sub-topics move from the test pyramid and unit tests, through database and HTTP integration tests, to test-driven development and coverage.
@@ -11513,6 +11672,7 @@ describe('POST /users', () => {
 - Popular JavaScript test frameworks: Jest (runner, assertions, mocks and coverage in one), Vitest (Jest-compatible, fast with ES modules), Mocha with Chai (pick-your-own pieces) and the built-in `node:test`.
 - Write test scenarios before code as a list of behaviours, e.g. "should return the sum of two numbers", "should throw when an argument is not a number", including the edge and error cases.
 ? Why replace a repository with a mock in a use-case unit test?
+= So the test checks only the use case's logic, fast and deterministically, without a real database. A mock or stub returns canned data and lets you assert the expected calls, so a failure points at exactly one unit.
 ```js
 import { describe, it, expect, vi } from 'vitest';
 import { AddUserUseCase } from '../AddUserUseCase.js';
@@ -11634,6 +11794,7 @@ describe('POST /threads', () => {
 - Test one behaviour per test and give it a descriptive name so failures read like a bug report.
 - Run the suite on every pull request, and keep it fast enough that people run it locally.
 ? Why can a project have 100% line coverage and still have bugs?
+= Line coverage only proves a line ran, not that its result was asserted. Tests may lack meaningful assertions, miss branches and edge cases, or never check wrong inputs; branch coverage and mutation testing reveal these gaps better.
 ```js
 // vitest.config.js
 import { defineConfig } from 'vitest/config';
@@ -12219,6 +12380,7 @@ server {
 - Nginx can limit at the edge before Node sees traffic: `limit_req_zone $binary_remote_addr zone=api:10m rate=90r/m;` plus `limit_req zone=api burst=20;` inside the `location`.
 - Block known abusive addresses in Nginx with `deny 203.0.113.7;` (and `allow`) or at the security group level.
 ? Why must rate-limit counters live in Redis when you run several instances?
+= Each instance keeping its own in-memory counter would let a client get the limit multiplied by the number of instances, and counts reset on restart. A shared store like Redis (`INCR` plus `EXPIRE`) gives one consistent count for all instances.
 ```js
 import { createClient } from 'redis';
 
@@ -12711,6 +12873,7 @@ app.use((err, req, res, next) => {
 - Include a getting-started page: obtain a token, make the first call, handle the first error.
 - Version and changelog: state what changed and when old behaviour is removed.
 ? What should a client do when it receives 429 with a Retry-After header?
+= Stop sending requests and wait at least the time given in `Retry-After` (seconds or an HTTP date) before retrying, ideally with exponential backoff and jitter on repeated 429s, rather than retrying immediately.
 | Status | Meaning | Documented body |
 | --- | --- | --- |
 | 400 | payload failed validation | `{ "status": "fail", "message": "title is required" }` |
@@ -12763,6 +12926,7 @@ Content-Type: application/json
 - Test the API by hand with Postman before and after deploying, and keep secrets and settings in the environment.
 - **Final project:** a RESTful web service deployed on Google Cloud.
 ? Why is a REST API called stateless?
+= Each request carries everything the server needs to handle it, including credentials such as a token, and the server keeps no session memory between requests. That means any instance can serve any request, which makes the API easier to scale and cache.
 
 ##### Back-End Basics {p1}
 > The back-end is the server side of an application: it owns data, rules and security, and exposes them through an API that front-ends consume. Clients such as web pages and mobile apps talk to it over HTTP. This module introduces the client-server model, the shape of requests and responses, the REST conventions for naming resources, and the JSON format that carries the data.
@@ -12800,6 +12964,7 @@ Content-Type: application/json
 | GraphQL | JSON | Schema, one endpoint | Flexible client queries |
 | gRPC | Protocol Buffers | `.proto`, strict | Service-to-service calls |
 ? What is the difference between a web server and a web service?
+= A **web server** such as NGINX or Apache speaks HTTP, serves static files, terminates TLS and forwards requests, but knows nothing about your business logic. A **web service** is the application that exposes data and operations through an API for other programs to call.
 ```python
 # A tiny web service with only the standard library: it answers HTTP with JSON
 import json
@@ -12826,6 +12991,7 @@ HTTPServer(("127.0.0.1", 8000), Handler).serve_forever()   # curl http://127.0.0
 - A URL has a scheme, host, optional port, path and query: `https://example.com:443/api/notes?page=2`.
 - Tools to see raw HTTP: browser dev tools (Network tab), `curl -v`, Postman.
 ? What does the Content-Type header tell the server?
+= It declares the format of the request body, for example `application/json` or `multipart/form-data`, so the server knows how to parse it. `Accept` is the separate header that says which format the client wants back.
 ```bash
 # -i prints response headers; -X sets the method; -H sets a header; -d sends a body
 curl -i -X POST https://example.com/api/notes \
@@ -12935,6 +13101,7 @@ urlpatterns = [path("notes/", views.note_list)]
 - The built-in admin (`/admin/`) gives a free UI for your models once you register them.
 - Never commit `SECRET_KEY` or passwords; read them with `os.environ`.
 ? Why must a new app be added to INSTALLED_APPS?
+= Django only loads models, migrations, templates, admin registrations and signals for apps listed in `INSTALLED_APPS`. If the app is missing, `makemigrations` ignores its models and its tables are never created.
 ```bash
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
@@ -13048,6 +13215,7 @@ class Note(models.Model):
 | Request body | JSON payload | `request.body` |
 | Response header | `Location: /notes/7/` | `response["Location"]` |
 ? Why should a note id be a path parameter while a search term is a query parameter?
+= A note id identifies one specific resource, so it belongs in the path (`/notes/7/`) as part of the resource's address. A search term is an optional filter on a collection, so it goes in the query string (`/notes/?search=x`), where it can be omitted or combined with other filters.
 ```python
 import json
 from django.http import JsonResponse
@@ -13111,6 +13279,7 @@ urlpatterns = router.urls
 - Set the owner in the view (`serializer.save(owner=request.user)`), never trust it from the payload.
 - Pass `many=True` to serialise a list of objects.
 ? Why is declaring fields explicitly safer than using fields = "__all__"?
+= With `"__all__"`, every field you later add to the model, such as an internal flag or a password hash, is automatically exposed in responses and may even become writable. An explicit list means only fields you deliberately chose are read or written.
 ```python
 from rest_framework import serializers
 from .models import Note
@@ -13196,6 +13365,7 @@ class NoteDetail(generics.RetrieveUpdateDestroyAPIView):
 - Add `@action(detail=True, methods=["post"])` to a viewset for non-CRUD endpoints such as `/notes/7/archive/`.
 - Pagination: `REST_FRAMEWORK["DEFAULT_PAGINATION_CLASS"]` with `PAGE_SIZE` keeps list responses small.
 ? What is the difference between authentication and permission classes in DRF?
+= **Authentication classes** identify who the caller is, for example from a token or session, and set `request.user`. **Permission classes** then decide whether that user may perform the action, such as `IsAuthenticated` or an object-level owner check.
 ```python
 from rest_framework import viewsets, permissions
 from rest_framework.routers import DefaultRouter
@@ -13254,6 +13424,7 @@ env_variables:
 - On the server, `git clone` fetches the code and `git pull` updates it for the next release.
 - Commit `requirements.txt` (or `Pipfile.lock`) so the server installs the same versions.
 ? Which files must never be pushed to a public GitHub repository?
+= Secrets and local artefacts: `.env` files, keys and credentials (including the Django `SECRET_KEY`), local databases like `db.sqlite3`, plus generated folders like `.venv/`, `__pycache__/` and `staticfiles/`. List them in `.gitignore` before the first commit.
 ```bash
 cd notes-api
 printf ".venv/\n__pycache__/\ndb.sqlite3\n.env\nstaticfiles/\n" > .gitignore
@@ -13277,6 +13448,7 @@ git push -u origin main                          # later pushes: git push
 - For a quick test, `python manage.py runserver 0.0.0.0:8000` and add the VM's external IP to `ALLOWED_HOSTS`.
 - Reserve a static external IP if the address must survive restarts.
 ? The app runs on the VM but the browser cannot reach it. Name two things to check.
+= Check that a **firewall rule** allows the port (for example the `http-server` tag for `tcp:80`, or a rule for `8000`), and that the app is bound to `0.0.0.0` rather than `127.0.0.1`. Also confirm `ALLOWED_HOSTS` includes the VM's IP or domain and you are using the external IP.
 ```bash
 gcloud compute instances create notes-vm --zone=asia-southeast2-a \
   --machine-type=e2-small --image-family=debian-12 --image-project=debian-cloud \
@@ -13305,6 +13477,7 @@ python manage.py runserver 0.0.0.0:8000       # test only; Gunicorn and NGINX co
 - Split layout: `config/settings/base.py` holds shared values, `dev.py` starts with `from .base import *` and turns on `DEBUG` with SQLite, `prod.py` reads secrets from the environment; pick one with `DJANGO_SETTINGS_MODULE=config.settings.prod`.
 - Keep a local `.env` file for development only (loaded with `python-dotenv` or `django-environ`) and list it in `.gitignore`.
 ? What happens if DEBUG is left True in production?
+= Any error page shows a detailed traceback with source code, settings and environment details to anyone, leaking secrets and internals. Debug mode also keeps extra data in memory and changes behaviour like static file serving, so it must default to `False` in production.
 ```python
 # config/settings.py
 import os
@@ -13368,6 +13541,7 @@ gunicorn config.wsgi:application --bind 0.0.0.0:8080 --workers 2
 - Test the config with `sudo nginx -t` before reloading, and read `/var/log/nginx/error.log` on 502 errors.
 - Add HTTPS with a certificate (for example Certbot) and redirect HTTP to HTTPS.
 ? Which component turns an HTTP request into a call to Django's application object?
+= **Gunicorn**, the WSGI application server. NGINX receives the HTTP request and proxies it, and Gunicorn translates it into a WSGI call on Django's `application` object in `config.wsgi`.
 ```bash
 # Gunicorn as a systemd service
 sudo tee /etc/systemd/system/gunicorn.service > /dev/null <<'EOF'
@@ -13449,6 +13623,7 @@ gcloud run services logs read notes-api --region asia-southeast1
 - Static files missing in the admin: `collectstatic` did not run or WhiteNoise is not configured.
 - Keep a rollback path: App Engine and Cloud Run keep previous versions and revisions you can route traffic back to.
 ? A deployed Django app returns 400 for every request. Which setting do you check first?
+= `ALLOWED_HOSTS`. A 400 Bad Request on every request, with an "Invalid HTTP_HOST header" log line, means the domain or IP the request arrives on is not in that list.
 ```bash
 URL=https://notes-api-abc123-as.a.run.app
 
@@ -13542,6 +13717,7 @@ pm.environment.set("api_token", body.token);
 - Newman: `newman run notes.postman_collection.json -e staging.postman_environment.json` returns a non-zero exit code on failure.
 - A collection of tests is documentation of expected behaviour, so keep names descriptive.
 ? Why add a test for the 404 after a DELETE request?
+= It proves the delete actually worked: a 200 or 204 alone only shows the server responded. Fetching the same resource afterwards and expecting 404 confirms it is really gone and that the API reports missing resources correctly.
 ```js
 pm.test("status is 200", () => pm.response.to.have.status(200));
 
@@ -13575,6 +13751,7 @@ pm.test("body has the expected shape", () => {
 - Treat every request as untrusted input: validate, authenticate, authorize, then act.
 - Configuration and secrets come from the environment, never from source code.
 ? What problem does moving email sending into a task queue solve?
+= Sending email is slow and depends on an external server that can fail, so doing it in the request makes users wait and can fail the request. A task queue returns the response immediately and lets a worker send the email in the background, with retries if it fails.
 
 ##### Django Database and ORM {p2}
 > Django's ORM maps tables to model classes and queries to QuerySets, so you work with Python objects instead of hand-written SQL. Good schema design decides correctness, and query awareness decides speed. This module goes from modelling and relations, through querying and the N+1 problem, to transactions, indexes and migrations.
@@ -13623,6 +13800,7 @@ with transaction.atomic():
 | `RIGHT JOIN` | All right rows, matched left rows or NULL |
 | `FULL JOIN` | All rows from both sides |
 ? Which join lists every movie, including movies that have no showtime yet?
+= A **LEFT JOIN** from movies to showtimes: it keeps every movie row and fills the showtime columns with `NULL` when there is no match. An `INNER JOIN` would drop movies without showtimes.
 ```sql
 CREATE TABLE movie (
   id SERIAL PRIMARY KEY,
@@ -13656,6 +13834,7 @@ ORDER BY shows DESC;
 - `python manage.py dbshell` opens `psql` with the project's settings.
 - Move existing data with `dumpdata` and `loaddata` when switching from SQLite.
 ? Why should the application not connect as the postgres superuser?
+= Least privilege: the superuser can drop databases, read every database and change roles, so an SQL injection or leaked credential would compromise the whole server. A dedicated user with rights only on its own database limits the damage.
 ```python
 # Shell, once:
 #   psql -U postgres -c "CREATE USER movies WITH PASSWORD 'change-me';"
@@ -13693,6 +13872,7 @@ DATABASES = {
 | 2NF | No partial dependency on a composite key | Split into a separate table |
 | 3NF | No transitive dependency | Move the dependent column to its own table |
 ? A showtime table stores studio_id and studio_name. Which normal form does it break?
+= **Third normal form (3NF)**: `studio_name` depends on `studio_id`, a non-key column, not directly on the showtime's key, which is a transitive dependency. Store the name only in the studios table.
 ```text
 Movie Go ERD (crow's foot in words)
 
@@ -13754,6 +13934,7 @@ class Registration(models.Model):
 - `update()` and `delete()` on a QuerySet run one statement and skip `save()` signals.
 - `bulk_create` and `bulk_update` cut round trips for many rows.
 ? Why does `if qs:` load every row while `qs.exists()` does not?
+= `if qs:` calls `bool()`, which evaluates the QuerySet and fetches all matching rows into memory. `qs.exists()` runs a query that stops at the first row (`LIMIT 1`) and returns only true or false.
 ```python
 from django.db.models import Count, F, Q
 
@@ -13877,6 +14058,7 @@ REST_FRAMEWORK = {
 | Token | `Authorization: Token 9944b0...` | DRF token auth |
 | Session cookie | `Cookie: sessionid=...` | Browser apps |
 ? Why is HTTP Basic authentication unsafe without HTTPS?
+= Basic auth sends the username and password in every request only base64-encoded, which is trivially decoded, not encrypted. Without TLS anyone on the network path can read and reuse the credentials.
 ```bash
 # Basic: base64("alice:secret") sent on every request
 curl -i -u alice:secret https://api.example.com/api/me/
@@ -14003,6 +14185,7 @@ class EventViewSet(viewsets.ModelViewSet):
 | RBAC | User's roles | Admin, studio manager, customer |
 | ABAC | Attributes and context | Only during business hours |
 ? How does a user get the permission to create movies under RBAC?
+= The permissions (such as Django's `add_movie`) are attached to a role, a Django `Group` like "Editors", and the user is added to that group with `user.groups.add(group)`. The user then inherits the permission, so `user.has_perm("movies.add_movie")` returns true.
 ```python
 from django.contrib.auth.models import Group, Permission, User
 from rest_framework import permissions, viewsets
@@ -14166,6 +14349,7 @@ class PosterSerializer(serializers.ModelSerializer):
 | File | Shared filesystem path | Legacy shared folders |
 | Object | HTTP API, key per object | Uploads, media, backups |
 ? Why does S3 compatibility make MinIO useful during development?
+= Because it speaks the same S3 API, the code and libraries you use (such as `boto3` or `django-storages`) work unchanged against a local MinIO and later against real cloud object storage. You switch only configuration such as the endpoint URL and keys, with no cloud cost during development.
 ```python
 # Run MinIO locally:
 #   docker run -p 9000:9000 -p 9001:9001 -e MINIO_ROOT_USER=minio \
@@ -14257,6 +14441,7 @@ print(cache.get("missing", "default"))
 | Set | `SADD`, `SMEMBERS` | Unique tags |
 | Sorted set | `ZADD`, `ZRANGE` | Leaderboards |
 ? Why is `INCR` safer than reading a value, adding one and writing it back?
+= `INCR` is atomic on the server, so concurrent clients never lose an update. A read, add, write sequence lets two clients read the same value and both write back the same result, losing an increment.
 ```bash
 docker run -d --name redis -p 6379:6379 redis:7
 redis-cli SET movie:42 '{"title": "Up"}' EX 300
@@ -14300,6 +14485,7 @@ CACHES = {
 - Do not cache per-user data under a shared key.
 - Log hit and miss rates to see if the cache helps.
 ? Why can caching a QuerySet object be a bad idea?
+= A QuerySet is a lazy query object tied to the ORM and database connection, so it may not serialise cleanly, can trigger queries again, and caches poorly. Evaluate it and cache plain serialisable data, such as a list of dicts from a serializer, instead.
 ```python
 import random
 from django.core.cache import cache
@@ -14414,6 +14600,7 @@ HTTP request -> view saves data -> task.delay(id) -> response returned (fast)
 | Publish/subscribe | Every subscriber gets a copy | Event notifications |
 | Priority queue | Higher priority first | Urgent tasks |
 ? What happens to an unacknowledged message when its consumer crashes?
+= It is not lost: because it was never acknowledged, the broker returns it to the queue and redelivers it to another consumer or the same one after restart. That gives at-least-once delivery, so duplicates are possible.
 ```python
 # docker run -d -p 5672:5672 -p 15672:15672 rabbitmq:3-management
 # pip install pika
@@ -14637,6 +14824,7 @@ LOGGING = {
 - Avoid logging inside tight loops.
 - Do not use logging for audit requirements that need guaranteed storage; use a database table.
 ? Why is logging a full request body with a login payload a security problem?
+= The body contains the plaintext password, and logs are copied to many systems and read by many people, often with weak access controls and long retention. Anyone with log access could steal credentials; log identifiers and outcomes instead, and redact sensitive fields.
 ```python
 import contextvars
 import logging
@@ -14676,6 +14864,7 @@ class RequestIdMiddleware:
 - `@logger.catch` logs any exception raised by a function.
 - Keep the same rules: no passwords, tokens or personal data in messages.
 ? Why do you need an intercept handler when using Loguru in Django?
+= Django and libraries like it emit records through the standard `logging` module, which Loguru does not capture by default. An intercept handler registered on standard logging forwards those records into Loguru so everything goes to the same sinks and format.
 ```python
 # settings.py
 import logging
@@ -14740,6 +14929,7 @@ gcloud run deploy eventhub \
 - Release steps: `git pull`, `pip install -r requirements.txt`, `migrate`, `collectstatic`, `systemctl restart gunicorn`.
 - Use separate `config/settings/dev.py` and `prod.py` and select one per environment.
 ? After `git pull` on the VM the old code still runs. What step was missed?
+= Gunicorn was not restarted, so its workers still hold the old code in memory. Run `sudo systemctl restart gunicorn` (after installing new dependencies, running migrations and `collectstatic` if needed).
 ```bash
 gcloud compute instances create moviego-vm --zone=asia-southeast2-a \
   --machine-type=e2-medium --image-family=debian-12 --image-project=debian-cloud \
@@ -14817,6 +15007,7 @@ DATABASES = {"default": dj_database_url.config(env="DATABASE_URL", conn_max_age=
 - Memorystore as broker: `CELERY_BROKER_URL = "redis://10.0.0.3:6379/0"` and the cache on another database number.
 - Keep all services in one region next to the app.
 ? Why can a laptop not connect directly to a Memorystore instance?
+= Memorystore has only a private IP inside a VPC network and no public endpoint. Only resources in that network, such as a VM or a serverless connector, can reach it, so from a laptop you would tunnel through a VM in the VPC.
 ```bash
 REGION=asia-southeast2
 gcloud sql instances create moviego-db --database-version=POSTGRES_16 \
@@ -14897,6 +15088,7 @@ gcloud run deploy eventhub-worker --image $IMAGE --region asia-southeast2 \
 - Log records at ERROR level become Sentry events; lower levels become breadcrumbs.
 - Use `sentry_sdk.capture_exception()` for handled errors you still want to see.
 ? Why tag Sentry events with the release version?
+= It links each error to the deploy that introduced it, so you can see that an error started with a specific release, mark issues as resolved in a release, and spot regressions when they come back.
 ```python
 # settings.py
 import os
@@ -14957,6 +15149,7 @@ except PaymentError as exc:
 - Think in React: break the UI into components, build a static version, find the minimal state, then decide where it lives.
 - **Final project:** a web app built with React components, props and state.
 ? Why does React want you to call `setState` instead of mutating state directly?
+= React compares the new state to the old one to decide whether to re-render; a mutated object is still the same reference, so React does not notice the change. Calling the setter with a new value schedules a re-render and keeps state updates predictable.
 
 ##### Introduction to React {p1}
 > React is a JavaScript library for building user interfaces from components. Instead of manually finding DOM nodes and changing them, you describe the UI for the current data and React works out the minimal DOM updates. A project is normally created with a build tool such as Vite, which compiles JSX and serves the app with hot reload, and a single root is mounted into the page. The sub-topics explain the declarative idea, project setup, and how the rendering pipeline works.
@@ -15014,6 +15207,7 @@ function Notes({ notes }) {
 | Mobile | React Native |
 
 ? Why does React need companion libraries for things like routing, when some other frameworks include them?
+= React is deliberately an unopinionated UI library that focuses only on rendering components. Routing, data fetching, state management and styling are left to companion libraries such as React Router, so teams can choose the tools that fit them.
 ```jsx
 // React itself only turns data into UI; everything else is plain JS or a library
 import { useState } from "react";
@@ -15395,6 +15589,7 @@ class Counter extends Component {
 - Each component instance keeps its own state, keyed by its position in the tree
 
 ? Why does `count++` not update the screen?
+= `count` is a plain variable or a copy of state, and changing it does not tell React anything, so no re-render happens and the next render resets it. Only calling the state setter, such as `setCount(count + 1)`, stores the new value and triggers a re-render.
 ```jsx
 import { useState } from "react";
 
@@ -15542,6 +15737,7 @@ function SignupForm({ onSubmit }) {
 - Name components (no anonymous default exports) so they are readable in the tree
 
 ? In which DevTools panel would you check why a list item still shows a deleted contact?
+= The **Components** panel: select the list or item component and inspect its props and state to see whether the contacts array still contains the deleted contact, and which parent rendered it.
 ```jsx
 import { useState } from "react";
 
@@ -15612,6 +15808,7 @@ function SearchBox({ value, onChange }) {
 - Consuming a REST API means handling loading, error and success states, cancelling stale requests and keeping tokens out of reach of scripts where possible.
 - **Final projects:** a Notes SPA with React Router, then the same app consuming a REST API with auth, theme/locale Context and Hooks.
 ? When would you choose context over lifting state?
+= Use context when a value is needed by many components at different depths, such as theme, locale or the logged-in user. Lift state when only a parent and a few nearby siblings share it, since that keeps the data flow explicit.
 
 ##### Prop Validation {p2}
 > Props are the public contract of a component: what a parent must pass and what shape it must have. JavaScript has no types, so a wrong prop silently becomes `undefined` and fails far from the cause. PropTypes check props at runtime in development; TypeScript checks them at compile time. The sub-topics cover the basic validators, complex shapes, defaults, and the move to static typing.
@@ -15648,6 +15845,7 @@ Badge.propTypes = {
 - Validate at shared, reusable components first; leaf one-offs matter less.
 - Validation is not a substitute for validating user input or server data.
 ? Why does a wrong prop type usually not throw an error?
+= React does not type-check props at runtime by default; JavaScript just carries on with the wrong value. The result is usually a wrong render, like an empty heading or `NaN`, rather than an exception, which is why validation is needed to surface it.
 ```jsx
 function Price({ amount }) {
   // amount accidentally arrives as the string "12.5"
@@ -15715,6 +15913,7 @@ Slider.propTypes = {
 - Do not mutate default object or array values shared across renders; create them inside or freeze them.
 - A required callback should still be called defensively only if it is optional.
 ? What is the difference between `shape` and `exact`?
+= `PropTypes.shape` checks the listed fields but allows extra keys on the object. `PropTypes.exact` checks the same fields and warns about any key not in the list.
 ```jsx
 import PropTypes from 'prop-types';
 
@@ -15753,6 +15952,7 @@ NoteList.propTypes = {
 | `PropTypes.oneOf(['a','b'])` | `Joi.string().valid('a', 'b')` |
 | `PropTypes.arrayOf(shape)` | `Joi.array().items(schema)` |
 ? Why should the Joi schema be defined outside the component function?
+= Defining it at module level builds the schema once. Inside the component it would be recreated on every render, wasting work for something that never changes.
 ```jsx
 import Joi from 'joi';
 
@@ -15858,6 +16058,7 @@ export default function App() {
 - On refresh the browser asks the server for that path, so configure a fallback to `index.html`.
 - Route order does not matter in v6+; ranking picks the best match.
 ? Why does a deep link return 404 after refresh on a static host?
+= The static host receives a request for a path like `/contacts/5`, has no such file, and returns 404, because the routes exist only in the JavaScript app. Configure the host to fall back to `index.html` for unknown paths, or use `HashRouter`.
 ```jsx
 import { NavLink, Routes, Route, BrowserRouter } from 'react-router-dom';
 
@@ -16062,6 +16263,7 @@ class Counter extends React.Component {
 - Public APIs may block browser calls from other origins unless they send CORS headers
 - Keep fetch calls in one module (`api.js`) instead of scattering URLs through components
 ? Why does `fetch` not throw when the server answers 404?
+= `fetch` only rejects on network failures. A 404 is a valid HTTP response, so the promise resolves with `res.ok` set to `false`, and you must check `res.ok` or `res.status` yourself.
 ```jsx
 const BASE_URL = 'https://jsonplaceholder.typicode.com';
 
@@ -16093,6 +16295,7 @@ export async function createPost(post) {
 - Forgotten cleanup shows as "state update on an unmounted component" or leaks.
 - Keep `this.timer` or subscription handles on the instance for cleanup.
 ? Why can you not fetch data inside `render`?
+= `render` must be pure and may run many times. A fetch there would fire on every render, and setting state from the result would trigger another render, causing an infinite loop. Fetch in `componentDidMount` or `useEffect` instead.
 ```jsx
 import React from 'react';
 
@@ -16225,6 +16428,7 @@ export class ErrorBoundary extends React.Component {
 | Add contact | `POST /contacts` | Bearer token |
 | Delete contact | `DELETE /contacts/:id` | Bearer token |
 ? Why must the server still check the token even though the routes are protected in React?
+= Client-side route protection only hides UI, and anyone can call the API directly with curl or edit the JavaScript. Only the server can enforce access, so it must verify the token on every protected request.
 ```jsx
 import React from 'react';
 
@@ -16330,6 +16534,7 @@ export default function App() {
 - Do not use context just because drilling is mildly annoying with two levels.
 - Context makes dependencies implicit, which hurts reuse and testing.
 ? What is a cheaper alternative to context when only one deep child needs a value?
+= **Composition**: pass the child component or element down as `children` or a slot prop from the component that owns the value, so the layers in between never need to know about it.
 ```jsx
 // Drilling: Layout and Sidebar only forward `user`
 function App({ user }) { return <Layout user={user} />; }
@@ -16485,6 +16690,7 @@ function Counter() {
 | `componentWillUnmount` | cleanup returned from `useEffect` |
 | `this.handleX = this.handleX.bind(this)` | a plain function in the body |
 ? Why does calling `useState` inside an `if` block break React's state tracking?
+= React identifies each hook by its call order in the render. If a hook is skipped in one render, every later hook shifts position and gets another hook's state, so hooks must be called unconditionally at the top level.
 ```jsx
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -16529,6 +16735,7 @@ export function HomePage({ getContacts, deleteContact }) {
 - Pass a function to `useState(() => expensive())` for lazy initialisation.
 - Do not store values you can compute from props or other state.
 ? Why does mutating an array in state not update the screen?
+= Mutating with `push` keeps the same array reference, and React uses `Object.is` to compare, so it sees no change and skips the re-render. Create a new array, for example `setItems([...items, item])`.
 ```jsx
 import { useState } from 'react';
 
@@ -16567,6 +16774,7 @@ export function TodoList() {
 - Do not use effects to compute derived data; calculate it during render.
 - In StrictMode development builds, effects mount, unmount and mount again to expose missing cleanup.
 ? Why does a stale closure appear in an effect with missing dependencies?
+= The effect's function closes over the values from the render in which it was created. If a value is missing from the dependency array, the effect is not re-created when that value changes, so it keeps reading the old value.
 ```jsx
 import { useEffect, useState } from 'react';
 
@@ -16733,6 +16941,7 @@ export function Settings() {
 - Ecosystem libraries (TanStack Query, React Hook Form, Zod) solve server state and forms so you do not rebuild them.
 - **Final projects:** a forum app using Redux, then the same with automated tests and CI/CD deployment.
 ? What belongs in Redux and what should stay in local state?
+= Redux suits state that many distant components share or that must survive navigation, such as the logged-in user, cached domain lists like users and talks, or anything you want traced in DevTools. Ephemeral UI state owned by one component, such as form input text, an open dropdown or a hover flag, should stay in local state.
 
 ##### Linting and Clean Code in React {p3}
 > Code is read far more often than it is written, so a team needs automatic, shared rules. A linter statically analyses code to catch bugs, a formatter removes style debates, and clean-code habits keep components small and understandable. Together with git hooks and CI they stop bad code before it is merged. The sub-topics cover ESLint, formatting, React-specific rules, clean component design and automation.
@@ -16824,6 +17033,7 @@ export default [
 - `jsx-a11y` rules catch accessibility problems such as missing `alt` text.
 - Do not silence `exhaustive-deps`; restructure the effect instead.
 ? What does `exhaustive-deps` protect you from?
+= **Stale closures**: it warns when an effect, `useCallback` or `useMemo` reads a prop or state value that is missing from its dependency array, so the effect would keep using an old value or fail to re-run when that value changes.
 ```jsx
 import { useEffect, useState } from 'react';
 
@@ -16862,6 +17072,7 @@ function Poll({ url }) {
 | `createFile(name, true)` | `createFile(name)` and `createTempFile(name)` |
 | `function add(cart, item) { cart.push(item) }` | `return [...cart, item]` |
 ? Why is a boolean flag parameter considered a smell?
+= A flag like `createFile(name, true)` means the function does two different things depending on the argument, breaking single responsibility, and the call site does not say what `true` means. Split it into two clearly named functions instead.
 ```js
 // Before: unclear names, magic number, flag argument, mutation
 function proc(l, f) {
@@ -16893,6 +17104,7 @@ console.log(discountProducts([{ name: 'Pen', price: 10 }])); // [{ name: 'Pen', 
 - Comment only business logic that is not obvious; delete commented-out code and change logs
 - Prefer JSDoc on public functions over line-by-line narration
 ? What is wrong with `catch (e) { console.log(e) }` in a submit handler?
+= It silently swallows the failure: the user gets no feedback that the submit failed, and a console line in the browser is not real error reporting. Show an error message to the user, report or log it properly, and restore the UI state, such as re-enabling the button.
 ```js
 // Clean async flow with meaningful error handling
 class ApiError extends Error {
@@ -16966,6 +17178,7 @@ export function NotesPage() {
 - Development only: no extra renders or warnings in the production bundle
 - A fetch that runs twice in development needs an abort or ignore flag in cleanup, not removal of StrictMode
 ? Why does an effect without cleanup cause visible bugs under Strict Mode?
+= In development Strict Mode mounts, unmounts and remounts each component, so an effect without cleanup runs twice: two subscriptions, two timers or two listeners, causing duplicated events or double counts. Returning a cleanup that undoes the effect makes the double run harmless.
 ```jsx
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -17052,6 +17265,7 @@ console.log(store.getState()); // { counter: { value: 1 } }
 - A store is just an object with `getState()`, `dispatch(action)` and `subscribe(listener)`; writing one by hand in a few lines shows there is no magic.
 - `combineReducers({ todos, filter })` gives each reducer its own slice of state; `configureStore({ reducer: {...} })` calls it for you.
 ? Why must a reducer be a pure function?
+= Purity makes state changes predictable: the same state and action always give the same new state, which makes reducers easy to test and enables time-travel debugging. Returning new objects instead of mutating also lets React-Redux detect changes by reference so the UI re-renders.
 ```js
 // plain Redux, to see the mechanism underneath Toolkit
 function todosReducer(state = [], action) {
@@ -17151,6 +17365,7 @@ createRoot(document.getElementById('root')).render(
 - Third-party middleware: `redux-thunk` (included by Toolkit), `redux-logger`, `react-redux-loading-bar`
 - Keep reducers pure and put side effects in middleware or thunks
 ? What happens if a middleware never calls `next(action)`?
+= The action stops there: it never reaches later middleware or the reducer, so state does not change. That can be deliberate, for example to block an action, but forgetting `next` by accident silently swallows actions.
 ```js
 import { configureStore, createSlice } from '@reduxjs/toolkit';
 
@@ -17273,6 +17488,7 @@ export default postsSlice.reducer;
 | `talks` | Talk list | receive, add, toggle like |
 | `talkDetail` | One talk with replies | receive, clear, toggle like |
 ? Why is `isPreload` stored separately from `authUser`?
+= They answer different questions: `authUser` holds who is logged in (or `null`), while `isPreload` says whether the saved-session check is still running. With only `authUser`, `null` would be ambiguous between "logged out" and "not checked yet", so the app would flash the login page.
 ```js
 import { configureStore } from '@reduxjs/toolkit';
 import { loadingBarReducer, showLoading, hideLoading } from 'react-redux-loading-bar';
@@ -17347,6 +17563,7 @@ describe('formatTitle', () => {
 - Keep tests independent so they can run in any order.
 - Fix flaky tests immediately; they destroy trust in the suite.
 ? Why is testing a component's internal state a bad idea?
+= Internal state is an implementation detail: refactoring how the component stores it breaks the test even though the user sees the same behaviour. Test what the user sees and does, such as rendered text and the result of clicks, so tests fail only when behaviour breaks.
 ```text
         /\
        /e2e\        few: sign up, create post, checkout
@@ -17366,6 +17583,7 @@ describe('formatTitle', () => {
 - A failing test first proves the test can fail, so it is not a false positive
 - TDD fits pure logic best; UI and end-to-end flows are often tested after
 ? Why should you see a new test fail before writing the code?
+= Watching it fail proves the test can actually fail and is checking the new behaviour. A test that passes before any code exists may be testing nothing (a false positive), for example because of a typo or wrong assertion.
 ```js
 import { describe, expect, it } from 'vitest';
 
@@ -17433,6 +17651,7 @@ test('toggles a todo and does not mutate the previous state', () => {
 | Mock | Spy with built-in expectations | `expect(fn).toHaveBeenCalledTimes(1)` |
 | Fake | Simplified working version | In-memory repository |
 ? Why replace the real API with a stub when testing a thunk?
+= A stub makes the test fast, deterministic and independent of the network or a running server, and lets you choose the response, including errors. You can then assert exactly which actions the thunk dispatches for both the success and the failure path.
 ```js
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import api from '../utils/api';
@@ -17476,6 +17695,7 @@ describe('asyncPopulateUsersAndTalks', () => {
 - Do not test third-party library internals.
 - Wrap providers (router, store) in a small custom `render` helper.
 ? When do you use `queryBy` instead of `getBy`?
+= Use `queryBy*` when asserting that something is **absent**, because it returns `null` instead of throwing, so `expect(queryByText('Error')).not.toBeInTheDocument()` works. `getBy*` throws when the element is missing, and `findBy*` waits for it to appear.
 ```jsx
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -17597,6 +17817,7 @@ test('user can add a note', async ({ page }) => {
 - `cy.on('window:alert', ...)` asserts on browser alerts such as a failed login
 - Add an `e2e` npm script so CI runs the same command
 ? Why does Cypress not need explicit waits before most assertions?
+= Cypress commands and assertions retry automatically until they pass or a timeout (about four seconds by default) is reached, so a check for an element simply waits for it to appear. Use `cy.intercept` to wait on network requests instead of fixed sleeps.
 ```js
 // cypress/e2e/login.cy.js
 describe('Login spec', () => {
@@ -17675,6 +17896,7 @@ jobs:
 - `gh repo create` creates the remote and can push the current folder in one step
 - Ignore `node_modules/`, `dist/` and `.env*` in `.gitignore`
 ? Why should `main` only change through pull requests in a CI/CD setup?
+= Pull requests are the gate where the pipeline runs lint, tests and build and teammates review before merging. Since merges to `main` deploy automatically, protecting it keeps `main` always green and deployable.
 ```bash
 # one-time setup
 git config --global user.name "Alice Doe"
@@ -17709,6 +17931,7 @@ gh pr create --fill
 - Common CI/CD platforms for React apps: GitHub Actions, GitLab CI, CircleCI and Jenkins for CI; Vercel, Netlify and GitHub Pages for hosting and deploys.
 - The usual flow: push a branch, CI lints, tests and builds, a reviewer approves the pull request, and merging to `main` triggers the production deploy.
 ? Why use `npm ci` instead of `npm install` in CI?
+= `npm ci` installs exactly the versions in `package-lock.json` from a clean `node_modules`, failing if the lockfile and `package.json` disagree. That makes builds reproducible and usually faster; `npm install` may update the lockfile and resolve different versions.
 ```yaml
 name: ci
 on:
@@ -17796,6 +18019,7 @@ jobs:
 - Add an SPA rewrite to `index.html` in `vercel.json` so deep links work for client-side routing
 - Roll back by promoting a previous deployment in the dashboard
 ? How do CI checks and branch protection together make Vercel's automatic deploys safe?
+= Branch protection requires the GitHub Actions checks (lint, tests, build) to pass before a pull request can merge into the production branch. Since Vercel deploys whatever lands on that branch, only verified code goes live, and pull request previews let you check changes before merging.
 ```json
 {
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
@@ -17887,6 +18111,7 @@ function Notes() {
 - Status flags: `isPending`, `isError`, `isFetching`.
 - It removes the need to copy server data into Redux.
 ? Why must the id be part of the `queryKey`?
+= The query key identifies the cache entry. Without the id, every item would share one entry, so the cache would return the wrong item's data and not refetch when the id changes; including it gives each id its own cached result.
 ```jsx
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -17995,6 +18220,7 @@ if (!result.success) {
 - `next/link` navigates client-side; `next/image` optimises images
 - `output: 'export'` in `next.config.mjs` creates a static build for any static host
 ? Why does a statically generated page help search engines compared with a client-only SPA?
+= The HTML already contains the content when the page is requested, so crawlers can read it without running JavaScript. A client-only SPA ships an almost empty HTML shell that must execute JavaScript before content exists, which some crawlers and link previews handle poorly or not at all.
 ```jsx
 // app/posts/[id]/page.jsx: rendered to HTML at build time
 export async function generateStaticParams() {
@@ -18048,6 +18274,7 @@ export function Button({ danger, children, ...props }) {
 - `createGlobalStyle` defines global resets
 - Runtime styling has a cost; keep dynamic interpolations simple
 ? Why use `$primary` instead of `primary` as a styling prop?
+= A `$`-prefixed **transient prop** is consumed by styled-components for styling and not passed down to the underlying DOM element. A plain `primary` prop would be forwarded to the `<button>`, causing unknown-attribute warnings in React.
 ```jsx
 import styled, { ThemeProvider } from 'styled-components';
 
@@ -18087,6 +18314,7 @@ export default function App() {
 - Actions log callback props such as `onClick` without wiring real handlers
 - `npm run build-storybook` produces a static site you can deploy for the team
 ? Why is Storybook a safe place to experiment with a component?
+= Stories render the component in isolation with mock args, so you can change props through Controls and log callbacks through Actions without a backend, real data or the rest of the app. Nothing you do there affects the running application or its data.
 ```jsx
 // src/components/TalkItem.stories.jsx
 import TalkItem from './TalkItem';

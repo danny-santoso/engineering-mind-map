@@ -27,12 +27,20 @@ export interface TopicRecord {
   k?: string[];
   /** Self-check questions. */
   q?: string[];
+  /** Answers aligned with `q`; '' where a question has none. */
+  a?: string[];
   /** Related topic ids. */
   r?: string[];
   /** Code samples, at most one per language; several are shown as tabs. */
   code?: CodeSample[];
   /** Table rows; the first row is the header. */
   tb?: string[][];
+}
+
+/** A self-check question and its optional answer. */
+export interface Question {
+  text: string;
+  answer?: string;
 }
 
 /** A topic linked into the runtime tree. */
@@ -43,7 +51,7 @@ export interface TopicNode {
   summary: string;
   priority?: Priority;
   keys: string[];
-  questions: string[];
+  questions: Question[];
   related: string[];
   /** Code samples, at most one per language; several are shown as tabs. */
   code: CodeSample[];

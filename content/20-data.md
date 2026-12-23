@@ -29,6 +29,7 @@
 - Reproducibility and honest communication of uncertainty separate professional work from a demo.
 - **Final output:** a portfolio plan (projects, GitHub, write-ups) for entering the job market.
 ? Why is a clean, well-framed question usually worth more than a fancier model?
+= The best model cannot rescue the wrong question. A well-framed question defines the target, data, metric and decision, and clean data removes errors that no algorithm can fix, while extra model complexity usually adds only marginal accuracy.
 
 ##### Data and Its Value {p1}
 > Data becomes valuable when it is turned into decisions. This module introduces the kinds of data you will meet, where data comes from, and why quality and context decide whether it is an asset or a liability. The sub-topics move from the shape of data, to its origin, to the scale and quality problems that shape the architecture.
@@ -64,6 +65,7 @@ print(pd.json_normalize(events))        # flatten nested JSON into columns
 - Quantitative data (numbers) supports arithmetic; qualitative (categories, text) supports counting and grouping.
 - Categorical codes like 1/2/3 are still qualitative: averaging them is meaningless.
 ? Is a customer satisfaction score from 1 to 5 quantitative or qualitative, and what can you safely compute on it?
+= **Qualitative**, specifically ordinal: the numbers are ordered labels and the gaps between them are not guaranteed equal. Counts, proportions per level, the mode, median and percentiles are safe; an average treats the codes as true numbers and can mislead.
 ```python
 import pandas as pd
 
@@ -112,6 +114,7 @@ print(len(df), "rows pulled")
 | Insight | City B grew 40 percent with no marketing |
 | Decision | Open a warehouse near City B |
 ? Why should the decision threshold be set before you look at the data?
+= It prevents you from fitting the decision rule to the results, consciously or not. A threshold set in advance keeps the decision honest and makes the analysis a real test rather than a story built around what the data happened to show.
 ```python
 import pandas as pd
 
@@ -160,6 +163,7 @@ print((df["price"] < 0).sum())       # 1 impossible negative price
 | Distributed | Hadoop, Spark | Split work across a cluster |
 | Cloud | Managed warehouses, streaming | Pay for storage and compute on demand |
 ? Why did distributed processing become necessary as data grew?
+= Data volume and speed outgrew what one machine can store or process in reasonable time, and scaling up a single server became too expensive or impossible. Splitting data and computation across many commodity machines, as in Hadoop or Spark, scales horizontally.
 ```python
 from collections import Counter
 
@@ -179,6 +183,7 @@ print(total.most_common())                                # [('sg', 3), ('id', 3
 - Projects are iterative: evaluation findings often send you back to data preparation.
 - Roles overlap, so communicate with analysts, engineers and product owners using shared definitions.
 ? What is the difference between descriptive and predictive analytics?
+= Descriptive analytics summarizes what happened, for example last month's sales by region. Predictive analytics uses patterns in historical data to estimate what will happen, for example which customers are likely to churn.
 ```python
 import numpy as np
 
@@ -203,6 +208,7 @@ print(sales.mean(), sales.std())         # descriptive: what happened
 | Healthcare | Predicting patient readmission |
 | Transport | Estimated arrival times |
 ? Why does data science need domain expertise in addition to statistics and code?
+= Domain experts know which questions matter, what the data actually means, how it was collected and which results are plausible. Without that context, technically correct analyses can answer the wrong question or miss leaks and nonsensical outcomes.
 ```python
 import pandas as pd
 
@@ -227,6 +233,7 @@ print(pairs.groupby(["item_x", "item_y"]).size().sort_values(ascending=False))
 | Linear algebra | Data as matrices, regression, PCA |
 | Calculus | Optimization during training |
 ? Which branch of mathematics explains how a model adjusts its parameters during training?
+= **Calculus**, through derivatives and gradients: gradient descent uses the gradient of the loss with respect to each parameter to adjust the parameters in the direction that reduces the loss. Linear algebra supplies the vector and matrix operations.
 ```python
 import numpy as np
 
@@ -309,6 +316,7 @@ print(np.random.default_rng().integers(0, 100, size=3))
 | Learn and optimize | A/B tests, simple ML models |
 | AI and deep learning | Complex models in production |
 ? Why does a company need reliable data pipelines before it invests in deep learning?
+= Deep learning sits at the top of the data science hierarchy and depends on reliable collection, storage, cleaning and pipelines below it. Without trustworthy, accessible data, advanced models train on garbage and the investment fails.
 ```python
 skills = {"statistics": 3, "python": 4, "sql": 2, "ml": 2, "communication": 3}   # self-rating 1 to 5
 target = 3
@@ -325,6 +333,7 @@ print("Study next:", gaps)     # ['sql', 'ml']
 - EDA produces hypotheses; confirming them needs tests or experiments.
 - Record what you found, including the dead ends.
 ? Why can the mean mislead where the median does not?
+= The mean is pulled by outliers and skew; a few billionaires raise the average income far above what a typical person earns. The median is the middle value, so it stays robust and better reflects the typical case.
 ```python
 import pandas as pd
 
@@ -440,6 +449,7 @@ jupyter lab
 | Key-value | Redis | Caching, sessions |
 | Graph | Neo4j | Social networks, recommendations |
 ? When would a document store be a better fit than a relational table?
+= When records have flexible, nested or varying structures, such as product catalogues with different attributes, user profiles or event payloads, and are usually read as whole documents. A document store avoids many sparse columns and costly joins and lets the schema evolve.
 ```python
 import sqlite3, json
 
@@ -466,6 +476,7 @@ print(json.dumps(doc))
 | SPSS | Statistical tests without code | License cost, less flexible |
 | Python / R | Scale, automation, full control | Requires programming |
 ? Why is a spreadsheet analysis harder to reproduce than a script?
+= Spreadsheet steps such as manual edits, copy and paste, sorting and hidden formulas are not recorded as a sequence. A script records every transformation in order, can be version-controlled and rerun on new data to give the same result.
 ```python
 import pandas as pd
 
@@ -511,6 +522,7 @@ print(df.loc[df["price"] > 9, "city"])  # boolean mask selects rows, label picks
 | Machine learning | scikit-learn, PyTorch | caret, tidymodels |
 | Typical users | Engineers, ML practitioners | Statisticians, researchers |
 ? For a model that must run inside a web service, which language is usually the easier choice and why?
+= **Python**, because it is a general-purpose language with mature web frameworks, deployment tooling and production libraries, so the model can run in the same stack as the service. R is strong for statistics but less common in production web systems.
 ```python
 import pandas as pd
 
@@ -569,6 +581,7 @@ deactivate
 - Always compare against a simple baseline before trusting a model.
 - A model is only useful once it is deployed, monitored and retrained when data changes.
 ? Why can a model with 100% training accuracy still be useless?
+= It may have memorized the training data, including noise, instead of learning general patterns (overfitting). Only performance on held-out data shows whether it works on new cases, and that can be poor despite perfect training accuracy.
 ```python
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
@@ -594,6 +607,7 @@ print(model.score(X_te, y_te))   # accuracy on unseen data
 | Traditional program | Data + rules | Answers |
 | Machine learning | Data + answers | Rules (a model) |
 ? Give one task where a hand-written rule is better than a machine learning model.
+= Validating that an email address contains exactly one `@`, or applying a fixed legal rule such as 'customers under 18 cannot buy alcohol'. The logic is known, exact and must be explainable, so a rule is simpler, cheaper and more reliable than a learned model.
 ```python
 from sklearn.tree import DecisionTreeClassifier, export_text
 
@@ -647,6 +661,7 @@ print(km.labels_)          # e.g. [0 0 0 1 1 1]: low spenders vs high spenders
 | k-NN | Both | No training phase |
 | k-means | Clustering | Simple grouping |
 ? Why compare a complex model against logistic regression before choosing it?
+= Logistic regression is a fast, interpretable baseline. If the complex model does not clearly beat it on held-out data, its extra cost, latency and opacity are not justified; and the baseline reveals whether gains come from the model or from the data.
 ```python
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import cross_val_score
@@ -676,6 +691,7 @@ for name, model in [("logistic", make_pipeline(StandardScaler(), LogisticRegress
 | RNN / LSTM | Sequences | Forecasting, speech |
 | Transformer | Text | Translation, chatbots |
 ? Why is deep learning less attractive for a 500-row tabular dataset?
+= Deep networks have many parameters and need large amounts of data, so on 500 rows they overfit easily. Simpler models such as regularized linear models or gradient-boosted trees usually perform better, train faster and are easier to interpret on small tabular data.
 ```python
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
@@ -821,6 +837,7 @@ project/
 | Case study | Problem framing | Walk through past projects aloud |
 | Behavioral | Collaboration | STAR stories |
 ? How would you rewrite "Skilled in pandas" on a CV to show impact?
+= Name what you did with pandas and the measurable result, for example 'Built a pandas pipeline that cleaned and merged 2 million sales records, cutting the weekly reporting time from 4 hours to 15 minutes.'
 ```text
 CV project entry (impact first)
 Churn analysis, telecom open dataset
@@ -838,6 +855,7 @@ Churn analysis, telecom open dataset
 - The engine evaluates clauses in a different logical order (FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT), which explains many beginner errors.
 - Always test a destructive statement as a `SELECT` with the same `WHERE` first.
 ? Why does `WHERE` not work on aggregate results while `HAVING` does?
+= `WHERE` filters individual rows before grouping, when aggregates such as `SUM` do not exist yet. `HAVING` runs after `GROUP BY` and aggregation, so it can filter groups on aggregate values like `HAVING COUNT(*) > 5`.
 
 ##### Data and Databases {p1}
 > Data is organized in databases so it can be stored reliably and queried efficiently. This module covers what a table is, how keys link tables into a relational model, and how normalization removes duplication. The sub-topics go from the building blocks (tables and types), to relationships, to design, and finish with the contrast with NoSQL.
@@ -875,6 +893,7 @@ CREATE TABLE orders (
 | Dataset | Collection prepared for a purpose | orders_2024.csv |
 | Database | Managed, persistent, shared store | The shop's PostgreSQL database |
 ? Is a customer's star rating from 1 to 5 quantitative or qualitative, and which subtype?
+= Qualitative and **ordinal**: the stars are ordered categories, but the distance between 1 and 2 stars need not equal the distance between 4 and 5.
 ```sql
 -- A database holds many related tables; a query extracts a dataset for one purpose
 CREATE TABLE orders (id INTEGER PRIMARY KEY, city TEXT, rating INTEGER, total NUMERIC(10,2));
@@ -944,6 +963,7 @@ CREATE TABLE enrollments (
 - Trade-off: more tables mean more joins; reporting tables may denormalize deliberately.
 - Name tables and columns consistently (singular or plural, `snake_case`).
 ? Why is storing `tags = 'sql,python,go'` in one column a design smell?
+= It breaks first normal form: one column holds a list. You cannot index, join, count or validate individual tags easily, queries need string matching like `LIKE '%sql%'` that also hits false matches, and updates are error-prone. Use a separate tags table linked by a junction table.
 ```sql
 -- Unnormalized: city and country repeat on every order, and can drift apart
 -- orders(id, customer_name, customer_city, customer_country, total)
@@ -997,6 +1017,7 @@ sqlite3 shop.db ".tables"
 - `EXPLAIN` shows the plan the optimizer chose.
 - Backups, replication and role-based permissions are DBMS responsibilities.
 ? What does atomicity guarantee in a money transfer between two accounts?
+= The debit and the credit happen together or not at all. If anything fails midway, the whole transaction is rolled back, so money is never taken from one account without arriving in the other.
 ```sql
 BEGIN;
 UPDATE accounts SET balance = balance - 100 WHERE id = 1;
@@ -1127,6 +1148,7 @@ WHERE  created_at >= DATE '2024-07-01'
 - Run risky statements in `BEGIN ... ROLLBACK` first, then `COMMIT` when the row count looks right.
 - Constraint violations (duplicate key, missing foreign key) make the statement fail without partial change.
 ? What happens if you run `DELETE FROM customers;` with no WHERE?
+= Every row in `customers` is deleted; the table remains but is empty. Unless you are inside an open transaction you can roll back, the only recovery is from backups, which is why you run a `SELECT` with the same condition first.
 ```sql
 BEGIN;
 -- 1. Preview what will change
@@ -1155,6 +1177,7 @@ COMMIT;
 | One-to-many | A customer places many orders | FK on the many side |
 | Many-to-many | An order contains many products, a product is in many orders | Junction table |
 ? How does a many-to-many relationship in an ERD become tables?
+= It becomes three tables: the two entity tables plus a junction (associative) table holding a foreign key to each, often with a composite primary key, for example `enrollments(student_id, course_id)` between `students` and `courses`.
 ```sql
 -- Physical form of the ERD: customers 1--< orders >--< products (via order_items)
 CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
@@ -1178,6 +1201,7 @@ CREATE TABLE order_items (
 - `HAVING` filters groups after aggregation.
 - Logical order is FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT, so aliases defined in SELECT are not visible in WHERE.
 ? What is the difference between `COUNT(*)` and `COUNT(column)`?
+= `COUNT(*)` counts all rows, including rows with NULLs. `COUNT(column)` counts only rows where that column is not NULL.
 ```sql
 SELECT customer_id,
        COUNT(*)   AS order_count,
@@ -1265,6 +1289,7 @@ LIMIT 5 OFFSET 0;                -- page 1; use OFFSET 5 for page 2
 | `HAVING` | Groups, after grouping | Yes |
 
 ? Why does `SELECT customer_id, name, SUM(total) ... GROUP BY customer_id` fail on most engines?
+= `name` is neither grouped nor aggregated, so for a group the engine does not know which `name` value to return. Add `name` to `GROUP BY` or wrap it in an aggregate such as `MAX(name)`; some engines allow it if `name` is functionally dependent on the key.
 ```sql
 SELECT city,
        COUNT(*)                  AS orders,
@@ -1297,6 +1322,7 @@ ORDER BY orders DESC;
 - Findings are only useful when they are tied to a decision and communicated with an honest chart.
 - **Final project:** an end-to-end analysis of a public dataset with a Streamlit dashboard.
 ? Why do you assess data quality before computing any statistic?
+= Statistics computed on dirty data are wrong but look authoritative: duplicates, missing values, impossible values, wrong types and placeholder codes such as 0 or 999 distort means, counts and correlations. Assessing quality first tells you what to clean and which results to trust.
 
 ##### The Data Analysis Process {p2}
 > Data analysis turns data into decisions. This module covers the stages of the process, how to write a question that can actually be answered, the four types of analysis and the traps (confounding, bias) that make a correct calculation lead to a wrong conclusion. The stages are iterative: what you find while preparing data often changes the question.
@@ -1339,6 +1365,7 @@ print(orders)    # descriptive: how did revenue move month over month?
 | Are customers happy? | Did average support rating change after the March release, by plan tier? |
 | Improve retention | Which customers with no login in 30 days churned within 60 days? |
 ? Rewrite "look at our website traffic" as a SMART question.
+= For example: 'Which three traffic sources brought the most visits that converted to a purchase in Q3 this year, and how did their conversion rates change compared with Q2?' It is specific, measurable, actionable, relevant and time-bound.
 ```text
 Request:   "Sales feel down, can you look into it?"
 Decision:  Which categories get promotion budget next quarter
@@ -1357,6 +1384,7 @@ Assumption: Refunds are recorded as negative amounts
 - Selection bias: the sample is not representative of the population you care about.
 - Always ask what else could explain the pattern before reporting a driver.
 ? Name a confounder that could link coffee consumption and heart disease.
+= Smoking. Heavy coffee drinkers have historically been more likely to smoke, and smoking causes heart disease, so it can create an association between coffee and heart disease without coffee itself being the cause. Stress or age could also confound.
 ```python
 import pandas as pd
 
@@ -1386,6 +1414,7 @@ print(total.wins / total.n)                       # but B looks better overall
 | Manager | Drivers and options | Short report, dashboard |
 | Analyst peer | Method and caveats | Notebook, data dictionary |
 ? What belongs in the first sentence of a findings summary?
+= The main finding and what it means for the decision, in plain language with the key number, for example 'Revenue fell 12% in Q2, driven by the north region; we recommend restoring its discount.' Details and methods come afterwards.
 ```python
 import pandas as pd
 
@@ -1416,6 +1445,7 @@ print(headline)    # lead with the answer, then show the chart that proves it
 | Tableau / Power BI / Looker Studio | Self-service dashboards | Licensing, complex transforms |
 | Matplotlib / Seaborn | Custom charts in code | Static by default |
 ? Which tool would you use to share a weekly-updated sales view with managers who do not code?
+= A BI dashboard tool such as Tableau, Power BI or Looker Studio connected to the sales data with a scheduled refresh, so managers see an updated interactive view without code or manual reports.
 ```python
 import sqlite3
 import pandas as pd
@@ -1456,6 +1486,7 @@ print(s.describe())
 - Weighted means are needed when groups have different sizes.
 - Report both mean and median when they differ a lot.
 ? When is the median a better summary than the mean?
+= When the data are skewed or contain outliers, such as incomes, house prices or response times. The median is the middle value and is not dragged by extreme values, so it better represents the typical case.
 ```python
 import pandas as pd
 
@@ -1504,6 +1535,7 @@ print(x.std() / x.mean())            # coefficient of variation
 - Spurious correlations appear when you test many pairs; expect some by chance.
 - Check for outliers before trusting r.
 ? Can two variables have r = 0 and still be strongly related?
+= Yes. Pearson r measures only linear association, so a perfect non-linear relationship such as `y = x^2` over symmetric values gives r = 0. Always plot a scatter, and consider Spearman for monotonic relationships.
 ```python
 import pandas as pd
 
@@ -1552,6 +1584,7 @@ print(report)
 | Consistency | `df["city"].str.lower().nunique()` vs `df["city"].nunique()` |
 | Timeliness | `df["date"].min()`, `df["date"].max()` |
 ? A column has 2% nulls but 30% of its values are 0 meaning "unknown". Which dimension failed?
+= **Completeness** (and validity): the zeros are disguised missing values, so the real missing rate is about 32%, not 2%. Convert the placeholder to NULL before profiling or analysis.
 ```python
 import pandas as pd
 
@@ -1581,6 +1614,7 @@ print(checks)
 | Current | Covers the recent period | Last updated years ago |
 | Cited | Named publisher and license | No source stated |
 ? A dataset on a forum has no author and was last updated five years ago. Which ROCCC checks does it fail?
+= It fails **Cited**, since the collector and method are unknown, and **Current**, since it is five years old. Because no one can trace it to a primary source, it also fails **Original** and its reliability cannot be verified.
 ```python
 import pandas as pd
 
@@ -1602,6 +1636,7 @@ print(meta)
 - Survivorship bias: only successful cases remain in the data.
 - Report data limitations and who may be under-represented.
 ? Why is removing the name column not enough to anonymize a dataset?
+= Other columns can still identify people when combined, such as postcode, birth date and gender (quasi-identifiers), or linked with other datasets. True anonymization also needs to remove, generalize or aggregate those and check re-identification risk.
 ```python
 import hashlib
 import pandas as pd
@@ -1631,6 +1666,7 @@ df = df.drop(columns=["birth_date"])
 | Integrity | Data is not altered improperly | Read-only access, checksums, audit logs |
 | Availability | Data is there when needed | Backups, redundancy |
 ? Why is a database password inside a shared notebook a security risk even if the repository is private?
+= Private repositories can still be cloned, forked, shared or exposed by a leak or misconfiguration, and the secret stays in git history forever. Many people get the password, often with more access than needed. Store credentials in environment variables or a secrets manager and rotate any that were exposed.
 ```python
 import os
 import pandas as pd
@@ -1697,6 +1733,7 @@ df.info()
 - `value_counts(dropna=False)` reveals typos and hidden nulls.
 - Quality issues are about content; tidiness issues are about structure.
 ? Why use `df.sample()` instead of `df.head()` while assessing?
+= `head()` shows only the first rows, which are often sorted or come from one period or source, so problems elsewhere stay hidden. `sample()` draws random rows across the whole dataset, giving a more representative view of the issues.
 ```python
 import pandas as pd
 
@@ -1749,6 +1786,7 @@ df = df.drop_duplicates(subset=["order_id"], keep="first")
 - Inspect outliers (box plot, IQR fences) before deleting; cap (winsorize) when appropriate.
 - Check the result with `df.dtypes` after every conversion.
 ? Why use `errors="coerce"` instead of letting the conversion fail?
+= A single bad value such as 'n/a' or '12,5' would otherwise stop the whole conversion. `errors="coerce"` turns unparseable values into `NaN`, so the conversion completes and you can count, inspect and handle the bad values explicitly.
 ```python
 import pandas as pd
 
@@ -1828,6 +1866,7 @@ print(df[["amount", "quantity"]].corr())
 - Before exploring, write down two or three questions the exploration should answer ("Which channel brings the highest-value orders?") so you do not wander aimlessly.
 - Revise and add questions as the data reveals patterns, and note which question each chart answers.
 ? How would you check whether two numeric columns are related?
+= Plot a scatter plot to see the shape, including non-linear patterns and outliers, then compute a correlation such as `df[["a", "b"]].corr()` (Pearson for linear, Spearman for monotonic relationships).
 ```python
 import pandas as pd
 
@@ -1875,6 +1914,7 @@ print(top)
 - Segment names such as Champions, Loyal, At Risk and Lost come from score combinations.
 - RFM describes behaviour in the past; it does not predict, but it is a strong baseline for segmentation.
 ? Why is the snapshot date fixed rather than "today"?
+= Recency is measured from the snapshot date, so fixing it makes results reproducible and consistent. Using 'today' changes every customer's recency each time the code runs, and a date after the data ends inflates recency for everyone; the convention is the day after the last transaction.
 ```python
 import pandas as pd
 
@@ -1929,6 +1969,7 @@ plt.show()
 | Are two variables related? | Scatter | `scatterplot`, `regplot` |
 | Many pairs at once | Heatmap | `heatmap` |
 ? Why must a bar chart start at zero while a line chart need not?
+= A bar's length encodes its value, so cutting the axis exaggerates differences visually. A line chart encodes change through position and slope, so zooming the y-axis to show variation is acceptable as long as the axis is clearly labelled.
 ```python
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -1983,6 +2024,7 @@ fig.savefig("revenue.png", dpi=150)
 - `heatmap(df.corr(numeric_only=True), annot=True, center=0)` visualizes correlations.
 - `pairplot` plots all pairs; useful early in EDA, slow on wide data.
 ? What does the error bar on a Seaborn `barplot` represent by default?
+= A **95% confidence interval** of the mean, computed by bootstrapping. It shows uncertainty in the estimated mean, not the spread of the data, and can be changed with `errorbar=` (for example `"sd"`).
 ```python
 import seaborn as sns
 import matplotlib.pyplot as plt
@@ -2066,6 +2108,7 @@ st.line_chart(view.groupby("order_date")["amount"].sum())
 - A button returns `True` only on the run triggered by the click.
 - `st.stop()` ends the script early, useful when required input is missing.
 ? Why does a normal Python variable reset after each widget interaction?
+= Streamlit reruns the whole script from the top on every interaction, so each variable is created again from its initial value. Store values that must persist in `st.session_state`.
 ```python
 import streamlit as st
 
@@ -2125,6 +2168,7 @@ st.line_chart(monthly_revenue(df, city), x="order_date", y="amount")
 - Show the data date range and refresh time to build trust.
 - Design for one audience and one decision rather than every possible question.
 ? Which comparison makes a revenue KPI more useful than the raw number alone?
+= A comparison with a reference, such as the previous period, the same period last year or the target, shown as a delta (for example `st.metric` with its `delta`). It tells whether the number is good or bad.
 ```python
 import pandas as pd
 import streamlit as st
@@ -2158,6 +2202,7 @@ with st.expander("Raw data"):
 - Always report an effect size and an interval, not just a p-value.
 - **Final project:** a statistical analysis applying the techniques to a real dataset.
 ? What does a p-value measure, and what does it not?
+= The probability of seeing data at least as extreme as observed, **assuming the null hypothesis is true**. It does not measure the probability that the null is true, the probability the result is due to chance, or the size or importance of the effect.
 
 ##### Univariate and Multivariate Data {p2}
 > Univariate data describes one variable; multivariate describes several and their relationships. This module starts with the types of variables (which decide what you may compute), then summarizes one variable with centre and spread, then moves to pairs of variables with covariance and correlation, and finally to standardization, which puts variables on a comparable scale. These tools are the vocabulary for every later module.
@@ -2194,6 +2239,7 @@ z = (x - x.mean()) / x.std(ddof=1)    # z-scores
 | Discrete numeric | Orders per user | Mean, median | Bar, histogram |
 | Continuous numeric | Delivery time | Mean, std, quantiles | Histogram, box |
 ? Is a customer satisfaction score from 1 to 5 nominal, ordinal or continuous?
+= **Ordinal**: the levels have a meaningful order, but the gaps between them are not necessarily equal, so it is neither nominal nor continuous. Summarize it with the median and percentiles.
 ```python
 import pandas as pd
 
@@ -2221,6 +2267,7 @@ print(df["weight_kg"].describe())         # full summary for continuous
 - Normalization (min-max scaling) maps values to the range 0 to 1 with (x - min) / (max - min); it is sensitive to outliers, unlike the z-score.
 - Distribution shape: skewness measures asymmetry (positive means a long right tail, mean above median) and kurtosis measures tail heaviness compared with the normal; check both with a histogram and `scipy.stats.skew` and `kurtosis`.
 ? Why does the sample variance divide by n - 1 instead of n?
+= The deviations are measured from the sample mean, which is computed from the same data and sits closer to the data than the true mean, so dividing by n underestimates the variance. Dividing by n - 1 (Bessel's correction) removes this bias.
 ```python
 import numpy as np
 
@@ -2251,6 +2298,7 @@ print("IQR:", q3 - q1)
 | Premium | 70 | 30 | 100 |
 | Total | 160 | 40 | 200 |
 ? In the table, what is the conditional proportion of churn among premium users, and the marginal churn rate?
+= Conditional churn among premium users is 30 / 100 = **30%**. The marginal churn rate is all churners over all users: (10 + 30) / 200 = **20%**.
 ```python
 import pandas as pd
 
@@ -2277,6 +2325,7 @@ print(pd.crosstab(df["plan"], df["churn"], normalize="all"))        # joint prop
 | Pearson r | -1 to 1 | Linear association |
 | Spearman rho | -1 to 1 | Monotonic association |
 ? Why is covariance hard to interpret on its own?
+= Its size depends on the units and scales of both variables, so changing metres to centimetres changes it, and there is no fixed range. It shows only the direction of the relationship; correlation divides by both standard deviations to give a unit-free value between -1 and 1.
 ```python
 import numpy as np
 from scipy import stats
@@ -2302,6 +2351,7 @@ print(np.corrcoef(data, rowvar=False).round(2))   # 3x3 correlation matrix
 - Sample space, events and outcomes are the formal vocabulary; probabilities of all outcomes sum to 1.
 - Simulation (Monte Carlo) is a quick way to check an analytic answer.
 ? A test is 99% accurate for a 1% prevalence disease; why is a positive result far from certain?
+= Because the disease is rare, false positives dominate. In 10,000 people, 100 are sick and 99 test positive, while 1% of the 9,900 healthy (99 people) also test positive, so only about half of positives are sick. Bayes' theorem combines the base rate with test accuracy.
 ```python
 # Bayes: P(disease | positive)
 prevalence = 0.01
@@ -2324,6 +2374,7 @@ print(round(posterior, 3))  # ~0.5
 - Axioms of probability: P(A) >= 0 for any event, P(sample space) = 1, and for mutually exclusive events P(A or B) = P(A) + P(B); every other rule follows from these.
 - Sample space S lists all possible outcomes (one die: {1, ..., 6}); an event is any subset of S, and with equally likely outcomes P(A) = |A| / |S|.
 ? Can two mutually exclusive events with positive probabilities be independent?
+= No. Mutually exclusive means P(A and B) = 0, but independence requires P(A and B) = P(A) P(B), which is positive. In fact, knowing A happened tells you B did not, which is strong dependence.
 ```python
 import numpy as np
 
@@ -2353,6 +2404,7 @@ print(p)                                     # 16/52 = 0.3077
 | Ways to choose 3 of 10 for a team | No | C(10, 3) = 120 |
 | 4-digit PIN with repeats allowed | Yes, with repetition | 10^4 = 10,000 |
 ? Why is the number of 3-person committees smaller than the number of 3-person podiums from the same group?
+= A committee ignores order, while a podium distinguishes first, second and third. Each set of 3 people gives 3! = 6 different podiums but only one committee, so combinations equal permutations divided by 6.
 ```python
 from math import comb, perm, factorial
 
@@ -2379,6 +2431,7 @@ print(comb(4, 4) * comb(48, 1) / comb(52, 5))
 | Sick (100) | 99 | 1 |
 | Healthy (9,900) | 99 | 9,801 |
 ? Of 198 positives in the table, how many are actually sick?
+= **99**, about half. With 1% prevalence and a 99%-accurate test in 10,000 people, the 100 sick yield 99 true positives, and 1% of the 9,900 healthy yield 99 false positives, totalling 198.
 ```python
 def posterior(prior: float, sensitivity: float, false_pos_rate: float) -> float:
     evidence = sensitivity * prior + false_pos_rate * (1 - prior)
@@ -2404,6 +2457,7 @@ for prior in (0.001, 0.01, 0.1, 0.5):
 | meeting | 0.01 | 0.20 |
 | win | 0.25 | 0.01 |
 ? Why does Naive Bayes need smoothing when a test email contains a word never seen in spam training emails?
+= Without smoothing, P(word | spam) = 0 for the unseen word, and since Naive Bayes multiplies the probabilities, the whole spam score becomes 0 whatever the other evidence. Laplace smoothing adds a small count so every word has a non-zero probability.
 ```python
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
@@ -2429,6 +2483,7 @@ print(model.predict(test), model.predict_proba(test).round(3))
 - The law of large numbers: the sample mean converges to E[X] as n grows.
 - Expected value is a long-run average, not the value you expect on one trial.
 ? What is the expected value of a fair six-sided die, and can you ever roll it?
+= E = (1 + 2 + 3 + 4 + 5 + 6) / 6 = **3.5**. You can never roll it; the expected value is the long-run average over many rolls, not a value the variable must take.
 ```python
 import numpy as np
 
@@ -2478,6 +2533,7 @@ print(means.mean(), means.std())            # CLT: roughly normal means
 - Check normality with a histogram, a Q-Q plot (`stats.probplot`) or a test such as Shapiro-Wilk.
 - Sums and averages tend to be normal even when individual values are not.
 ? A test score has mean 70 and std 10. What fraction of students score above 85?
+= z = (85 - 70) / 10 = 1.5, and P(Z > 1.5) is about **6.7%** (`1 - norm.cdf(85, 70, 10)` gives about 0.067).
 ```python
 from scipy import stats
 
@@ -2507,6 +2563,7 @@ for k in (1, 2, 3):
 | Poisson | Events per interval | mu | mu |
 | Exponential | Time between events | rate | 1 / rate |
 ? A shop gets 4 calls per hour on average. What is the chance of no calls in an hour?
+= With a Poisson distribution and mean 4, P(0) = e^-4 * 4^0 / 0! = e^-4, about **0.018**, roughly 1.8%.
 ```python
 from scipy import stats
 
@@ -2530,6 +2587,7 @@ print(stats.binom.pmf(2, 1000, 0.004), stats.poisson.pmf(2, 4))
 - Heavy-tailed distributions with infinite variance (Cauchy) violate the assumptions.
 - Simulating sample means is the best way to build intuition.
 ? Does the CLT make the raw data normal?
+= No. The CLT is about the sampling distribution of the mean (or sum), which becomes approximately normal as n grows. The raw data keep their own shape, skewed or not.
 ```python
 import numpy as np
 
@@ -2558,6 +2616,7 @@ for n in (2, 10, 50, 200):
 | 100,000 | about 0.005 |
 | 10,000,000 | about 0.0005 |
 ? Why does the pi estimate need 100 times more points to gain one more correct decimal place?
+= Monte Carlo error shrinks like 1 / sqrt(n). One more correct decimal place needs 10 times less error, which requires sqrt(n) to grow 10-fold, meaning 100 times more points.
 ```python
 import numpy as np
 
@@ -2587,6 +2646,7 @@ print(np.mean(sums == 7), 6 / 36)             # simulated vs exact, both about 0
 | Build | 8 | 12 | 20 |
 | Test | 2 | 4 | 9 |
 ? Why is the sum of the "most likely" durations usually below the simulated P50?
+= Task durations are right-skewed: delays can be large while savings are limited, so each task's mean exceeds its most likely value. Adding modes ignores the overruns that add up across tasks, so the simulated median total is higher.
 ```python
 import numpy as np
 
@@ -2628,6 +2688,7 @@ print(t, p)                                     # p < 0.05 -> reject H0
 - Bootstrapping resamples the data with replacement to build an interval without distributional assumptions.
 - Intervals for proportions: `proportion_confint` (Wilson method preferred for small samples).
 ? Why is a 99% confidence interval wider than a 95% one?
+= To be more confident of covering the true parameter, the interval must reach further: the critical value rises from about 1.96 to about 2.576 standard errors. Higher confidence costs precision.
 ```python
 import numpy as np
 from scipy import stats
@@ -2659,6 +2720,7 @@ print(np.percentile(boot, [2.5, 97.5]))
 | Reject H0 | Type I error (alpha) | Correct (power) |
 | Fail to reject | Correct | Type II error (beta) |
 ? A p-value of 0.03 means the probability that H0 is true is 3%. Why is that wrong?
+= The p-value is computed assuming H0 is true: it is P(data at least this extreme | H0), not P(H0 | data). Getting the probability that H0 is true needs priors and Bayes' theorem, so 0.03 means such data would be rare if H0 held.
 ```python
 import numpy as np
 from scipy import stats
@@ -2690,6 +2752,7 @@ print(false_pos / 10_000)      # about 0.05: alpha is the false positive rate
 | Two categoricals | Associated? | Chi-square |
 | Numeric, 3+ groups | Any group differs? | ANOVA |
 ? With 1,000,000 users a 0.01% lift is significant. Should you ship it?
+= Not just because it is significant. Huge samples make tiny effects significant; decide by effect size and its confidence interval versus practical value: does a 0.01% lift outweigh the cost, risk and complexity of shipping it?
 ```python
 import numpy as np
 from scipy import stats
@@ -2723,6 +2786,7 @@ print(f"chi2={chi2:.2f} p={p:.4f}")
 | Within groups | How spread out values are inside each group |
 | F ratio | Between / within; large means groups differ |
 ? Why not just run three t-tests to compare three groups at alpha 0.05?
+= Each test has a 5% false-positive risk, so three tests push the familywise error rate to about 1 - 0.95^3, roughly 14%. ANOVA tests all means at once at 5%, followed by a corrected post-hoc test such as Tukey to find which groups differ.
 ```python
 from scipy import stats
 from statsmodels.stats.multicomp import pairwise_tukeyhsd
@@ -2755,6 +2819,7 @@ print(pairwise_tukeyhsd(values, groups))           # shows b differs from a and 
 | 95% CI | Plausible range of the effect |
 | R squared | Share of variance explained |
 ? A coefficient for advertising spend is 2.5 with a 95% CI of 1.8 to 3.2. How do you interpret it?
+= Holding everything else in the model constant, each extra unit of advertising spend is associated with about 2.5 more units of the outcome, and plausible values range from 1.8 to 3.2. Because the interval excludes zero, the effect is statistically significant at the 5% level, though it describes association rather than proven causation.
 ```python
 import numpy as np
 import statsmodels.api as sm
@@ -2784,6 +2849,7 @@ print(round(model.rsquared, 3), model.pvalues.round(4))
 | One-way ANOVA | Kruskal-Wallis |
 | Pearson correlation | Spearman correlation |
 ? Which test would you use to compare satisfaction ratings (1 to 5) between two independent groups of 12 users?
+= The **Mann-Whitney U** test (Wilcoxon rank-sum), because ratings are ordinal, the samples are small and independent, and it compares ranks without assuming normality as a t-test would.
 ```python
 from scipy import stats
 
@@ -2831,6 +2897,7 @@ print(proportion_confint(conversions[1], visitors[1], alpha=0.05))
 | Lower alpha (0.01 vs 0.05) | Larger |
 | Higher baseline variance | Larger |
 ? Why must the sample size be fixed before the test starts?
+= If you stop whenever the result looks good, you get many chances to cross the threshold by luck, inflating the false positive rate far above alpha. Fixing the sample size from a power calculation up front means you run the test to a planned end and the p-value keeps its stated meaning.
 ```python
 from statsmodels.stats.power import NormalIndPower
 from statsmodels.stats.proportion import proportion_effectsize
@@ -2853,6 +2920,7 @@ print(round(n_per_group))                      # about 8,000 users per variant
 - Sample ratio mismatch: test observed counts against 50/50 with a chi-square test.
 - If the interval includes 0 and also includes meaningful effects, the test is inconclusive.
 ? The interval for the lift is -0.2 to +2.0 percentage points. What do you conclude?
+= The result is inconclusive: the interval includes zero, so the change could do nothing or even slightly hurt, though it could also give up to a 2-point lift. Don't declare a win; either keep running to collect more data or decide based on cost and risk.
 ```python
 import numpy as np
 from scipy import stats
@@ -2887,6 +2955,7 @@ print(stats.chisquare([4000, 4000], f_exp=[4000, 4000]).pvalue)   # 1.0, split i
 | Interval entirely below worthwhile lift | Stop, keep control |
 | Primary up, guardrail clearly down | Do not ship as is; investigate |
 ? The lift is significant but its interval is 0.1 to 0.4 percentage points, while the change costs more than a 0.5-point lift would earn. What do you recommend?
+= Don't ship it on these numbers: the effect is real but even the top of the interval (0.4 points) is below the 0.5-point lift needed to cover the cost, so the change would lose money. Statistical significance is not the same as practical or business significance.
 ```python
 import numpy as np
 
@@ -2912,6 +2981,7 @@ print("Ship" if monthly_visitors * ci_low * value_per_conversion > rollout_cost_
 - Novelty and primacy effects: check whether the lift decays over days.
 - Interference: users who influence each other (marketplaces, social) break independence.
 ? You tested 20 metrics at alpha 0.05 and one was significant. Is it a win?
+= Probably not. With 20 independent tests at 0.05 you expect about one false positive by chance alone, so a single hit is likely noise. Correct for multiple comparisons (Bonferroni or false discovery rate) or retest that metric as the pre-registered primary metric.
 ```python
 import numpy as np
 from scipy import stats
@@ -2936,6 +3006,7 @@ print(reject.sum(), "after false-discovery-rate correction")
 - Probability gives the likelihood view: many losses are negative log-likelihoods.
 - Vectorized matrix operations are what make training fast on CPUs and GPUs.
 ? What happens to gradient descent if the learning rate is too large?
+= Each step overshoots the minimum, so the loss bounces around, oscillates or even grows and diverges instead of converging. Lower the learning rate or use a schedule so steps shrink as you approach the minimum.
 ```python
 import numpy as np
 
@@ -2965,6 +3036,7 @@ print(w, b)   # close to 2.0 and 0.0
 | w | (d,) | One weight per feature |
 | y-hat = X @ w + b | (n,) | One prediction per sample |
 ? If X has shape (100, 5) and W has shape (5, 3), what is the shape of X @ W?
+= `(100, 3)`: the inner dimensions (5 and 5) must match and cancel, leaving 100 rows (samples) by 3 columns (outputs).
 ```python
 import numpy as np
 
@@ -2995,6 +3067,7 @@ print(np.linalg.norm(w, 1), np.linalg.norm(w, 2))   # L1 and L2 norms
 | Binary classification | Binary cross-entropy | Probabilistic, convex for logistic regression |
 | Multi-class | Categorical cross-entropy | Compares class probabilities |
 ? Why is accuracy not used directly as the training loss?
+= Accuracy is a step function of the weights: small weight changes usually do not change any prediction, so its gradient is zero almost everywhere and undefined at the jumps. Gradient descent needs a smooth, differentiable loss such as cross-entropy that changes with predicted probabilities.
 ```python
 import numpy as np
 
@@ -3019,6 +3092,7 @@ print((f(5 + eps) - f(5 - eps)) / (2 * eps))     # about 4.0
 - Learning rate schedules reduce the step size as training proceeds.
 - Monitor the loss curve: divergence, plateaus and oscillation reveal a bad learning rate.
 ? Why does feature scaling speed up gradient descent?
+= When features have very different ranges the loss surface becomes a long, narrow valley, so a single learning rate is too big for one direction and too small for another and the path zigzags. Scaling makes the contours rounder so gradients point more directly at the minimum and larger steps are stable.
 ```python
 import numpy as np
 
@@ -3052,6 +3126,7 @@ for lr in (0.001, 0.1, 1.5):
 | L1 (lasso) | Sets some weights to 0 | Want sparse, selectable features |
 | Elastic net | Mix of both | Correlated features plus sparsity |
 ? Why can an L1 penalty produce exactly zero weights but L2 cannot?
+= The L1 penalty's gradient has a constant size regardless of how small the weight is, so it keeps pushing weights all the way to zero, and its corners make zero an optimum. The L2 gradient is proportional to the weight, so the push shrinks as the weight gets small and weights approach zero without reaching it.
 ```python
 import numpy as np
 from sklearn.linear_model import LinearRegression, Ridge, Lasso
@@ -3083,6 +3158,7 @@ for name, m in [("ols", LinearRegression()), ("ridge", Ridge(alpha=10)),
 | Channel means | mean of R, G, B separately | Dominant colour |
 | Histogram | counts per intensity bin | Tonal distribution |
 ? Two images have the same mean intensity but different standard deviations. How do they look different?
+= They have the same overall brightness, but the one with a higher standard deviation has more contrast, with strong darks and lights, while the low-deviation image looks flat and greyish with pixel values close to the mean.
 ```python
 import numpy as np
 
@@ -3115,6 +3191,7 @@ print(grad.mean().round(1))
 | "win a free prize" | 1 | 0 | 1 | 1 |
 | "meeting moved, free lunch" | 1 | 1 | 0 | 0 |
 ? What information about a sentence does the bag-of-words model throw away?
+= Word order and grammar, and therefore context: it keeps only which words occur and how often, so "dog bites man" and "man bites dog" get identical vectors, and negation or phrasing is lost.
 ```python
 from collections import Counter
 from sklearn.feature_extraction.text import CountVectorizer
@@ -3146,6 +3223,7 @@ print(X.toarray())                               # one count vector per document
 | "meeting" | Some documents | Medium weight |
 | "prize" | One document | High weight |
 ? Why does a word that appears in every document receive a TF-IDF weight close to zero?
+= IDF is the log of the total number of documents divided by the number containing the word; if a word is in every document that ratio is 1 and its log is 0 (or near zero with smoothing). Such a word cannot distinguish one document from another, so it carries no weight.
 ```python
 import math
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -3175,6 +3253,7 @@ print(row)            # in doc 0, 'prize' and 'win' outweigh the shared word 'fr
 | good, table | Low (about 0.1) |
 | identical vectors | 1.0 |
 ? Why is cosine similarity preferred over Euclidean distance for comparing documents of very different lengths?
+= Cosine similarity measures the angle between vectors, ignoring their length, so a long document and a short one about the same topic still point in a similar direction. Euclidean distance grows with raw word counts, so it would call them dissimilar mainly because one is longer.
 ```python
 import numpy as np
 
@@ -3208,6 +3287,7 @@ print(round(cosine(emb["good"], 5 * emb["good"]), 3))  # 1.0: length does not ma
 | Cycle | Slowdown during an economic downturn |
 | Residual | Random day-to-day noise |
 ? A series has a clear upward trend. What transformation would you apply before fitting an ARIMA model, and how would you verify it worked?
+= Apply first-order differencing (subtract each value from the previous one), which is the d in ARIMA, possibly after a log transform if variance grows. Verify by plotting the differenced series to see a flat mean and running an ADF test whose p-value should fall below 0.05, indicating stationarity.
 ```python
 import numpy as np
 import pandas as pd
@@ -3240,6 +3320,7 @@ print("ADF p (differenced):", round(adfuller(diffed)[1], 3))   # low: stationary
 | MA(q) | Cuts off after lag q | Tails off gradually |
 | ARMA(p, q) | Tails off | Tails off |
 ? The PACF of a stationary series has one significant spike at lag 1 and nothing after. Which model does that suggest?
+= An **AR(1)** model, that is ARIMA(1, 0, 0) for an already stationary series: a PACF that cuts off after lag p points to an AR(p) process, typically with an ACF that decays gradually.
 ```python
 import numpy as np
 from statsmodels.tsa.stattools import acf, pacf
@@ -3271,6 +3352,7 @@ print("band:", round(2 / np.sqrt(n), 3))  # values beyond this are significant
 | Validate | Residual Ljung-Box test, time-based holdout |
 | Forecast | `get_forecast(steps)` with intervals |
 ? Why must the test period for a time series model come after the training period?
+= In real use you forecast the future from the past, so the test must mimic that; random splits let the model learn from later data and leak information, giving optimistic scores. Use a chronological split or time-series cross-validation with expanding windows.
 ```python
 import numpy as np
 import pandas as pd
@@ -3301,6 +3383,7 @@ print("MAE on last 20 days:", round(mae, 2))
 - Production means reproducible environments, scheduled jobs, monitoring and secure credentials.
 - **Projects:** a customer segmentation analysis, a credit scoring model and a final data science project deployed in the cloud.
 ? Why is the business metric, not the model metric, the success criterion?
+= The project exists to change something the business cares about, such as revenue, churn or cost; a better AUC or RMSE only matters if it moves that number. A model can score well offline yet produce no value if it doesn't change decisions or outcomes.
 
 ##### Data Science Project Management {p3}
 > Data science projects fail more from unclear goals than from bad models. This module covers how to frame a problem as a decision with a measurable outcome, how a methodology such as CRISP-DM structures the work, and how to keep experiments, data and decisions reproducible and communicated. The sub-topics go from the project brief, through the iterative lifecycle, to tracking and collaboration.
@@ -3336,6 +3419,7 @@ print("MAE on last 20 days:", round(mae, 2))
 | Group customers | Clustering | Silhouette | Campaign response rate |
 | Detect fraud | Imbalanced classification | PR-AUC | Loss prevented |
 ? Why can a model with 95% accuracy still have no business value?
+= Accuracy can be high just by predicting the majority class (for example on 5% fraud), it may optimize a metric unrelated to the business goal, or its predictions may not lead to any action or decision that someone actually takes. Value comes from changing a decision, not from the score.
 ```yaml
 project: churn-retention
 business_goal: Reduce 90-day churn from 8% to 7.2% by end of Q3
@@ -3371,6 +3455,7 @@ owner: retention-team
 | Evaluation | Business-case sign-off |
 | Deployment | Scheduled pipeline plus monitoring |
 ? Which phase usually takes the largest share of project time?
+= **Data preparation** (understanding, cleaning, joining and feature building) usually consumes the largest share, often quoted as more than half of project time.
 ```text
 Iteration 1 (week 1-2): baseline
   - Rule-based score + simple logistic regression
@@ -3403,6 +3488,7 @@ Each iteration ships something usable and is reviewed by stakeholders.
 | Kanban | Continuous flow | Research spikes, ad-hoc analysis requests |
 | CRISP-DM + Agile | Iterative phases in sprints | Most data science projects |
 ? Why is a time-boxed experiment a better sprint commitment than "reach 0.85 AUC"?
+= Model performance is uncertain, so a metric target may be impossible to hit within a sprint no matter how hard the team works. A time-boxed experiment commits to work you control and a learning outcome (we tried X and measured Y), which keeps sprints predictable and lets the team decide what to try next.
 ```yaml
 sprint: 3
 goal: Decide whether behavioural features improve churn recall
@@ -3437,6 +3523,7 @@ wip_limit_in_progress: 3
 | Modeling and evaluation | 15 to 25% | Data scientist, compute |
 | Deployment and monitoring | 10 to 20% | ML engineer, cloud services |
 ? Why should the plan include time and budget for after the model is deployed?
+= Deployed models need ongoing work: monitoring, retraining when data drifts, fixing pipelines, infrastructure costs and support. Without budget for this the model degrades silently or gets switched off, so operating it is part of the project cost.
 ```python
 phases = {                        # (optimistic, likely, pessimistic) person-days
     "understanding": (3, 5, 8),
@@ -3462,6 +3549,7 @@ print("compute budget:", gpu_hours * gpu_rate)
 - Hold short, regular reviews with stakeholders and record decisions and assumptions.
 - Write a model card: purpose, data, metrics, limits, owner, retraining plan.
 ? Why is logging the Git commit and data version with each experiment important?
+= A metric is only reproducible if you know exactly which code and which data produced it. Logging the commit hash and data version lets you rerun an experiment, compare runs fairly, debug regressions and let colleagues trust and build on the result.
 ```python
 import mlflow
 from sklearn.ensemble import GradientBoostingClassifier
@@ -3518,6 +3606,7 @@ model = Pipeline([("pre", pre), ("clf", RandomForestClassifier(random_state=0))]
 | Last order per customer | `ROW_NUMBER() OVER (PARTITION BY ...)` |
 | Change from previous month | `LAG()` |
 ? Why can a `JOIN` between orders and payments make total revenue look larger than it is?
+= If an order has several payment rows (split or retried payments), the join repeats the order row for each match, so summing the order amount counts it multiple times. Aggregate payments per order first, or check join cardinality before summing.
 ```sql
 WITH paid AS (
   SELECT customer_id, order_id, order_date, amount
@@ -3580,6 +3669,7 @@ def test_add_recency_one_row_per_customer():
 | Transform | `assign`, `merge`, `pivot_table`, `melt` |
 | Aggregate | `groupby().agg()`, `resample` |
 ? Why pass `validate="many_to_one"` to `merge` when joining orders to customers?
+= It makes pandas raise an error if a customer key appears more than once in the right table. Without it, duplicate customers would silently multiply order rows and inflate counts and totals.
 ```python
 import numpy as np
 import pandas as pd
@@ -3613,6 +3703,7 @@ print(table.head())
 - Strip notebook outputs before committing (`nbstripout`) to avoid leaks and noisy diffs.
 - Tag releases of models and the data version they used.
 ? You committed an API key then deleted it in the next commit. Is it safe?
+= No. The key is still in the Git history and in every clone or fork, so anyone can check out the earlier commit. Revoke and rotate the key immediately, then rewrite history if needed, and use environment variables or a secret manager going forward.
 ```bash
 git switch -c feature/churn-features
 printf "data/\n.env\n*.pkl\n.ipynb_checkpoints/\n" >> .gitignore
@@ -3643,6 +3734,7 @@ git commit -m "Track raw orders snapshot with DVC"
 | Evidence | Proof | Cohort chart highlighting May sign-ups |
 | Recommendation | Action and impact | "Fix onboarding step 3; recovers about 40k per month" |
 ? Why should the recommendation, not the method, come first in a presentation to executives?
+= Executives want to know what to decide and why, not how the analysis was done; leading with the recommendation and its business impact gets the message across even if attention or time runs out. Methods belong in the backup or appendix for those who ask.
 ```python
 import matplotlib.pyplot as plt
 
@@ -3675,6 +3767,7 @@ plt.show()
 | Temporal leak | Random split of time series | Split by time |
 | Duplicate leak | Same customer in train and test | Group split |
 ? Why is scaling the full dataset before splitting a leak?
+= The scaler computes the mean and standard deviation from all rows, including the test rows, so information about the test set leaks into training and the evaluation looks better than it will on truly new data. Split first, fit the scaler on train only (ideally inside a pipeline) and only transform test.
 ```python
 import joblib
 from sklearn.model_selection import train_test_split, cross_val_score
@@ -3712,6 +3805,7 @@ joblib.dump(model, "model.joblib")        # preprocessing + model saved together
 | Text | Pretrained transformer, fine-tuned |
 | Sequences, sensors | RNN, 1D CNN or transformer |
 ? When would you choose gradient boosting over a neural network for a business problem?
+= For tabular, structured data such as customer or transaction tables, especially with modest data size, a need for explainability and limited compute, because gradient boosting usually matches or beats neural networks there with less tuning. Neural networks shine on images, text and audio or very large datasets.
 ```python
 import numpy as np
 import tensorflow as tf
@@ -3769,6 +3863,7 @@ fig.show()
 | Dashboard | Cards plus filters, shared with users |
 | Subscription | Scheduled delivery by email or chat |
 ? Why connect dashboard cards to a single prepared KPI table instead of raw transaction tables?
+= A prepared KPI table holds metrics already computed with one agreed definition, so every card shows consistent numbers and queries are fast. Pointing cards at raw transaction tables repeats complex logic in each question, risks different definitions and makes the dashboard slow.
 ```bash
 # Run Metabase locally, then open http://localhost:3000 and connect a database
 docker run -d -p 3000:3000 --name metabase metabase/metabase
@@ -3796,6 +3891,7 @@ docker logs -f metabase     # wait for "Metabase Initialization COMPLETE"
 | Retention (30 day) | Customers active in days 30-37 / cohort size | Signup week |
 | Average order value | Revenue / orders | Day |
 ? Why can two teams report different "active users" from the same data?
+= They define it differently, for example logged in versus performed a purchase, a 7-day versus 30-day window, or including test and internal accounts. Without one documented definition in a shared data model, both numbers are "correct" but not comparable.
 ```sql
 -- Daily KPI table: one row per day and region
 SELECT
@@ -3820,6 +3916,7 @@ ORDER BY 1, 2;
 - Use colour to encode meaning (good, bad, one highlight) and keep palettes consistent.
 - Test with the real stakeholder: can they find the answer in under 30 seconds?
 ? Why show a target line next to a trend instead of the trend alone?
+= A trend alone shows direction but not whether it is good or bad; a target line gives the context, so viewers instantly see whether performance is ahead of or behind plan and by how much.
 ```python
 import pandas as pd
 import plotly.express as px
@@ -3850,6 +3947,7 @@ bar.show()
 - Version the dashboard code and keep a changelog of metric changes.
 - Collect feedback and retire charts that nobody uses.
 ? What should the dashboard show if the nightly refresh failed?
+= It should clearly show that data is stale, for example a visible last-refreshed timestamp or a warning banner, rather than silently presenting old numbers as current. The team should also be alerted so the refresh is fixed.
 ```python
 import pandas as pd
 import streamlit as st
@@ -3880,6 +3978,7 @@ with st.expander("Metric definitions"):
 - Profile each cluster with the original, unscaled values to explain it.
 - Business understanding and scope first: which decision the segments drive (targeted campaigns, retention offers), which customers and period are in scope, and how success will be measured.
 ? Why must features be scaled before K-Means?
+= K-Means assigns points by Euclidean distance, so a feature with a large numeric range dominates the distance and the clusters end up driven almost entirely by it. Scaling puts features on comparable ranges so each contributes fairly.
 ```python
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
@@ -3903,6 +4002,7 @@ for k in range(2, 7):
 - Explore before modeling: orders over time, revenue by country, the distribution of orders per customer and the top products show what the segments should capture.
 - Rule-based RFM analysis: score R, F and M into quintiles (1 to 5, recency reversed), concatenate them ("555" = Champions) and map score patterns to named segments; clustering is the machine learning alternative.
 ? Why compute recency from a fixed snapshot date instead of today's date?
+= A fixed snapshot date, typically the day after the last transaction in the data, makes recency reproducible and consistent with the data's time window. Using today's date makes every value drift as time passes and adds a large gap if the data extract is old.
 ```python
 import numpy as np
 import pandas as pd
@@ -3940,6 +4040,7 @@ rfm_log = rfm.assign(
 | DBSCAN | Arbitrary | No | Marks noise |
 | Hierarchical | Flexible | Cut a tree | Moderate |
 ? What changes if you run K-Means on unscaled income in dollars and frequency in counts?
+= Income in dollars has values in the thousands while frequency is in small counts, so distances are almost entirely about income and the segments simply slice customers by income, ignoring purchase frequency.
 ```python
 from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
@@ -3971,6 +4072,7 @@ print(centers.round(2))
 | New | Low | Low | Low | Onboarding sequence |
 | Lost | Very high | Low | Low | Low-cost reactivation or stop |
 ? A silhouette of 0.15 at k = 4 but 0.40 at k = 2. How do you decide?
+= Silhouette favors k = 2 as better separated, but the choice also depends on usefulness: check whether four segments are distinct, stable and actionable for the business. If two groups are too coarse for marketing, k = 4 may still be worth it, but the low silhouette means those segments overlap and need careful profiling.
 ```python
 import pandas as pd
 from sklearn.cluster import KMeans
@@ -4029,6 +4131,7 @@ print(classification_report(y_test, proba > 0.4))   # tune the threshold
 | Days overdue on this loan | No | Leakage, drop |
 | Collections status | No | Leakage, drop |
 ? A feature gives AUC 0.99 on its own. What should you suspect?
+= Data leakage: the feature probably contains information only available after the outcome, such as a collections flag or a post-default status, or is a proxy for the target. Check when the feature is recorded relative to the prediction time and drop it if it isn't available at decision time.
 ```python
 import pandas as pd
 
@@ -4063,6 +4166,7 @@ print(y_train.mean(), y_test.mean())                      # check the default ra
 | Undersampling | Training set | Throws away information |
 | Threshold tuning | Decision rule | Needs a validation set and a cost model |
 ? Why must you never resample before splitting into train and test?
+= Resampling before splitting puts copies or synthetic versions of the same minority samples in both train and test, so the model is evaluated on near-duplicates of training data and scores look far too good. The test set must also keep the real class balance to reflect production.
 ```python
 from imblearn.pipeline import Pipeline
 from imblearn.over_sampling import SMOTE
@@ -4098,6 +4202,7 @@ for name, est in [("class_weight", weighted), ("smote", smote)]:
 | False positive (reject a good customer) | Lose margin, 100 |
 | True positive or negative | 0 |
 ? If a missed defaulter costs 10 times a rejected good customer, should the threshold go up or down?
+= Down (in terms of the default-probability threshold for rejecting): because missing a defaulter is much costlier, you should reject applicants at a lower predicted default probability, accepting more rejected good customers to catch more defaulters.
 ```python
 import numpy as np
 from sklearn.metrics import roc_auc_score, average_precision_score, confusion_matrix
@@ -4126,6 +4231,7 @@ print("threshold with lowest expected cost:", round(best[0], 2), best[1])
 - Maintain model documentation, validation and an audit trail for regulators.
 - Deployment: save the full pipeline, score applications in batch or through an API with the approval threshold, log reason codes and monitor PSI and default rates on matured loans.
 ? Why is removing the gender column not enough to make a model fair?
+= Other features such as postcode, occupation, name or purchase history can act as proxies that encode gender, so the model can still learn the same bias. Fairness has to be measured by comparing outcomes and error rates across groups, which actually requires keeping the attribute for auditing.
 ```python
 import numpy as np
 import pandas as pd
@@ -4180,6 +4286,7 @@ result.show(10)     # action: triggers the job
 | Wide transformation | groupBy, join, distinct | Shuffle, network and disk |
 | Action | count, show, write, collect | Triggers execution |
 ? Why does a long chain of transformations run instantly until you call `show()`?
+= Spark evaluates lazily: transformations only build a logical plan, and nothing is computed until an action such as `show()`, `count()` or `write` triggers a job. This lets the optimizer combine and reorder steps before running them.
 ```python
 from pyspark.sql import SparkSession, functions as F
 
@@ -4203,6 +4310,7 @@ print(df.rdd.getNumPartitions())
 - `df.createOrReplaceTempView("orders")` then `spark.sql("SELECT ...")`.
 - DataFrames are immutable; each operation returns a new DataFrame.
 ? What is the difference between `groupBy().agg()` and a window function?
+= `groupBy().agg()` collapses each group into one output row, while a window function computes a value over a group of related rows but keeps every input row, for example adding a running total or rank alongside each record.
 ```python
 from pyspark.sql import SparkSession, Window, functions as F
 
@@ -4236,6 +4344,7 @@ top.show()                       # top 3 months per city, rows are kept
 | Sort-merge join | Both sides large | Both sides |
 | Shuffled hash join | Medium sides, unsorted | Both sides |
 ? Why is a Python UDF slower than `F.upper`?
+= A Python UDF forces Spark to serialize each row out of the JVM to a Python worker and back, and the optimizer cannot see inside it. Built-in functions like `F.upper` run natively in the JVM on optimized code, so they are much faster.
 ```python
 from pyspark.sql import SparkSession, functions as F
 
@@ -4271,6 +4380,7 @@ daily.write.mode("overwrite").partitionBy("order_date").parquet("out/daily_reven
 | Inconsistent text | `trim`, `lower`, `regexp_replace` |
 | Outliers | `approxQuantile` plus `when` or `filter` |
 ? Why use `approxQuantile` instead of an exact percentile on a billion-row DataFrame?
+= An exact percentile requires sorting or shuffling the whole dataset across the cluster, which is very expensive at a billion rows. `approxQuantile` uses a sketch algorithm with a configurable relative error, giving a close enough answer in a fraction of the time and memory.
 ```python
 from pyspark.sql import SparkSession, functions as F
 
@@ -4308,6 +4418,7 @@ clean.select([F.sum(F.col(c).isNull().cast("int")).alias(c) for c in clean.colum
 | VectorAssembler | Many columns | One features vector |
 | StandardScaler | Features vector | Scaled vector |
 ? Why must the pipeline be fitted on the training split only?
+= Fitting computes statistics such as means, scaling factors, vocabularies or imputation values; if the test split is included, those statistics leak test information into training and the evaluation becomes optimistic. Fit on train and only call `transform` on test.
 ```python
 from pyspark.sql import SparkSession
 from pyspark.ml import Pipeline
@@ -4346,6 +4457,7 @@ model.write().overwrite().save("models/churn_pipeline")
 | Parquet | Columnar, binary | Analytics, ML features |
 | Delta or Iceberg | Parquet plus transaction log | Updates, time travel, reliable pipelines |
 ? Why does filtering on the partition column read less data than filtering on another column?
+= Partitioned data is stored in separate directories per partition value, so Spark can skip whole directories that don't match (partition pruning). Filtering on another column still requires opening the files, though Parquet statistics may skip some row groups.
 ```python
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import StructType, StructField, StringType, DoubleType, DateType
@@ -4400,6 +4512,7 @@ CMD ["python", "score.py"]
 | SaaS | Only usage | Looker Studio, Workspace |
 | Managed data / ML | Queries, models | BigQuery, Vertex AI |
 ? What is the main operational difference between running a script on a VM and deploying it to a PaaS?
+= On a VM you manage the operating system, patches, runtime, scaling and restarts yourself; on a PaaS you just deploy code or a container and the platform handles servers, scaling and much of the operations.
 ```bash
 gcloud auth login
 gcloud projects create ds-demo-12345 --name="DS demo"
@@ -4428,6 +4541,7 @@ gcloud projects add-iam-policy-binding ds-demo-12345 \
 | GPU VM | Deep learning training |
 | Spot VM | Cheap, restartable batch jobs |
 ? Why is attaching a service account to the VM safer than uploading a JSON key file?
+= A service account gives the VM short-lived credentials automatically through the metadata server, so there is no long-lived key file that can be copied, leaked or committed to Git. Permissions can be controlled and revoked centrally with IAM.
 ```bash
 gcloud compute instances create etl-vm \
   --zone=asia-southeast1-b --machine-type=e2-standard-4 \
@@ -4459,6 +4573,7 @@ gcloud compute instances stop etl-vm --zone=asia-southeast1-b    # stop paying f
 | Managed Spark | EMR, Glue | Dataproc |
 | Container jobs | ECS, Batch | Cloud Run jobs |
 ? Why does selecting fewer columns make a columnar warehouse query cheaper?
+= A columnar warehouse stores each column separately and bills or works by data scanned, so a query reads only the columns it references. `SELECT *` reads every column and costs far more than selecting the few you need.
 ```bash
 # Upload a dated snapshot to object storage
 aws s3 cp data/orders.parquet s3://example-ds-bucket/raw/orders/dt=2025-06-01/orders.parquet
@@ -4491,6 +4606,7 @@ bq query --use_legacy_sql=false \
 | SQL analytics and simple ML | BigQuery, BigQuery ML |
 | Orchestrate the pipeline | Cloud Composer |
 ? Which service would you choose to run an existing PySpark job with minimal changes?
+= **Dataproc**, the managed Spark and Hadoop service, because it runs existing PySpark code with little or no change, unlike rewriting the job for Dataflow's Beam model.
 ```bash
 # Run an existing PySpark job on a short-lived Dataproc cluster
 gcloud dataproc clusters create etl-cluster --region=asia-southeast1 --num-workers=2
@@ -4514,6 +4630,7 @@ SELECT tenure_months, monthly_spend, support_tickets, churned FROM analytics.cus
 - Schedule with cron-style triggers (Kubernetes CronJob, Cloud Scheduler, Airflow).
 - Add retries, timeouts and failure alerts; log to stdout for the platform to collect.
 ? Why should a scheduled job be idempotent?
+= Scheduled jobs often get retried or run twice after failures, so an idempotent job produces the same result whether it runs once or several times, for example by overwriting a date partition instead of appending. That prevents duplicate rows and makes reruns safe.
 ```yaml
 apiVersion: batch/v1
 kind: CronJob
@@ -4555,6 +4672,7 @@ spec:
 | Cost | Pay per run | Always-on capacity |
 | Fits | Retention lists, risk reports | Fraud at checkout, recommendations |
 ? Why is a weekly churn list better served by batch scoring than by an API?
+= The list is needed once a week for a campaign, so scoring all customers in one scheduled job is simpler and cheaper than running an always-on API, and nobody needs a prediction within milliseconds. An online API only pays off when each prediction is needed in real time at request time.
 ```python
 from contextlib import asynccontextmanager
 import joblib
@@ -4598,6 +4716,7 @@ def predict(a: Applicant):
 | max-instances | Caps cost and protects downstream systems |
 | concurrency | Requests handled per instance at once |
 ? Why must a Cloud Run service avoid writing important state to its local disk?
+= Cloud Run containers are stateless and ephemeral: instances are started, scaled to zero and replaced at any time, and the local filesystem is in memory and lost when the instance stops, and it isn't shared between instances. Store state in Cloud Storage, a database or another managed service.
 ```bash
 # Dockerfile ends with: CMD exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-8080}
 gcloud run deploy churn-api \
@@ -4628,6 +4747,7 @@ curl -s -X POST "$URL/predict" -H "Authorization: Bearer $(gcloud auth print-ide
 | Save artifacts | Write to Cloud Storage, register in Model Registry |
 | Productionize | Vertex AI pipelines or Cloud Run |
 ? Why should notebooks on a Workbench instance save outputs to Cloud Storage rather than the local disk?
+= The local disk lives with that one instance, so outputs are lost if the instance is deleted or recreated and are hard for colleagues or pipelines to reach. Cloud Storage is durable, shareable and accessible from other services, decoupling results from the notebook machine.
 ```python
 # Inside a Vertex AI Workbench notebook (service account credentials are automatic)
 from google.cloud import bigquery, storage
@@ -4662,6 +4782,7 @@ storage.Client().bucket("example-ds-bucket").blob("models/churn/model.joblib") \
 | Prediction drift | Score distribution shift | Mean score moves sharply |
 | Performance | Accuracy against real outcomes | AUC on matured cohort |
 ? Why can a model degrade even when the code and infrastructure never change?
+= Because the world changes: **data drift** in the input distribution or **concept drift** in the relationship between inputs and the target, from new customer behavior, seasonality, prices or upstream data changes, makes patterns learned earlier less accurate. Monitor inputs and prediction quality and retrain when needed.
 ```python
 import numpy as np
 
@@ -4700,6 +4821,7 @@ print(round(score, 3), "-> investigate" if score > 0.2 else "-> stable")
 - A chart answers one question; if it needs a paragraph of explanation, redesign it.
 - Honest design matters: zero baselines for bars, consistent scales and labelled units.
 ? Why is a bar chart usually better than a pie chart for comparing categories?
+= Bars compare lengths along a common baseline, which people judge accurately, whereas pie slices require comparing angles and areas, which we judge poorly, especially when slices are similar in size or there are many categories.
 
 ##### Pre-Visualization Data Preparation {p1}
 > Charts are only as good as their data. This module covers the steps between a raw table and a plot-ready dataset: checking quality, choosing the right grain, reshaping between wide and long formats, and simplifying categories and numeric ranges. Together these steps prevent the most common cause of misleading charts, which is wrong or unprepared data.
@@ -4734,6 +4856,7 @@ print(tidy.groupby("channel")["sales"].sum())
 | Cell | One intersection, for example `B3` |
 | Range | A rectangular block, for example `A1:D20` |
 ? Why is it a problem to put a total row in the middle of a data table?
+= Sorting, filtering, pivot tables and SUM ranges treat it as just another data row, so it gets sorted into the data, double-counted in totals and breaks charts. Keep the table as one header plus pure data rows and put totals outside it or compute them separately.
 ```text
 Set up a clean sheet named "orders" before charting:
 1. Row 1 holds the headers: order_date, city, channel, amount
@@ -4761,6 +4884,7 @@ Set up a clean sheet named "orders" before charting:
 | Data | Sort range, Create a filter, Data validation, Data cleanup |
 | Tools, Extensions, Help | Spelling, Add-ons and Apps Script, Keyboard shortcuts |
 ? Which menu would you use to remove duplicate rows before making a chart?
+= The **Data** menu: Data > Data cleanup > Remove duplicates.
 ```text
 Prepare an imported CSV for charting using the menus:
 1. File > Import > Upload > orders.csv > Insert new sheet
@@ -4785,6 +4909,7 @@ Prepare an imported CSV for charting using the menus:
 | Only Jakarta rows | Create a filter, filter by value | `=FILTER(A2:D, B2:B="Jakarta")` |
 | Amounts above 100 | Filter by condition, greater than | `=FILTER(A2:D, D2:D>100)` |
 ? Why can sorting a single selected column corrupt a table?
+= Only that column is reordered while the others stay put, so values get detached from their rows and every record is scrambled. Always select the whole table, or use Data > Sort range with a header row, so complete rows move together.
 ```python
 import pandas as pd
 
@@ -4810,6 +4935,7 @@ print(df[df["city"] == "Jakarta"])                                  # filter row
 | Function | `SUM(...)` | Built-in calculation |
 | Absolute reference | `$F$1` | Fixed cell when copying |
 ? You copy `=B2*$F$1` from row 2 to row 3. What does the formula become?
+= `=B3*$F$1`: the relative reference `B2` moves down one row, while the absolute reference `$F$1` stays fixed.
 ```text
 F1 holds the tax rate: 0.11
 
@@ -4837,6 +4963,7 @@ H2: =A2 & " (" & B2 & ")"     joins text: "Pen (2.5)"
 | UNIQUE | Distinct values | `=UNIQUE(B2:B100)` |
 | IF | Conditional value | `=IF(D2>=100, "Large", "Small")` |
 ? A column of amounts contains some values typed as text. How will `SUM` and `COUNT` behave?
+= `SUM` silently ignores text values, so the total is too low, and `COUNT` counts only numeric cells, so it undercounts. Convert them to numbers with `VALUE()` or Format > Number (and use `COUNTA` if you need to count non-empty cells).
 ```text
 B column has city names with stray spaces, D column has amounts.
 
@@ -4862,6 +4989,7 @@ K1: =AVERAGE(D2:D100)    K2: =MIN(D2:D100)    K3: =MAX(D2:D100)    K4: =COUNT(D2
 | Values | Aggregated numbers | SUM of amount |
 | Filters | Records to include | Year = 2024 |
 ? Which pivot table elements would you set to get the number of orders per city per month?
+= Put **city** in Rows, the **month** (order date grouped by month) in Columns, and the order ID in Values summarized by `COUNTA` (or `COUNTUNIQUE` to avoid double-counting).
 ```python
 import pandas as pd
 
@@ -4882,6 +5010,7 @@ print(pd.pivot_table(df, index="city", columns="channel", values="amount",
 - Check ranges (`df.describe()`) for impossible values such as negative ages.
 - A line chart with silent gaps can mislead; mark missing periods explicitly.
 ? Why would a bar chart of values stored as text list "9" after "10"?
+= Text is sorted alphabetically character by character, so "1" in "10" comes before "9". Converting the values to numbers restores numeric order.
 ```python
 import pandas as pd
 
@@ -5037,6 +5166,7 @@ plt.show()
 - Show the source and time period so viewers can verify the data.
 - Other common mistakes: the wrong chart type for the question, too many series or categories in one chart, pie slices that do not sum to 100 percent, and inconsistent colors for the same category across charts.
 ? How can a truncated y axis change what a bar chart seems to say?
+= Starting the axis above zero exaggerates differences: bars that differ by a few percent can look several times taller than one another, so a small change reads as a dramatic one. Bars encode value by length, so their axis should start at zero.
 ```python
 import matplotlib.pyplot as plt
 
@@ -5067,6 +5197,7 @@ plt.show()
 | amount | Paid amount, refunds excluded | Number | IDR |
 | channel | Order source | Category | web, app |
 ? Two analysts chart "revenue" and get different totals from the same file. Which piece of documentation would have prevented it?
+= A **data dictionary** (with a cleaning log) that defines each field, for example whether revenue is gross or net of refunds, tax and discounts, and which rows to include, so both analysts compute it the same way.
 ```python
 import pandas as pd
 
@@ -5099,6 +5230,7 @@ dictionary.to_csv("data_dictionary.csv", index=False)     # keep it next to the 
 | Conflict | What changed? | Medan orders dropped 30 percent in Q4 |
 | Resolution | What should we do? | Restore the Medan courier partner by January |
 ? What is the difference between a chart title that states a topic and one that states an insight?
+= A topic title only names the subject, such as "Monthly sales 2024"; an insight title states the takeaway, such as "Sales fell 15% after the price increase in May", so the reader knows what to see before studying the chart.
 ```python
 import matplotlib.pyplot as plt
 
@@ -5183,6 +5315,7 @@ plt.show()
 | Continuity | Smooth paths as one | Align and sort elements |
 | Connection | Linked objects as related | Line and slope charts |
 ? Which Gestalt principle explains why a shaded band behind March to May makes those months read as one period?
+= The principle of **enclosure** (common region): elements enclosed in the same area are perceived as a group.
 ```python
 import matplotlib.pyplot as plt
 
@@ -5215,6 +5348,7 @@ plt.show()
 | Enclosure | Marking a region or period |
 | Bold or added marks | Pointing at a key value or text |
 ? Why does a single colored bar among grey bars work better than giving every bar its own color?
+= Color is a preattentive attribute, so a single highlighted bar pops out instantly and directs attention to the point. When every bar has its own color nothing stands out, the reader must decode a legend and the chart becomes noisy.
 ```python
 import matplotlib.pyplot as plt
 
@@ -5249,6 +5383,7 @@ plt.show()
 | Consistency | One palette and number format across the report |
 | Accessibility | Font of 10 pt or larger, colorblind-safe palette |
 ? How does a left-aligned title help the viewer read a chart faster?
+= People in left-to-right languages scan from the top left in a Z or F pattern, so a left-aligned title is read first and sets up the message before the eye moves into the chart, with no hunting for a centered heading.
 ```python
 import matplotlib.pyplot as plt
 
@@ -5287,6 +5422,7 @@ plt.show()
 - Insight means a recommendation backed by evidence, not a pile of charts.
 - **Final project:** a complete data analysis for a business case, from question to recommendation.
 ? What makes a business question answerable with data?
+= It is specific, tied to a decision, and maps to data that exists or can be collected with a measurable outcome and timeframe, for example "Which product category had the largest drop in repeat purchases last quarter?" rather than a vague "How are we doing?"
 
 ##### Data Analysis Foundations {p1}
 > This module explains what data analysis is, what an analyst does, and the main types of analysis. It also introduces the data types and the first tools you will use. The sub-topics move from the role and the four analysis levels, to the types of data, to the tool stack from spreadsheets up to SQL and BI.
@@ -5317,6 +5453,7 @@ plt.show()
 | Finance | Detect unusual transactions |
 | Product | See which features customers actually use |
 ? Give an example from a shop where data could change a decision.
+= Sales data might show that a product sells out every Friday, so the shop increases Friday stock or reorders earlier; or it might show a slow item that should be discounted or dropped, changing purchasing decisions based on evidence instead of gut feel.
 ```sql
 -- A simple question that turns stored data into a decision: which products need restocking?
 SELECT product_id,
@@ -5345,6 +5482,7 @@ HAVING MAX(stock_on_hand) < SUM(quantity) / 2;   -- less than about two weeks of
 | Archive | Do we still need it handy? |
 | Destroy | Is it time to delete it securely? |
 ? Why is the destroy stage important for customer data?
+= Keeping personal data longer than needed increases the risk and impact of breaches and can break privacy laws and retention policies. Securely deleting it when it is no longer needed reduces liability and respects customers' rights.
 ```sql
 -- Archive and destroy stages expressed as scheduled housekeeping queries
 INSERT INTO orders_archive
@@ -5402,6 +5540,7 @@ DELETE FROM marketing_contacts WHERE consent_withdrawn = TRUE;                  
 | Correlation | Spot relationships between factors |
 | Big picture and detail | See the context and the specifics |
 ? A shop's sales fell. Ask "why" three times to move toward a root cause.
+= Why did sales fall? Fewer customers visited. Why fewer visitors? Online traffic dropped. Why did traffic drop? A promotion ended and the shop stopped posting on social media, suggesting a root cause to test and fix.
 ```text
 Five whys: "Online sales fell 15% in March"
 Why? Fewer orders were completed.
@@ -5421,6 +5560,7 @@ Root cause: missing test coverage for older devices, not "customers lost interes
 - Boolean flags (is_returning) are useful for segmentation.
 - Check the type of each column right after loading the data.
 ? Why is the average of postal codes meaningless even though they look like numbers?
+= Postal codes are labels (nominal categorical data), not quantities; the numbers have no meaningful order or distance, so averaging them yields a code that may not exist and says nothing about where customers are. Count or group by them instead.
 ```sql
 -- Confirm what a column actually holds before you aggregate it
 SELECT
@@ -5460,6 +5600,7 @@ FROM orders;
 | Visualize and share | Sheets charts | Looker Studio, Tableau, Power BI |
 | Predict | Orange | scikit-learn, cloud ML services |
 ? Which tool would you pick to share a weekly sales view with managers who do not write SQL?
+= A **BI dashboard tool** such as Looker Studio, Tableau or Power BI connected to the sales data, because managers can view and filter an automatically refreshed report without writing any SQL.
 ```sql
 -- Typical hand-off between tools: SQL (e.g. in BigQuery) prepares a small table,
 -- Looker Studio charts it, and the same table can be exported to Orange for modeling.
@@ -5518,6 +5659,7 @@ ORDER BY week;
 | Discovering connections | Do late deliveries reduce repeat orders? | Joins, comparison |
 | Finding patterns | When do orders peak? | Time series, aggregation |
 ? Which problem type is "Why did refunds suddenly jump last week?"
+= A **diagnostic** problem: it asks why something happened, looking for the cause of an unexpected change.
 ```sql
 -- "Spotting something unusual": days where refunds exceed twice the daily average
 WITH daily AS (
@@ -5545,6 +5687,7 @@ ORDER BY refund_date;
 | Is the app good? | Which checkout step had the highest drop-off rate last month on Android? |
 | Did the promo work? | Did 14-day conversion of promo visitors exceed non-promo visitors in October? |
 ? Rewrite "How can we sell more?" as a SMART question.
+= "Which two actions could increase online sales of our top product category by 10% in the next quarter, based on last year's customer purchase data?", which is specific, measurable, action-oriented, relevant and time-bound.
 ```sql
 -- SMART: "Which checkout step had the highest drop-off rate on Android in September 2024?"
 SELECT step_name,
@@ -5616,6 +5759,7 @@ WHERE order_date >= DATE '2024-07-01'
 - Check licensing and terms for external datasets.
 - Minimize personal data and mask or aggregate it when possible.
 ? Why should you record the extraction date of an exported file?
+= Exports are snapshots: data in the source keeps changing, so the extraction date tells you how current the data is, explains differences from later pulls and lets you reproduce or refresh the analysis.
 | Source | Strength | Caution |
 | --- | --- | --- |
 | Database | Fresh, queryable | Needs access, schema knowledge |
@@ -5639,6 +5783,7 @@ WHERE order_date >= DATE '2024-07-01'
 | Current | Covers the recent period | Years old |
 | Cited | Named source and date | No source given |
 ? A satisfaction survey was sent only to customers who ordered more than five times. What bias does it have?
+= **Sampling (selection) bias**: only loyal, frequent customers were surveyed, so the results overstate satisfaction and miss the views of occasional or lost customers.
 ```sql
 -- Check representativeness: compare the sample's mix with the full customer base
 SELECT 'all customers' AS dataset, city, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct
@@ -5666,6 +5811,7 @@ ORDER BY city, dataset;
 | Security | Only authorized people can access or change data |
 | Minimization | Keep only what is needed |
 ? Why is aggregated data by city usually safer to share than a customer-level export?
+= Aggregated totals contain no individual names, contacts or transactions, so they reveal much less about specific people and greatly reduce privacy risk if leaked, while still answering most business questions. Very small groups can still identify people, though, so suppress tiny counts.
 ```sql
 -- Share an aggregate and a masked view instead of raw personal data
 CREATE VIEW customer_summary AS
@@ -5699,6 +5845,7 @@ FROM customers;
 | Database | Operational data | Needs SQL and access rights |
 | Cloud warehouse (BigQuery) | Large analytical data | Query cost, permissions |
 ? Why does a date in `YYYYMMDD` format at the start of the date part make file lists sort correctly?
+= File names sort as text, character by character; putting the year first, then month, then day means alphabetical order is the same as chronological order, whereas formats like `DDMMYYYY` mix up months and years.
 ```text
 project_sales_analysis/
   01_raw/        orders_export_20241005.csv          (never edited)
@@ -5723,6 +5870,7 @@ project_sales_analysis/
 | order_items | order_id + product_id | order_id, product_id |
 | products | product_id | none |
 ? Why is the customer's city stored in the customers table rather than on every order?
+= Normalization: the city belongs to the customer, so storing it once avoids repeating it on every order, which wastes space and risks inconsistencies when the customer moves or one copy is misspelled. Orders link to it through the customer key.
 ```sql
 -- Link three tables through their keys to get revenue per city and product category
 SELECT c.city,
@@ -5797,6 +5945,7 @@ ORDER BY o.order_date;
 - Cleaning decisions affect results, so state them in the report.
 - Re-check after cleaning: row counts and totals should reconcile with the source.
 ? Why not simply delete all rows with missing values?
+= Deleting can throw away a large part of the data and bias the result if values are not missing at random, for example if a group of customers often skips a field. Investigate why data is missing first, then decide whether to delete, impute, or flag the values.
 ```sql
 SELECT
   customer_id,
@@ -5825,6 +5974,7 @@ WHERE amount IS NULL OR amount >= 0;      -- drop impossible negatives
 | Numbers stored as text | `=VALUE(A2)` |
 | Invalid entries | Data validation, conditional formatting |
 ? Why is a helper column with `=PROPER(TRIM(B2))` better than retyping city names by hand?
+= The formula applies the same rule to every row, fast and consistently, and is easy to document and repeat on new data. Retyping is slow, error-prone, and impossible to audit or reproduce.
 ```text
 Cleaning steps on a copy of sheet "orders_raw":
 1. Data > Data cleanup > Remove duplicates (data has header row)
@@ -6011,6 +6161,7 @@ ORDER BY repeat_rate_pct;          -- size and rate side by side
 - Separate fact (what the data shows) from interpretation (why you think so).
 - End with a clear next step and an owner.
 ? Rewrite the title "Revenue by channel" as an insight title.
+= For example, "Paid search brings 45% of revenue, more than any other channel", which states the takeaway instead of only naming what the chart shows.
 | Weak | Strong |
 | --- | --- |
 | "Revenue by channel" | "Paid ads brought the most revenue but the lowest repeat rate" |
@@ -6057,6 +6208,7 @@ File -> Data Sampler (70% train / 30% test)
 - Explore the data first in Orange with the Data Table, Feature Statistics, Distributions and Scatter Plot widgets to spot missing values, skew and relationships.
 - For regression, connect learners such as Linear Regression or Random Forest to Test and Score, which reports MAE, MSE, RMSE and R squared, and use the Predictions widget to compare predicted and actual values.
 ? Why can a model scoring 99% on its training data still fail on new customers?
+= It may have **overfit**, memorizing training records including noise instead of general patterns. Training accuracy says nothing about new data; evaluate on a held-out test set or with cross-validation to estimate real performance.
 ```text
 Orange widget chain
 File (customers.csv, target = churned)
@@ -6144,6 +6296,7 @@ Limitations & next steps
 | Data from another file | `IMPORTRANGE` |
 | Interactive summary | Pivot table |
 ? How would you write a `QUERY` that returns total revenue per city for paid orders, largest first?
+= With orders in `A:D` where B is city, C is status and D is revenue: `=QUERY(A1:D, "select B, sum(D) where C = 'paid' group by B order by sum(D) desc", 1)`.
 ```text
 Sheet "orders": A order_id | B city | C status | D order_date | E amount
 

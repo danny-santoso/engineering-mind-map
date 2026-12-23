@@ -84,6 +84,7 @@ Topics live in `content/*.md`. Files are read in name order and form one tree, s
 - **Missing values**: drop, fill or flag, and say which you chose   ← key idea
 - Inline `code` and **bold** are supported
 ? Why can filling with the mean distort a distribution?            ← self-check question
+= It pulls values toward the centre, shrinking the spread.          ← its answer, hidden until revealed
 ~ Exploratory Data Analysis; #course-data-analysis-fundamentals    ← related topics, by title or #id
 ```python
 # A code block, copied verbatim. One per language: several become tabs.
@@ -94,7 +95,8 @@ Rules the parser enforces (errors show in the dev overlay and fail the build, wi
 
 - Every heading needs a summary (`> `) line.
 - Headings can't skip a level, and only one `#` root is allowed.
-- Lines must start with `> `, `- `, `? `, `~ `, `|`, a heading, or be inside a code block.
+- Lines must start with `> `, `- `, `? `, `= `, `~ `, `|`, a heading, or be inside a code block.
+- An answer (`= `) must come right after its question (`? `); each question has at most one.
 - One code block per language per topic. A shared mobile course gives the same example in Swift, Kotlin and Dart, and the panel shows them as tabs.
 - One table per topic, every row with the same number of cells. Use `\|` for a literal pipe inside a cell. Use tables, not code blocks, for anything tabular.
 - Related topics must exist. Refer to them by exact title, or by `#id` when a title appears more than once.

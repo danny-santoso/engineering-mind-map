@@ -27,6 +27,7 @@
 - Every practice exists to shorten a feedback loop or to remove a manual, error-prone step.
 - Start small, measure the result, and improve continuously.
 ? Why is buying a CI tool not the same as adopting DevOps?
+= DevOps is mainly a change in culture and ways of working: shared ownership between development and operations, small batches, fast feedback and continuous improvement. A CI tool only automates steps; without changing team structure, collaboration and practices, the old handoffs and bottlenecks remain.
 
 ##### DevOps Overview {p1}
 > DevOps joins development and operations so the same team builds, ships and runs the software. It emerged to remove the wall between teams who want change and teams who want stability. This module explains the problem DevOps solves, what the lifecycle looks like, and how neighbouring terms such as SRE and DevSecOps relate to it.
@@ -116,6 +117,7 @@ Plan -> Code -> Build -> Test -> Release -> Deploy -> Operate -> Monitor
 - Feature flags let unfinished code ship safely, turned off.
 - Measure lead time to see where work waits.
 ? Why does limiting work in progress make delivery faster?
+= Less work in progress means less context switching and less waiting in queues, so each item finishes sooner (Little's law: cycle time grows with WIP). Finishing small batches quickly also exposes bottlenecks and gets feedback earlier.
 
 ###### The Second and Third Ways: Feedback and Continual Learning {p1}
 > The Second Way amplifies feedback: the earlier a problem is found, the cheaper it is to fix, so you add automated tests, code review, and production monitoring to learn within minutes. The Third Way builds a culture of experimentation and learning, where failures are treated as information about the system and not as a person's fault. A blameless post-mortem asks what conditions allowed the failure and what will prevent it, and produces concrete action items. Teams that practice recovering from failure, for example with game days, recover faster in real incidents.
@@ -149,6 +151,7 @@ Plan -> Code -> Build -> Test -> Release -> Deploy -> Operate -> Monitor
 | Measurement | Dashboards and DORA metrics | Decisions by opinion |
 | Sharing | Docs, demos, inner source | Knowledge in one person |
 ? Which DORA metric measures stability and which measure speed?
+= Change failure rate and time to restore service measure stability, while deployment frequency and lead time for changes measure speed (throughput).
 
 ###### Culture, Lean and Sharing {p1}
 > Culture, Lean and Sharing are the human side of CALMS. Culture means trust and shared responsibility, where people speak up about problems without fear. Lean thinking removes waste, such as waiting, rework, handoffs and unused features, so value flows to users faster. Sharing spreads knowledge through documentation, demos, pairing, runbooks and shared tools, so no single person is a bottleneck. Leaders shape culture most by how they react to failure.
@@ -291,6 +294,7 @@ jobs:
 - Drift happens when someone changes things by hand in the console.
 - Start small: containerise one service and codify one environment.
 ? What problem does immutable infrastructure avoid compared with patching servers by hand?
+= Servers patched by hand drift apart over time (configuration drift), becoming unique "snowflakes" that are hard to reproduce, debug or recover. Immutable infrastructure replaces servers with fresh ones built from a versioned image, so every environment is identical and rollback is just redeploying the previous image.
 ```dockerfile
 FROM node:20-slim
 WORKDIR /app
@@ -360,6 +364,7 @@ groups:
 | Separate operations group | Teams run what they build |
 | Manual, infrequent deployments | Automated, many deployments a day |
 ? Why did Amazon change its team structure at the same time as its architecture?
+= Because of Conway's law: systems mirror the communication structure of the organisation. Splitting the monolith into services only lets teams move independently if each small team owns its service end to end, so architecture and team boundaries had to change together.
 ```text
 Early 2000s   monolith, coordinated releases, long lead times
 ~2002         rule: teams talk only through service interfaces (APIs)
@@ -383,6 +388,7 @@ mid 2000s     services owned by small teams, "you build it, you run it"
 | Automation | One pipeline template reused by all teams |
 | Small batches | Merge and deploy small changes daily |
 ? Which Amazon practice would you apply first in a team of ten developers, and why?
+= A reasonable first step is small, frequent, automated deployments with a reliable pipeline, because it reduces the risk of each change and builds the safety net everything else needs. Splitting into many independent teams and services rarely pays off at ten developers; clear ownership of components is a lighter version of the same idea.
 ```text
 Apply the lessons at your own scale (example plan for one team)
 1. Name an owner and an on-call rotation for each service
@@ -434,6 +440,7 @@ time to restore        1 day             1 hour
 - Cloud networks (VPCs) reuse the same concepts, only virtualised and configured through APIs.
 - **Final project:** designing and configuring a network on AWS.
 ? What is the difference between an IP address and a MAC address?
+= An IP address is a logical layer 3 address assigned by the network, used to route packets between networks, and it can change. A MAC address is a layer 2 hardware address burned into the network interface, used to deliver frames within the local network segment.
 
 ##### Computer Network Fundamentals {p1}
 > A computer network connects devices to share data and resources. Networks are classified by scope, arranged in topologies, and built from a small set of devices. Understanding these building blocks and the three performance measures (bandwidth, latency, throughput) gives you the vocabulary for everything that follows.
@@ -464,6 +471,7 @@ time to restore        1 day             1 hour
 | Ring | Low to medium | Medium | Legacy token ring, metro fibre |
 | Mesh | High | High | Backbones, Wi-Fi mesh |
 ? Why is a star topology more resilient to a single cable failure than a bus?
+= In a star each device has its own cable to a central switch, so a broken cable disconnects only that device. In a bus all devices share one backbone cable, so a break or fault on it can take down communication for the whole network.
 ```text
 Star:                   Full mesh (4 nodes, 6 links):
 
@@ -510,6 +518,7 @@ arp -a                   # same idea on macOS and Windows
 | 1991 | The World Wide Web becomes public |
 | 1995 | Commercial backbones replace the government-funded NSFNET |
 ? Why is the World Wide Web not the same thing as the Internet?
+= The Internet is the global network of interconnected networks that carries data using TCP/IP. The Web is one application running on top of it: documents and resources linked by URLs and transferred over HTTP, alongside other services like email, DNS and file transfer.
 ```text
 Circuit switching (phone):   A ========= reserved path ========= B
 
@@ -577,6 +586,7 @@ iperf3 -c 203.0.113.10         # on the client: measures throughput
 | 4 | Transport | Segment or datagram | Port | Firewall (stateful) |
 | 5 to 7 | Session, presentation, application | Data | Names, URLs | Proxy, load balancer |
 ? At which layer does a switch make its forwarding decision, and on what field?
+= At the data link layer (layer 2), using the destination MAC address in the Ethernet frame, which it looks up in its MAC address table to pick the outgoing port.
 
 ###### Encapsulation and Data Units {p1}
 > When a browser sends an HTTP request, the application hands bytes to TCP, which cuts them into segments and adds a header with ports and sequence numbers. IP wraps each segment in a packet with source and destination IP addresses. Ethernet wraps the packet in a frame with source and destination MAC addresses and a trailer checksum. At each router the frame is stripped and rebuilt for the next link, while the IP packet stays the same apart from a decremented TTL. The receiver peels the layers off in reverse order.
@@ -670,6 +680,7 @@ print(ipaddress.ip_address("192.168.10.5") in net)    # True
 print(ipaddress.ip_address("192.168.10.70") in net)   # False
 ```
 ? A host is 10.0.0.200/25 and wants to reach 10.0.0.20. Is that on the same subnet?
+= No. A /25 splits 10.0.0.0/24 into 10.0.0.0–127 and 10.0.0.128–255, so 10.0.0.200 is in the .128 subnet and 10.0.0.20 is in the .0 subnet; the traffic must go through a router.
 
 ###### Subnetting a Network {p1}
 > Subnetting means borrowing host bits to make more, smaller networks. To split `192.168.10.0/24` into four equal subnets, borrow 2 bits to get four `/26` networks of 64 addresses each. Use variable-length subnet masks (VLSM) when needs differ, giving a large prefix to a small point-to-point link and a small prefix to a big user network. Always allocate the largest subnets first so blocks stay aligned.
@@ -736,6 +747,7 @@ dig +trace www.example.com
 cat /etc/resolv.conf       # which recursive resolver this host uses
 ```
 ? Why do root servers not need to know the address of www.example.com?
+= DNS is hierarchical and delegated. A root server only knows where the top-level domain servers are, so it refers the resolver to the `.com` servers, which point to `example.com`'s authoritative servers, which hold the actual record.
 
 ###### DNS Record Types and TTL {p1}
 > A zone is a list of records and each record type has a job. **A** and **AAAA** map a name to IPv4 and IPv6 addresses, **CNAME** makes one name an alias of another, **MX** names mail servers with a priority, **NS** delegates a zone to name servers, and **TXT** carries free text used for SPF, DKIM and domain verification. The **TTL** says how many seconds a resolver may cache the answer. Long TTLs reduce load but delay changes, so lower the TTL a day before a migration and raise it afterwards.
@@ -836,6 +848,7 @@ ssh -i ~/.ssh/id_ed25519 alice@203.0.113.10        # encrypted remote shell
 ssh -L 5432:db.internal:5432 alice@bastion.example.com   # tunnel to a private DB
 ```
 ? What does the client verify in a server certificate during the TLS handshake?
+= That the certificate chains to a trusted certificate authority, that it covers the hostname being visited (subject alternative name), that it is within its validity dates and not revoked, and that the server proves it holds the matching private key during the handshake.
 
 ##### Networking Services on AWS {p1}
 > AWS provides virtual networking that mirrors a physical network: a VPC with subnets, route tables, gateways and security groups. The concepts are the same as in the rest of the course, but they are created with API calls. A well-designed VPC separates public and private tiers, spans multiple Availability Zones and puts a load balancer in front of the application.
@@ -881,6 +894,7 @@ aws ec2 associate-route-table --route-table-id "$RT" --subnet-id "$SUBNET"   # n
 - Check reachability layer by layer: instance running, route table, security group, service listening.
 - Stop or terminate unused instances so they do not keep costing money.
 ? Nginx answers on the instance itself but not from your laptop. What two AWS settings do you check first?
+= The security group's inbound rules (allow TCP 80 from your IP or `0.0.0.0/0`) and the network path: that the instance is in a public subnet whose route table sends `0.0.0.0/0` to an internet gateway, with a public or Elastic IP. Network ACLs are the next thing to check.
 ```bash
 aws ec2 run-instances --image-id ami-0abc1234 --instance-type t3.micro \
   --subnet-id subnet-0a --security-group-ids sg-0web --key-name my-key \
@@ -988,6 +1002,7 @@ aws route53 change-resource-record-sets --hosted-zone-id Z0123456789 --change-ba
 | Encrypted disks | EBS encryption with KMS |
 | Encrypted objects | S3 default encryption (SSE-S3 or SSE-KMS) |
 ? Why must the DNS record point at the instance before Certbot can issue a certificate?
+= Certbot's HTTP challenge proves you control the domain: the certificate authority looks up the domain's DNS record and fetches a token from that address. If DNS does not resolve to your instance, the check reaches the wrong server or none and validation fails.
 ```bash
 sudo apt-get install -y certbot python3-certbot-nginx
 sudo certbot --nginx -d app.example.com --redirect   # obtain the certificate, edit nginx, force HTTPS
@@ -1004,6 +1019,7 @@ curl -I https://app.example.com                       # expect a 200 response ov
 - Containers are processes isolated with namespaces and limited with cgroups.
 - **Projects:** a shell-script project and a final project administering a Linux system.
 ? What do namespaces and cgroups each provide for a container?
+= Namespaces provide isolation of what a process can see, such as its own process IDs, network stack, mounts, hostname and users. Cgroups limit and account for what it can use, such as CPU, memory and I/O.
 
 ##### Introduction to Linux {p2}
 > Linux is a Unix-like kernel; distributions (Ubuntu, Debian, Fedora, Alpine) bundle it with tools and package managers. The kernel sits between hardware and programs, and everything else is user space. Knowing this split, how distributions differ and how software is installed lets you work on any Linux system.
@@ -1153,6 +1169,7 @@ sed 's/foo/bar/g' config.txt                  # preview replacement
 awk -F: '$3 >= 1000 {print $1}' /etc/passwd   # normal users
 ```
 ? Why must you sort before uniq -c?
+= `uniq` only collapses adjacent duplicate lines, so identical lines scattered through the input would be counted separately. Sorting first brings duplicates together so `uniq -c` gives one accurate count per value.
 
 ###### Environment Variables and Shell Configuration {p2}
 > Environment variables are key-value strings inherited by child processes. `PATH` lists directories searched for commands, `HOME` is your home directory and `EDITOR` picks your editor. A variable set with `VAR=value` is local to the shell; `export VAR=value` also passes it to programs you start. Startup files control what is loaded: login shells read `~/.profile` or `~/.bash_profile`, interactive bash reads `~/.bashrc`. Never put secrets in shared files or on command lines that other users can see with `ps`.
@@ -1214,6 +1231,7 @@ du -sh /var/* 2>/dev/null | sort -h | tail -5
 | Rename or move | `mv old.txt new.txt` |
 | Delete a directory tree | `rm -r dir` |
 ? Why is `rm -rf "$dir/"` dangerous in a script, and how does `"${dir:?}"` help?
+= If `dir` is empty or unset, `"$dir/"` expands to `/`, so the command tries to delete the whole filesystem. `"${dir:?}"` makes the shell abort with an error when the variable is empty or unset, so `rm` never runs.
 ```bash
 mkdir -p ~/project/{src,docs,tmp}
 touch ~/project/src/app.sh
@@ -1246,6 +1264,7 @@ chmod 600 ~/.ssh/id_ed25519  # ssh refuses keys that are too open
 id                           # uid=1000(alice) gid=1000(alice) groups=...,27(sudo)
 ```
 ? What permission does a directory need so you can cd into it and read a file inside?
+= The directory needs execute (`x`) permission to enter it and access entries by name, and the file needs read (`r`) permission. Read on the directory is only needed to list its contents.
 
 ###### Links and Inodes {p2}
 > A file's data and metadata live in an **inode**; a directory entry is just a name that points to an inode number. A **hard link** is another name for the same inode, so deleting one name leaves the data until the last link is gone. A **symbolic link** is a small file containing a path; it can cross filesystems and point to directories, but it breaks if the target moves. Hard links cannot cross filesystems and are not allowed for directories.
@@ -1417,6 +1436,7 @@ tar -czf "/var/backups/conf.$stamp.tar.gz" -C "$tmp" .
 echo "done"
 ```
 ? What does set -o pipefail change about the exit status of a pipeline?
+= Normally a pipeline's exit status is that of the last command, so a failure earlier in the pipe is hidden. With `pipefail` the status is that of the last command that failed (non-zero), so `set -e` and checks notice failures anywhere in the pipeline.
 
 ##### Linux Services with systemd {p2}
 > A service is a long-running background process. systemd is the init system on most distributions: it starts, supervises and orders services using unit files, and it also handles timers, mounts, sockets and logging. Learning to control services, write unit files and read the journal covers most day-to-day server operations.
@@ -1686,6 +1706,7 @@ mkdir -p /tmp/restore && tar -xzf /var/backups/conf.2026-01-01.tar.gz -C /tmp/re
 sudo apt update && sudo apt -y upgrade
 ```
 ? What do RPO and RTO mean when planning backups?
+= **RPO** (recovery point objective) is how much data loss is acceptable, measured in time since the last good backup, which sets backup frequency. **RTO** (recovery time objective) is how long the restore may take before service is back, which sets the restore method and tooling.
 
 ##### Virtual Machines and Linux Containers {p2}
 > VMs virtualise hardware with their own kernel; containers share the host kernel and isolate processes with namespaces and cgroups. Both let you run isolated workloads on one machine, with different trade-offs in start time, density and isolation strength. Docker and Kubernetes are built on the primitives covered here.
@@ -1748,6 +1769,7 @@ sudo ip netns add test && sudo ip netns exec test ip link  # empty network world
 ls -l /proc/self/ns
 ```
 ? What does the PID namespace change about what a process can see?
+= A process in a new PID namespace sees only the processes in that namespace, and the first one gets PID 1. It cannot see or signal processes on the host, while the host still sees them under different PIDs.
 
 ###### cgroups: Limiting Resources {p2}
 > **Control groups** limit and account for the CPU, memory, disk I/O and process count of a group of processes. Cgroup v2 provides one unified tree under `/sys/fs/cgroup` where controllers such as `memory.max`, `cpu.max` and `pids.max` are files you write to. If a group exceeds its memory limit the kernel's OOM killer terminates a process inside that group instead of harming the whole host. systemd places every service in its own cgroup, so `MemoryMax=` and `CPUQuota=` in a unit are the easiest way to use them. Docker's `--memory` and `--cpus` flags set the same files.
@@ -1802,6 +1824,7 @@ sudo unshare --pid --fork --mount --uts --net --mount-proc=/tmp/rootfs/proc \
 - `docker stop` sends SIGTERM, then SIGKILL after a grace period.
 - `docker system df` and `docker system prune` show and reclaim disk space.
 ? Why should you change the website by updating the mounted files or the image rather than editing inside the container?
+= Containers are disposable: changes made inside one are lost when it is replaced or recreated and are not tracked or reproducible. Putting content in a mounted volume or building it into a new image keeps it versioned, repeatable and consistent across environments.
 ```bash
 sudo apt install -y docker.io && sudo systemctl enable --now docker
 docker run --rm hello-world                       # verify the installation
@@ -1825,6 +1848,7 @@ docker stop web && docker rm web
 - Operations close the loop: monitoring and alerts tell you whether a release is healthy.
 - **Projects:** a first CI project and a final end-to-end CI/CD pipeline.
 ? What is the difference between continuous delivery and continuous deployment?
+= With continuous delivery every change that passes the pipeline is ready to release, but deploying to production is a manual decision. With continuous deployment every passing change is deployed to production automatically without human approval.
 
 ##### CI/CD Concepts {p2}
 > CI/CD automates the path from commit to production. It reduces integration pain and release risk by making releases small, frequent and boring. Before touching any tool you need the vocabulary: what continuous integration, delivery and deployment each promise, which stages a pipeline contains and which practices (trunk-based development, small changes, feature flags) make it work.
@@ -1850,6 +1874,7 @@ docker stop web && docker rm web
 | Continuous Delivery | Yes | Manual approval, any time |
 | Continuous Deployment | Yes | Automatic after green pipeline |
 ? A regulated bank wants every build to be releasable but needs sign-off. Which practice fits?
+= Continuous delivery: the pipeline keeps every build tested and releasable, and a manual approval gate before production provides the required sign-off. Continuous deployment would skip that human approval.
 ```text
 developer -> push -> [ CI: build + unit tests + lint ]
                           |
@@ -2036,6 +2061,7 @@ jobs:
 | Trigger | Webhook or polling | Repository events |
 | Extensions | Plugins | Actions from the marketplace |
 ? What has to be configured on both GitHub and Jenkins for a push to start a build automatically?
+= On GitHub, a webhook pointing at the Jenkins URL (for example `/github-webhook/`) for push events; on Jenkins, a job linked to the repository with the GitHub hook trigger enabled and credentials if the repo is private. Jenkins must also be reachable from GitHub.
 ```groovy
 pipeline {
   agent { docker { image 'node:20-alpine' } }
@@ -2230,6 +2256,7 @@ deploy-production:
     - run: echo "deploying ${{ github.sha }}"
 ```
 ? Why is an OIDC role safer than storing cloud access keys as repository secrets?
+= With OIDC the pipeline exchanges a short-lived signed identity token for temporary credentials scoped to a specific repo, branch or environment, so there are no long-lived keys to leak or rotate. Stored access keys stay valid until rotated and work from anywhere if stolen.
 
 ###### Deployment Strategies: Rolling, Blue-Green and Canary {p2}
 > How you replace the old version determines risk and downtime. A **rolling** update replaces instances a few at a time, which needs no extra capacity but mixes versions during the rollout. **Blue-green** keeps two full environments: you deploy to the idle one, test it and switch traffic over, so rollback is flipping back. A **canary** sends a small share of traffic (for example 5 percent) to the new version, watches error rate and latency, and increases the share only while metrics stay healthy. **Feature flags** separate deploying code from releasing a feature, so you can ship dark and enable it gradually.
@@ -2502,6 +2529,7 @@ export function handle(req, res, next) {
 | Application | Requests, errors, latency | Prometheus client, APM, CloudWatch |
 | CI/CD | Build time, queue length, failures | Jenkins Prometheus plugin, Grafana |
 ? A dashboard shows healthy CPU and memory but users report timeouts. Which layer do you check next?
+= Check the application and network layers: application metrics such as latency, error rates and slow downstream calls or database queries, plus network issues like DNS, load balancer health or connection limits. Healthy host resources do not mean requests are being served quickly.
 ```yaml
 # prometheus.yml: scrape Jenkins and a host, then chart both in Grafana
 global:
@@ -2625,6 +2653,7 @@ secret-scan:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 ? A key was committed and then deleted in the next commit. Is it safe? What must you do?
+= No. The key remains in Git history and in any clone or fork, so assume it is compromised. Revoke and rotate it immediately, check logs for misuse, then optionally purge it from history and add secret scanning to prevent a repeat.
 
 ###### Container, IaC and Supply Chain Security {p2}
 > Containers and infrastructure code need scanning too. A **container scanner** such as Trivy inspects an image's OS packages and libraries for CVEs, and good Dockerfiles reduce the attack surface: minimal base images, a non-root user and no build tools in the final stage. **Infrastructure-as-code scanners** (Trivy config, Checkov, tfsec) flag risky settings like public storage or open security groups before they are applied. **Supply chain** security covers trusting what you build from: pin dependency and action versions, generate an SBOM, sign images (for example with cosign) and verify signatures before deploy. Finally protect the pipeline itself with least-privilege tokens and review of workflow changes.
@@ -2664,6 +2693,7 @@ image-scan:
 - Every network hop adds latency and a failure mode, so timeouts, retries, idempotency and observability are design inputs, not afterthoughts.
 - **Projects:** containerising and registering services, deploying them to Kubernetes, and a final microservices system.
 ? What new failure modes appear when one monolith call becomes a network call?
+= Calls can now fail partially, time out or be slow due to latency; the remote service may be down; retries can cause duplicate effects; and data across services can become inconsistent without a single transaction. You need timeouts, retries with idempotency, circuit breakers and tracing.
 
 ##### Microservices Fundamentals {p3}
 > Microservices decompose an application by business capability, each service owning its data and deployable on its own. The gain is independent delivery and scaling; the price is a distributed system with all its failure modes. This module covers when to split, how to find service boundaries, how services talk and how to keep data consistent without a shared database.
@@ -2698,6 +2728,7 @@ orders-service --event: OrderPlaced--> message broker --> notification-service
 | Best for | Small teams, early products | Many teams, large, varied load |
 
 ? Which team or load signal would justify extracting the first service?
+= Teams blocking each other on one codebase and release schedule, or one part of the system with very different load or scaling needs from the rest. Extract the service along a clear business boundary where independent deployment or scaling solves that real pain.
 
 ###### Service Boundaries and Bounded Contexts {p3}
 > Good service boundaries follow business capabilities, not technical layers. Domain-driven design calls the region where a model has one consistent meaning a bounded context: "Customer" in billing differs from "Customer" in support. One service per bounded context keeps each model small and teams independent. Splitting by layer (a "database service", a "UI service") produces chatty, tightly coupled services that must change together.
@@ -3057,6 +3088,7 @@ loop forever:
 | Cloud Run / Fargate | No cluster to run | Less control, platform lock-in |
 
 ? Why is a stable service name needed when pods get new IP addresses on every restart?
+= Clients need a fixed address to reach a set of pods whose IPs change whenever they restart or scale. A Service gives a stable DNS name and virtual IP that tracks healthy pods through labels and load-balances across them.
 
 ###### Blue/Green Deployments on Amazon ECS {p3}
 > Amazon ECS is AWS's own container orchestrator. A **task definition** describes the containers (image, CPU, memory, ports, environment), a **service** keeps the desired number of tasks running behind a load balancer, and a **cluster** supplies capacity from EC2 instances or serverless Fargate. A blue/green deployment runs the new version (green) beside the current one (blue) and switches traffic only when green is healthy. On ECS this is done by CodeDeploy with an Application Load Balancer that has two target groups: CodeDeploy starts green tasks in the second target group, optionally sends test traffic to them, then moves the production listener and keeps blue running for a fast rollback. In a full pipeline CodeBuild builds the image and pushes it to a private ECR repository, and CodeDeploy rolls it out using an `appspec.yaml`.
@@ -3073,6 +3105,7 @@ loop forever:
 | Service | Deployment plus Service |
 | Cluster | Cluster |
 ? During an ECS blue/green deployment, what does rollback actually change?
+= It only switches the load balancer listener back to the blue target group, so traffic returns to the original tasks, which were kept running during the waiting period. Nothing is rebuilt or redeployed, which makes rollback fast.
 ```yaml
 # appspec.yaml used by CodeDeploy for an ECS blue/green deployment
 version: 0.0
@@ -3145,6 +3178,7 @@ spec:
 | kubelet | Every node | Runs Pods and reports their status |
 | kube-proxy | Every node | Service networking rules |
 ? Which component decides where a new Pod runs, and which one actually starts it?
+= The **kube-scheduler** in the control plane picks the node for a new Pod. The **kubelet** on that node then starts its containers through the container runtime.
 ```bash
 minikube start                                  # single-node local cluster
 kubectl cluster-info                            # API server address
@@ -3666,6 +3700,7 @@ def handle(ch, method, props, body):
 - Everything is reachable through the console, the `gcloud` CLI, client libraries and the same REST APIs.
 - The business case rests on agility, data and AI, open standards and sustainability.
 ? What is a Google Cloud project and why is it the main unit of isolation?
+= A project is the container that owns resources, enabled APIs, IAM policies, quotas and billing linkage, and every resource belongs to exactly one. Permissions, billing and limits are scoped per project, so separating workloads into projects keeps their access, costs and blast radius apart.
 
 ##### Cloud Computing Concepts {p1}
 > Cloud computing provides shared, elastic resources on demand. Google Cloud delivers it through a global network. This module defines the essential traits of cloud, the service models that decide how much you manage, how Google Cloud is physically organized into regions and zones, and the deployment models. It also introduces the resource hierarchy and the `gcloud` tool you will use throughout.
@@ -3702,6 +3737,7 @@ gcloud compute regions list --format="value(name)" | head
 | Rapid elasticity | Capacity follows load |
 | Measured service | Bill matches usage |
 ? Which trait lets a shop handle a flash sale without buying servers months earlier?
+= **Rapid elasticity**, together with on-demand self-service: capacity can be added within minutes when demand spikes and released afterwards, paying only for what was used.
 ```bash
 # Self-service: a VM in one command, billed only while it exists
 gcloud compute instances create demo-vm --zone=asia-southeast2-a
@@ -3725,6 +3761,7 @@ gcloud compute instances delete demo-vm --zone=asia-southeast2-a --quiet
 | Serverless | Code or container | Cloud Run, Cloud Functions |
 | SaaS | Usage | Google Workspace |
 ? Which model lets you run a web app that scales to zero when nobody uses it?
+= Serverless, such as Cloud Run (or Cloud Functions): it scales instances automatically with requests and down to zero when idle, so you pay nearly nothing when no one uses it.
 ```text
 More control  <-----------------------------> Less operations
 Compute Engine | GKE | App Engine | Cloud Run | Cloud Functions
@@ -3746,6 +3783,7 @@ Compute Engine | GKE | App Engine | Cloud Run | Cloud Functions
 | Risk | Wrong forecast is costly | Spend must be monitored |
 | Accounting | Depreciated asset | Operating cost |
 ? Why does OpEx suit a new business with uncertain demand?
+= OpEx means paying for what you use as you go instead of a large upfront purchase, so a new business does not tie up capital in servers sized for a guess. Costs grow with demand, and capacity can be reduced if the business changes direction.
 ```text
 Pricing Calculator estimate: pizza ordering site (asia-southeast2, per month)
 
@@ -3772,6 +3810,7 @@ Compare the estimate with the first real invoice and adjust
 | Regional | Subnet, static IP, regional disk |
 | Global | VPC network, firewall rules, images |
 ? A VM lives in asia-southeast2-a. If that zone fails, which design keeps the app running?
+= Run instances in at least two zones of the region, for example a regional managed instance group behind a load balancer, with data in regional storage or a regional database. A zonal outage then only removes part of the capacity.
 ```bash
 # List zones in a region
 gcloud compute zones list --filter="region:asia-southeast2" \
@@ -3798,6 +3837,7 @@ gcloud config set compute/zone asia-southeast2-a
 | Project | Resources, APIs, billing, isolation |
 | Resource | VM, bucket, database |
 ? Why is it safer to run production and development in separate projects?
+= Separate projects give separate IAM policies, quotas, billing and networks, so a developer or a test script with dev permissions cannot accidentally change or delete production resources. Mistakes and security incidents stay contained to one environment.
 ```bash
 gcloud projects create story-app-dev --folder=123456789012
 gcloud config set project story-app-dev
@@ -3847,6 +3887,7 @@ gcloud compute firewall-rules create allow-http \
 | Memory optimized | M3 | In-memory databases |
 | Accelerator optimized | A3, G2 | ML, graphics |
 ? What do you still pay for after stopping a VM?
+= Attached persistent disks, static external IP addresses reserved for it, and snapshots or images keep costing money. You stop paying for vCPU and memory, though Local SSD and some other attachments have their own rules.
 ```bash
 gcloud compute instances create web-1 --zone=asia-southeast2-a \
   --machine-type=e2-medium \
@@ -3873,6 +3914,7 @@ gcloud compute ssh web-1 --zone=asia-southeast2-a --tunnel-through-iap
 | Kubernetes without node management | GKE Autopilot |
 | Code reacting to events | Cloud Functions |
 ? Why might a team pick Cloud Run over GKE for a small REST API?
+= Cloud Run needs no cluster to create, upgrade or size: you deploy a container and get HTTPS, autoscaling (including to zero) and per-request billing. GKE adds Kubernetes control and flexibility a small API rarely needs, at the cost of more operations and idle spend.
 ```bash
 gcloud artifacts repositories create apps --repository-format=docker \
   --location=asia-southeast2
@@ -3901,6 +3943,7 @@ gcloud container clusters create-auto demo --region=asia-southeast2
 | Default ingress | Deny |
 | Default egress | Allow |
 ? Why are service accounts a safer firewall target than network tags?
+= Network tags can be added to or removed from a VM by anyone with permission to edit the instance, so someone could make a VM match a permissive rule. Service-account targets require permission to attach that service account, which IAM controls more tightly.
 ```bash
 gcloud compute networks create story-vpc --subnet-mode=custom
 gcloud compute networks subnets create web-subnet \
@@ -3925,6 +3968,7 @@ gcloud compute firewall-rules create allow-https \
 | External network | 4 | Regional TCP/UDP |
 | Internal network | 4 | Inside a VPC |
 ? Which feature gives one IP address that serves users worldwide?
+= The global external Application Load Balancer, which offers a single anycast IP that routes each user to the nearest healthy backend in any region.
 ```bash
 gcloud compute health-checks create http web-hc --port=80
 gcloud compute backend-services create web-backend \
@@ -3941,6 +3985,7 @@ gcloud compute url-maps create web-map --default-service=web-backend
 - Uptime checks test HTTP, HTTPS or TCP endpoints from around the world.
 - Dashboards can be shared so the whole team watches the same view.
 ? Why does a VM need the Ops Agent to report memory usage?
+= Memory usage is visible only inside the guest operating system; the hypervisor sees memory allocated to the VM, not how the OS uses it. The Ops Agent runs in the guest and sends memory, disk and process metrics and logs to Cloud Monitoring and Logging.
 ```bash
 # install the Ops Agent on a VM
 gcloud compute ssh web-1 --zone=asia-southeast2-a --command \
@@ -3989,6 +4034,7 @@ gcloud storage cp report.pdf gs://my-demo-bucket-12345/
 | Unstructured | Photos, videos, backups | Cloud Storage |
 | Analytical | Sales history for reports | BigQuery |
 ? Where would you store pizza photos, and where the orders that reference them?
+= Store the photos in Cloud Storage as objects, and the orders in a database such as Cloud SQL (or Firestore), with each order holding the photo's object path or URL rather than the image itself.
 ```json
 {
   "structured":      {"order_id": 1042, "customer_id": 77, "total": 125000, "status": "paid"},
@@ -4014,6 +4060,7 @@ gcloud storage cp report.pdf gs://my-demo-bucket-12345/
 | Coldline | 90 days | About quarterly |
 | Archive | 365 days | Yearly or less |
 ? Why is it wasteful to put short-lived temporary files in Archive class?
+= Archive class has the cheapest storage price but high retrieval costs and a 365-day minimum storage duration, so deleting a file early still bills the full minimum. Short-lived files belong in Standard class.
 ```bash
 gcloud storage buckets create gs://my-demo-bucket-12345 \
   --location=asia-southeast2 --uniform-bucket-level-access
@@ -4041,6 +4088,7 @@ gcloud storage buckets update gs://my-demo-bucket-12345 --lifecycle-file=lifecyc
 | Filestore | File (NFS) | Many VMs | Yes |
 | Cloud Storage | Object | Via API | Yes |
 ? Which option shares one directory between several VMs?
+= **Filestore**, a managed NFS file share that many VMs can mount read-write at the same time. Persistent Disk can only be shared read-write by one VM (read-only by many).
 ```bash
 gcloud compute disks create data-disk --size=200GB \
   --type=pd-balanced --zone=asia-southeast2-a
@@ -4064,6 +4112,7 @@ gcloud compute disks snapshot data-disk --snapshot-names=data-snap-1 \
 | AlloyDB | Larger PostgreSQL | Performance, analytics |
 | Spanner | Horizontal, global | Strong consistency at scale |
 ? Why choose Spanner over Cloud SQL for a worldwide ledger?
+= Spanner scales horizontally and replicates across regions while keeping strong external consistency and high availability (up to 99.999 percent), so every region sees one correct ledger. Cloud SQL is a regional single-primary database limited by one machine's size.
 ```bash
 gcloud sql instances create story-db --database-version=POSTGRES_16 \
   --tier=db-custom-2-7680 --region=asia-southeast2 \
@@ -4087,6 +4136,7 @@ gcloud sql databases create stories --instance=story-db
 | BigQuery | Columnar warehouse | Analytics with SQL |
 | Memorystore | In-memory | Caching |
 ? Why does partitioning a BigQuery table by date reduce cost?
+= BigQuery on-demand pricing charges by bytes scanned. With date partitioning a query filtered on the partition column reads only the matching partitions instead of the whole table.
 ```sql
 -- BigQuery: filter on the partition column so only needed data is scanned
 SELECT status, COUNT(*) AS hits
@@ -4114,6 +4164,7 @@ ORDER BY hits DESC;
 | Very high throughput key lookups? | Bigtable |
 | In-memory cache? | Memorystore |
 ? A game needs a global leaderboard with strong consistency and SQL. Which service fits?
+= **Cloud Spanner**: it is relational with SQL, strongly consistent and horizontally scalable across regions, which a global leaderboard needs. Cloud SQL is regional, and Firestore or Bigtable lack full SQL.
 ```text
 Is the data files or media? ------------------------- yes -> Cloud Storage
   no
@@ -4143,6 +4194,7 @@ Is it a cache of hot data? -------------------------- yes -> Memorystore
 | Network protection | Firewall, Cloud Armor, VPC Service Controls |
 | Visibility | Cloud Audit Logs, Security Command Center |
 ? Why avoid granting the Owner role broadly?
+= Owner grants full control of everything in the project, including changing IAM and deleting resources and billing settings. Granting it broadly violates least privilege: any compromised or careless account could do maximum damage, so give narrow predefined roles instead.
 ```bash
 gcloud projects add-iam-policy-binding my-project-id \
   --member="user:dev@example.com" \
@@ -4164,6 +4216,7 @@ gcloud projects add-iam-policy-binding my-project-id \
 | Runtime | You | You (container) | Google |
 | Hardware and network | Google | Google | Google |
 ? A bucket holding customer files was made public by mistake. Whose responsibility is that?
+= The customer's. Under shared responsibility the provider secures the underlying infrastructure, but you configure access to your own data, including bucket IAM; prevent this with public access prevention and organisation policies.
 ```bash
 # Restrict where resources may be created (data residency)
 gcloud resource-manager org-policies set-policy policy.yaml \
@@ -4186,6 +4239,7 @@ gcloud resource-manager org-policies set-policy policy.yaml \
 | Predefined | roles/storage.objectViewer | Default choice |
 | Custom | Your own permission set | When predefined is too broad |
 ? Why is attaching a service account to a Cloud Run service better than embedding a key file?
+= An attached service account receives short-lived, automatically rotated credentials from the metadata server, so there is no secret file to leak, copy into images or rotate. A key file is long-lived and grants access to anyone who obtains it.
 ```bash
 gcloud iam service-accounts create story-api-sa \
   --display-name="Story API runtime"
@@ -4212,6 +4266,7 @@ gcloud run deploy story-api --image=asia-southeast2-docker.pkg.dev/my-project-id
 | Cloud Armor | Web apps from attacks |
 | VPC Service Controls | API-level data exfiltration |
 ? Why store a database password in Secret Manager instead of the container image?
+= Anything in an image is visible to everyone who can pull it and stays in its layers and registry history, and changing the password means rebuilding. Secret Manager keeps it encrypted, controls access with IAM, audits reads and supports versioning and rotation without rebuilding.
 ```bash
 gcloud secrets create db-password --replication-policy=automatic
 printf 'change-me' | gcloud secrets versions add db-password --data-file=-
@@ -4251,6 +4306,7 @@ gcloud billing budgets create --billing-account=0123AB-4567CD-89EF01 \
 - Cost tables and reports show spend by project, service, SKU and label.
 - Set budgets on every project, especially experiments and sandboxes.
 ? Does a $100 budget stop all spending once $100 is reached?
+= No. A budget only sends alerts at the thresholds you set and spending continues; to actually stop costs you must act yourself or automate it, for example with a Pub/Sub notification triggering a function that disables billing.
 ```bash
 gcloud billing projects link my-project-id \
   --billing-account=0123AB-4567CD-89EF01
@@ -4276,6 +4332,7 @@ gcloud billing budgets create --billing-account=0123AB-4567CD-89EF01 \
 | Spot | None | Preemption | Batch, fault tolerant |
 | Serverless | None | Cold starts | Spiky traffic |
 ? Which pricing option fits a batch job that can restart if interrupted?
+= **Spot VMs**: they are deeply discounted because they can be reclaimed at any time, which a restartable, fault-tolerant batch job can tolerate.
 ```bash
 gcloud compute instances create batch-1 --zone=asia-southeast2-a \
   --machine-type=e2-standard-4 --provisioning-model=SPOT \
@@ -4300,6 +4357,7 @@ gcloud recommender recommendations list \
 | Label | Flexible grouping within or across projects |
 | BigQuery export | Line-item analysis |
 ? Why enable billing export before you need the data?
+= Billing export to BigQuery only includes data from the time it is enabled, so earlier costs cannot be analysed in detail. Turning it on early builds the history you need to investigate spikes, attribute costs by label and track trends.
 ```sql
 -- Cost per team label for the last 30 days
 SELECT
@@ -4339,6 +4397,7 @@ ORDER BY total_cost DESC;
 | Replatform | Medium | Lower operations cost |
 | Refactor | High | Agility, scale, innovation |
 ? Why is a small pilot workload a good first migration step?
+= A pilot is low-risk, so the team learns the platform, tooling and processes and proves value quickly without endangering critical systems. Lessons from it shape the landing zone and plan for larger migrations.
 ```text
 Stage 1  Lift and shift VMs to Compute Engine
 Stage 2  Move database to Cloud SQL, containers to GKE or Cloud Run
@@ -4361,6 +4420,7 @@ Stage 4  SRE practices, SLOs, automated deployment
 | Deploy | Move workloads and data, cut over |
 | Optimize | Rightsize, automate, modernize further |
 ? Why is the assessment phase needed before choosing rehost or refactor for each application?
+= Each application differs in dependencies, business value, technical debt and constraints, so the right path cannot be chosen blindly. Assessment inventories apps and their dependencies, estimates cost and effort, and groups them so each gets the right strategy and order.
 ```text
 Workload inventory after assessment (pizza company)
 
@@ -4386,6 +4446,7 @@ Inventory server     -> Rehost     : Migrate to Virtual Machines, modernize late
 | Streaming | Pub/Sub, Dataflow | Real-time reactions |
 | Portability | Kubernetes, open source | Lower lock-in |
 ? How does using Kubernetes reduce vendor lock-in risk?
+= Kubernetes is open source and runs on any major cloud or on-premises with the same APIs and manifests. Workloads packaged as containers and deployed to Kubernetes can move between providers with less rewriting.
 ```sql
 -- A BigQuery question that once needed a batch job
 SELECT product_id, SUM(quantity) AS units
@@ -4412,6 +4473,7 @@ LIMIT 10;
 | Web attacks and DDoS | Cloud Armor |
 | Too few security experts | Managed services, automated detection |
 ? Why does zero trust matter more once employees work from anywhere?
+= Once users work from home and on personal networks, there is no trusted corporate perimeter anymore. Zero trust verifies every request based on user identity, device state and context, rather than trusting anything just because it is on the internal network.
 ```bash
 # Enforce two guardrails across the organization
 gcloud resource-manager org-policies enable-enforcement \
@@ -4436,6 +4498,7 @@ gcloud resource-manager org-policies enable-enforcement \
 | Metric | How will we measure it? |
 | Risk | What could change the numbers? |
 ? Why should a cloud business case include the cost of downtime, not only infrastructure?
+= Outages cost lost revenue, productivity and reputation, which on-premises systems with weaker redundancy may incur regularly. Including them shows the real total cost of ownership, where higher availability and faster recovery in the cloud can outweigh infrastructure price differences.
 ```text
 Baseline : report generation 8 h, 2 on-prem servers, refresh every 4 years
 Target   : under 10 min with BigQuery, no hardware refresh
@@ -4457,6 +4520,7 @@ Review   : compare actual vs target 90 days after launch
 - Postman lets you test and regression-test an API before any client exists.
 - **Final project:** a RESTful API for a bookshelf app deployed on Google Cloud.
 ? What status code should a successful resource creation return?
+= `201 Created`, usually with the new resource in the body or its URL in a `Location` header.
 
 ##### Introduction to Back-End Development {p1}
 > The back-end handles data, logic and security behind client apps. Clients and servers talk over HTTP, a request and response protocol. This module explains the client-server model, how REST organises an API around resources and methods, what status codes mean, and how JSON and headers carry data.
@@ -4620,6 +4684,7 @@ console.log("2 end of script"); // runs before the timer and the file result
 - `process.env.NODE_ENV` commonly switches development and production behaviour
 - `process.exit(1)` signals failure to the shell; prefer letting the process end naturally when possible
 ? Why does `document.querySelector` fail in a Node script?
+= `document` belongs to the browser's DOM, which Node does not have. Node's global object is `global` (or `globalThis`), and it provides `process` and modules instead of a page to query.
 ```js
 // run: NODE_ENV=development node app.js Alice
 const [, , name = "guest"] = process.argv;
@@ -4695,6 +4760,7 @@ console.log(books.length); // 1
 - `pipeline(source, ...transforms, destination)` from `node:stream/promises` handles errors and cleanup
 - `req` in `http.createServer` is readable and `res` is writable, so files can be piped straight to clients
 ? Why is streaming better than `readFile` for sending a 1 GB file to many clients?
+= `readFile` loads the entire 1 GB into memory before sending, so many clients would multiply memory use and could crash the server. Streaming reads and sends the file in small chunks with backpressure, keeping memory low and starting the response immediately.
 ```js
 import { createReadStream, createWriteStream } from "node:fs";
 import { writeFile } from "node:fs/promises";
@@ -4910,6 +4976,7 @@ const addBook = (request, h) => {
 };
 ```
 ? Why should a request with a missing required field return 400 rather than 500?
+= A missing field is the client's mistake, so a 4xx code tells the client to fix the request, and 400 Bad Request with a clear message says exactly what is wrong. A 500 claims the server failed, which misleads clients and monitoring.
 
 ###### Same-Origin Policy and CORS in hapi {p1}
 > Browsers enforce the same-origin policy: a page may only read responses from the same origin, meaning the same scheme, host and port. A front-end on `http://localhost:5173` calling an API on `http://localhost:9000` is therefore cross-origin, and the browser blocks the response unless the server sends CORS headers such as `Access-Control-Allow-Origin`. In hapi you enable this per route with `options: { cors: true }` or for every route with `routes: { cors: { origin: [...] } }` when creating the server. The common mistake is assuming CORS protects the API: it only restricts browsers, while curl, Postman and other servers ignore it, so it does not replace authentication.
@@ -4925,6 +4992,7 @@ const addBook = (request, h) => {
 | `http://example.com` | `https://example.com` | No, different scheme |
 
 ? Why does a request that works in Postman fail with a CORS error in the browser?
+= Same-origin policy is enforced by browsers only. Postman sends the request directly, but the browser blocks the page from reading a cross-origin response unless the server returns CORS headers like `Access-Control-Allow-Origin`, so enable CORS on the server.
 ```js
 import Hapi from "@hapi/hapi";
 
@@ -5034,6 +5102,7 @@ gcloud compute instances list
 - GitHub no longer accepts account passwords over HTTPS; use a personal access token, SSH key or `gh auth login`
 - On the VM: `git clone <url>` the first time and `git pull` for updates
 ? Why must `node_modules` and `.env` be excluded before the first commit?
+= `node_modules` is large and reproducible from `package.json` and the lockfile, so it should not be committed. `.env` contains secrets like keys and passwords, and once committed they live in Git history forever, so add both to `.gitignore` before the first commit.
 ```bash
 # on your computer, inside the project folder
 git config --global user.name "Alice Doe"
@@ -5097,6 +5166,7 @@ HOST=0.0.0.0 PORT=9000 node src/server.js
 # curl http://34.101.0.99:9000/books
 ```
 ? Why does a server listening on `localhost` stay unreachable from the internet even with an open firewall?
+= `localhost` (127.0.0.1) is the loopback interface, which accepts only connections from the same machine. The server must listen on `0.0.0.0` (or the VM's internal IP) to accept connections arriving through the network interface.
 
 ###### Keeping the Service Alive with pm2 or systemd {p1}
 > A process started in an SSH session dies when you log out or when the app crashes. A process manager keeps it running in the background, restarts it after a crash and, if configured, starts it again after a reboot. pm2 is easy for Node apps; systemd is built into most Linux distributions and needs no extra install. Either way, send logs somewhere you can read them.
@@ -5229,6 +5299,7 @@ newman run bookshelf.postman_collection.json \
 - Pick the most managed service that fits the workload: Cloud Run before GKE, GKE before raw VMs.
 - Costs follow usage, so label resources, set budgets and delete what you no longer need.
 ? When would you pick Cloud Run over Compute Engine?
+= Choose Cloud Run for stateless HTTP containers where you want no servers to manage, automatic scaling including to zero and per-request billing. Choose Compute Engine when you need full OS control, custom software or licensing, stateful long-running processes or special hardware.
 
 ##### Introduction to Google Cloud Engineering {p2}
 > This module covers the scaffolding every other service sits on: the resource hierarchy, projects, enabled APIs, and the tools used to talk to them. You will rarely build anything useful before you understand where resources live and who pays for them. The sub-topics move from structure (hierarchy, projects) to tooling (gcloud, Cloud Shell) to governance (organization policies).
@@ -5267,6 +5338,7 @@ gcloud projects list --filter="parent.id=123456789012"
 | 2008 | Google App Engine (PaaS) launches |
 | 2012 onwards | Compute Engine and the full Google Cloud platform |
 ? Which essential cloud trait lets you add servers for a sale and remove them afterwards?
+= **Rapid elasticity**: resources scale out on demand during the sale and scale back in afterwards, so you pay only for what you used.
 ```bash
 # The same API, three front ends: console, Cloud Shell, and the gcloud CLI on your laptop
 gcloud info --format="value(config.account,config.project)"
@@ -5291,6 +5363,7 @@ curl -s -H "Authorization: Bearer $(gcloud auth print-access-token)" \
 | Folder | Folders, projects | Organization, parent folders |
 | Project | Resources | Folder chain |
 ? Why is one project per environment safer than one shared project?
+= Separate projects isolate IAM, quotas, billing and networking, so dev permissions or a test mistake cannot touch production resources and costs are clearly attributed per environment.
 ```bash
 # create a project, tag it, and see its identifiers
 gcloud projects create shop-dev-4821 --name="Shop Dev" \
@@ -5336,6 +5409,7 @@ gcloud compute instances list --format="table(name,zone,status)"
 | Free Tier | Ongoing | Monthly free usage limits per product |
 | Pricing Calculator | Before you build | Estimate of monthly cost |
 ? Does a budget alert at 100 percent stop resources from running?
+= No. Budget alerts only notify you (by email or Pub/Sub) at the thresholds; resources keep running and charges continue unless you stop them or automate a response.
 ```bash
 gcloud billing accounts list
 gcloud billing projects link shop-dev-4821 --billing-account=AAAAAA-BBBBBB-CCCCCC
@@ -5433,6 +5507,7 @@ gcloud compute instances create web-1 --zone=asia-southeast2-a \
 - Rolling update settings `--max-surge` and `--max-unavailable` control rollout speed.
 - Set a cool-down period so new VMs can start before metrics are read.
 ? Why can instance templates not be edited in place?
+= Templates are immutable so that every instance created from one is identical and MIG updates are predictable and reversible. To change configuration you create a new template and roll it out to the group with a rolling update.
 ```bash
 gcloud compute instance-templates create web-tpl \
   --machine-type=e2-small --metadata-from-file=startup-script=startup.sh
@@ -5505,6 +5580,7 @@ kubectl get pods
 | Standard | Sandboxed runtime | Yes | Seconds |
 | Flexible | Container on VM | No | Minutes |
 ? Why must you pick the App Engine region carefully?
+= An App Engine application's region is chosen once and cannot be changed later for that project. It affects latency for users and where data lives, and must match the location of other resources like the database.
 ```yaml
 # app.yaml for a Node.js app in the standard environment
 runtime: nodejs22
@@ -5604,6 +5680,7 @@ gcloud storage sign-url gs://my-demo-bucket-12345/report.pdf \
 | Regional persistent disk | Two zones | Yes | HA databases |
 | Local SSD | On the host | No | Caches, scratch |
 ? What happens to Local SSD data when the VM is stopped?
+= It is lost. Local SSD is physically attached and ephemeral, so the data does not survive stopping, preemption or deletion of the VM; use it only for scratch or cache data.
 ```bash
 gcloud compute disks create data-1 --size=100GB --type=pd-balanced --zone=asia-southeast2-a
 gcloud compute instances attach-disk web-1 --disk=data-1 --zone=asia-southeast2-a
@@ -5650,6 +5727,7 @@ cloud-sql-proxy shop-prod-9921:asia-southeast2:app-db --port=5432
 | Availability SLA | 99.95% (HA) | Up to 99.999% |
 | Cost | Lower | Higher |
 ? Why is an auto-incrementing primary key a problem in Spanner?
+= Spanner splits data into ranges by primary key, and monotonically increasing keys send every new row to the end of the key space, so all writes hit one split (a hotspot). Use UUIDs, bit-reversed sequences or a hashed prefix to spread writes.
 ```bash
 gcloud spanner instances create shop-spanner --config=regional-asia-southeast2 \
   --description="Shop" --processing-units=100
@@ -5695,6 +5773,7 @@ ref.on_snapshot(on_change)
 - Query with the `cbt` CLI, client libraries or GoogleSQL for Bigtable.
 - Use BigQuery for ad hoc analytics; Bigtable is for fast key-based access.
 ? Why does a row key that starts with the current timestamp create a hotspot?
+= Bigtable stores rows sorted by row key, so keys starting with the current time make all new writes land on the same node at the end of the range, overloading it. Lead with a well-distributed field, such as a device id, before the timestamp.
 ```bash
 gcloud bigtable instances create iot-bt --display-name="IoT" \
   --cluster-config=id=iot-c1,zone=asia-southeast2-a,nodes=1
@@ -5740,6 +5819,7 @@ GROUP BY user_id;
 - Ordering keys keep related messages in order when needed.
 - Messages are retained up to 7 days by default for unacknowledged delivery.
 ? Why must a Pub/Sub subscriber be safe to run twice on the same message?
+= Pub/Sub guarantees at-least-once delivery, so a message can be delivered more than once, for example after a missed acknowledgement deadline or a retry. An idempotent subscriber produces the same result on repeats, avoiding duplicate charges or records.
 ```bash
 gcloud pubsub topics create orders
 gcloud pubsub subscriptions create orders-email --topic=orders --ack-deadline=30
@@ -5761,6 +5841,7 @@ gcloud pubsub subscriptions pull orders-email --auto-ack --limit=5
 | New batch or streaming pipelines | Dataflow |
 | SQL analytics on the results | BigQuery |
 ? A team has hundreds of existing Spark jobs. Which service lets them move fastest?
+= **Dataproc**, the managed Spark and Hadoop service, which runs existing Spark jobs with few or no changes. Dataflow would require rewriting them in Apache Beam.
 ```python
 # Dataflow (Apache Beam): count orders per minute from Pub/Sub into BigQuery
 import apache_beam as beam
@@ -5835,6 +5916,7 @@ gcloud compute routes list --filter="network:app-vpc"
 - Enable firewall rules logging when auditing.
 - Hierarchical firewall policies apply across folders and organizations.
 ? What is allowed by default if you create no firewall rules at all?
+= The VPC has implied rules: all egress is allowed and all ingress is denied. Without your own rules nothing from outside, including other VMs in the VPC, can reach instances, while they can still connect outward. (The default network adds some extra pre-populated ingress rules.)
 ```bash
 gcloud compute firewall-rules create allow-http \
   --network=app-vpc --direction=INGRESS --priority=1000 \
@@ -5917,6 +5999,7 @@ gcloud compute vpn-gateways create ha-vpn --network=app-vpc --region=asia-southe
 - Signed URLs or signed cookies protect cached private content.
 - Monitor the cache hit ratio; a low ratio means headers or cache keys need tuning.
 ? Why must personalized API responses send Cache-Control private?
+= Otherwise the CDN or a shared proxy may cache one user's personal response and serve it to other users, leaking private data. `Cache-Control: private` (or `no-store`) means only the user's own browser may cache it.
 ```bash
 gcloud compute backend-buckets create static-be --gcs-bucket-name=my-demo-bucket-12345 --enable-cdn
 gcloud compute backend-services update web-be --global --enable-cdn \
@@ -5971,6 +6054,7 @@ gcloud logging sinks describe err-sink --format="value(writerIdentity)"
 - Log-based metrics count matching log lines or extract values from them.
 - Managed Service for Prometheus collects Prometheus metrics on GKE.
 ? Why can the hypervisor not report a VM's memory usage?
+= The hypervisor allocates memory to the VM but cannot see how the guest operating system uses it for processes, cache and buffers. Only an agent inside the guest, such as the Ops Agent, can read and report real memory usage.
 ```bash
 curl -sSO https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh
 sudo bash add-google-cloud-ops-agent-repo.sh --also-install
@@ -6041,6 +6125,7 @@ gcloud logging read \
 | Cloud Trace | Where is a request slow? | Spans from instrumentation |
 | Cloud Profiler | Which code uses CPU and memory? | Continuous sampling |
 ? A request takes 3 seconds but CPU is low. Which tool shows where the time goes?
+= **Cloud Trace**, which shows the latency of each span in a request, revealing time spent waiting on downstream calls, databases or other services. Low CPU suggests the request is waiting rather than computing.
 ```python
 # Python service: report a handled error and start the profiler
 import googlecloudprofiler
@@ -6105,6 +6190,7 @@ gcloud projects add-iam-policy-binding shop-prod-9921 \
 - Use `--service-account` on Cloud Run and VMs to override the default.
 - Remove the Editor role from the default compute service account where possible.
 ? Why is a dedicated service account safer than the default one?
+= The default Compute Engine service account often has the broad Editor role and is shared by many resources, so a compromise of one workload exposes everything. A dedicated account per workload gets only the roles it needs and its actions are clearly attributable.
 ```bash
 gcloud iam service-accounts create app-sa --display-name="App SA"
 gcloud projects add-iam-policy-binding my-project-id \
@@ -6174,6 +6260,7 @@ commit -> Cloud Build -> Artifact Registry -> Cloud Run revision -> traffic shif
 - Private Marketplace lets an organization curate approved solutions.
 - Prefer solutions from verified publishers and review their update policy.
 ? After a Marketplace WordPress launch, which tasks are still yours?
+= Day-to-day operation remains yours: updating and patching WordPress, plugins and the OS, backups, security hardening (passwords, firewall rules, HTTPS), monitoring, scaling and paying for the underlying resources. Marketplace only automates the initial deployment.
 ```bash
 # Resources created by a Marketplace VM solution are ordinary resources in your project
 gcloud compute instances list --filter="labels.goog-dm:*" --format="table(name,zone,status)"
@@ -6209,6 +6296,7 @@ gcloud artifacts docker images list \
 - Set memory, CPU and request timeout to match the workload.
 - Environment variables are visible in the console, which is why secrets belong in Secret Manager.
 ? Why prefer Secret Manager over environment variables for passwords?
+= Environment variables are visible to anyone who can view the service configuration and may leak into logs or crash dumps. Secret Manager stores the value encrypted with IAM access control, audit logging, versions and rotation, and can be mounted or referenced at runtime.
 ```bash
 printf 's3cr3t' | gcloud secrets create db-pass --data-file=-
 gcloud run deploy api \
@@ -6286,6 +6374,7 @@ gcloud run services update-traffic api --region=asia-southeast2 \
 | Cost optimization | Budgets and labels on every project |
 | Performance | Cloud CDN for static content |
 ? Why promote the same container image from staging to production instead of rebuilding it?
+= Rebuilding can produce a different artifact due to changed dependencies or base images, so production would run something that was never tested. Promoting the same immutable image, by digest, guarantees that what passed staging is exactly what runs in production.
 ```text
 Pre-launch checklist
 [ ] Infrastructure in Terraform, state in a GCS bucket
@@ -6305,6 +6394,7 @@ Pre-launch checklist
 - Architecture is explicit compromise; document every trade-off and the requirement that drove it.
 - **Projects:** a first project building on Compute Engine and a final project designing a highly available architecture.
 ? How do you decide between regional and multi-regional designs?
+= Start from requirements: target availability and SLOs, RPO and RTO, where users are, data residency, and budget. Regional designs across zones survive zone failures at lower cost and latency; multi-regional adds protection against a region outage and serves global users, at higher cost and complexity.
 
 ##### Google Cloud Fundamentals for Architects {p3}
 > These are the concepts an architect uses daily: the resource hierarchy, IAM, organization policies, billing and the global network. Almost every design decision touches them, because the hierarchy decides where permissions and policies are inherited. The sub-topics move from structure, to access, to guardrails and quotas.
@@ -6329,6 +6419,7 @@ Pre-launch checklist
 | Regional | Subnet, regional MIG | One region |
 | Global | VPC, global load balancer | Rarely, by design |
 ? A design runs two VMs in the same zone behind a load balancer. What failure does it not survive?
+= A zone outage: both VMs are in the same zone, so if the zone fails the whole service goes down. Spread instances across zones with a regional managed instance group.
 ```bash
 gcloud compute regions list --format="table(name,status)" --limit=10
 gcloud compute zones list --filter="region:asia-southeast2" --format="value(name)"
@@ -6370,6 +6461,7 @@ gcloud services enable compute.googleapis.com run.googleapis.com \
 | Client libraries | Application code |
 | Terraform | Reproducible infrastructure |
 ? Why should production changes go through scripts or IaC rather than console clicks?
+= Scripts and infrastructure as code are versioned, reviewed and repeatable, so changes are auditable, can be tested in staging and rolled back, and environments stay consistent. Console clicks are manual, error-prone and leave no reliable record.
 ```bash
 gcloud config configurations create shop-prod
 gcloud config set project shop-prod-001
@@ -6392,6 +6484,7 @@ bq query --use_legacy_sql=false \
 - IAM Recommender highlights unused permissions to enforce least privilege.
 - Admin Activity audit logs are always on; enable Data Access logs where needed.
 ? Why prefer an attached service account over a downloaded JSON key?
+= An attached service account gets short-lived, auto-rotated tokens from the metadata server, so there is no long-lived secret to leak or rotate. A downloaded JSON key works from anywhere until deleted and is often accidentally committed or copied.
 ```bash
 # Create a dedicated service account for one workload
 gcloud iam service-accounts create orders-api \
@@ -6472,6 +6565,7 @@ gcloud billing budgets create --billing-account=0X0X0X-0X0X0X-0X0X0X \
 | Cloud Run | Container | Yes | Stateless HTTP services, low ops |
 | Cloud Functions | Function | Yes | Small event-driven handlers |
 ? Which service would you pick for a stateless API with spiky traffic and a small team?
+= **Cloud Run**: it runs stateless containers, autoscales quickly with spiky traffic, scales to zero when idle and needs almost no operations, which suits a small team.
 ```bash
 gcloud run deploy shop-api \
   --image=asia-southeast2-docker.pkg.dev/shop-prod-001/app/api:2.3.1 \
@@ -6542,6 +6636,7 @@ gcloud compute routers nats create nat-config --router=nat-router \
 - Workload Identity lets pods act as Google service accounts without keys.
 - Rolling updates replace pods gradually; `kubectl rollout undo` rolls back.
 ? What does a Kubernetes Service add on top of a Deployment?
+= A Deployment keeps the desired number of Pod replicas running, but Pods have changing IPs. A Service gives them a stable name and IP, load-balances traffic across healthy Pods by label selector, and can expose them inside or outside the cluster.
 ```bash
 gcloud container clusters create-auto shop-gke --region=asia-southeast2
 gcloud container clusters get-credentials shop-gke --region=asia-southeast2
@@ -6570,6 +6665,7 @@ kubectl rollout status deployment/web
 | Visualize | Looker Studio |
 | Machine learning | Vertex AI, BigQuery ML |
 ? Why place Pub/Sub between event producers and the processing pipeline?
+= Pub/Sub decouples producers from consumers: it absorbs traffic spikes as a buffer, lets the pipeline scale or be down briefly without losing events, and allows several subscribers to consume the same stream independently.
 ```bash
 gcloud pubsub topics create clicks
 gcloud pubsub subscriptions create clicks-bq --topic=clicks \
@@ -6604,6 +6700,7 @@ bq query --use_legacy_sql=false \
 | 99.9% | About 43 minutes |
 | 99.99% | About 4.3 minutes |
 ? If your SLO is 99.95 percent, roughly how many minutes of error budget do you have in 30 days?
+= About 21.6 minutes: 30 days is 43,200 minutes, and 0.05 percent of that is 21.6 minutes of allowed unavailability.
 ```text
 SLI  = good requests / total requests
 SLO  = 99.9 percent of requests succeed over a rolling 30 days
@@ -6708,6 +6805,7 @@ def get_order(order_id: str):
 | Dedicated Interconnect | 10 or 100 Gbps per link | Direct | No |
 | VPC peering | Full VPC speed | Google network | Inside Google |
 ? A company needs 20 Gbps of steady traffic to on-premises. Which option fits?
+= **Dedicated Interconnect** (for example two 10 Gbps circuits or one 100 Gbps), or Partner Interconnect if you cannot reach a colocation facility. VPN is limited to about 3 Gbps per tunnel over the internet, so it does not suit high steady bandwidth.
 ```bash
 gcloud compute vpn-gateways create ha-vpn --network=host-vpc --region=asia-southeast2
 gcloud compute routers create vpn-router --network=host-vpc --region=asia-southeast2 --asn=65001
@@ -6725,6 +6823,7 @@ gcloud compute networks peerings create host-to-data --network=host-vpc \
 - Stateful MIGs preserve disks and names for databases, but stateless is simpler.
 - Scale-in controls limit how many instances can be removed at once.
 ? Why choose a regional MIG over a zonal one for a production web tier?
+= A regional MIG spreads instances across multiple zones, so the web tier keeps serving if one zone fails, and autoscaling and autohealing work across zones. A zonal MIG fails with its zone.
 ```bash
 gcloud compute instance-templates create web-tpl \
   --machine-type=e2-standard-2 --image-family=debian-12 \
@@ -6841,6 +6940,7 @@ images:
 | TCP/UDP, keep client IP | Internet | External passthrough Network LB |
 | TCP/UDP internal | Inside VPC | Internal passthrough Network LB |
 ? A UDP game server must see each client's real IP address. Which load balancer fits?
+= An external **passthrough Network Load Balancer**: it works at layer 4, supports UDP and forwards packets without proxying, so backends see the original client IP.
 ```bash
 # Global external Application Load Balancer in front of a regional MIG
 gcloud compute firewall-rules create allow-hc --network=host-vpc \
@@ -6875,6 +6975,7 @@ gcloud compute forwarding-rules create web-fr --global \
 | Team fit | Small team | Several autonomous teams |
 | Main risk | Slow, risky releases | Distributed complexity |
 ? Why should each microservice own its database?
+= A private database lets each service change its schema, choose its storage and deploy independently, and keeps services loosely coupled. A shared database couples them tightly, so one schema change can break others; services should share data only through APIs or events.
 ```text
 Requirement: online shop, 3 teams, traffic spikes on sales days
 
@@ -6920,6 +7021,7 @@ gcloud compute backend-services add-backend web-bes --global \
 | Warm standby | Minutes | Minutes | Medium |
 | Active-active multi-region | Near zero | Near zero | High |
 ? What changes when you need RPO near zero across regions?
+= You need synchronous replication across regions, so a write is committed in multiple regions before it is acknowledged, for example with Spanner multi-region configurations. That raises write latency and cost and needs active-active or automated failover design.
 ```text
 Requirement: RPO <= 5 minutes, RTO <= 30 minutes, region outage must be survivable.
 Design choice:
@@ -6947,6 +7049,7 @@ Trade-off: cost of idle standby accepted to meet the 30 minute RTO.
 | Data | Default encryption, Cloud KMS, Secret Manager, VPC Service Controls |
 | Operations | Audit logs, Security Command Center, organization policies |
 ? Which control stops data from a BigQuery dataset being copied to a project outside the company with stolen credentials?
+= **VPC Service Controls**: a service perimeter around the project blocks data from being copied to resources outside the perimeter, even by someone holding valid stolen credentials.
 ```bash
 gcloud kms keyrings create app-ring --location=asia-southeast2
 gcloud kms keys create data-key --keyring=app-ring --location=asia-southeast2 \
@@ -7005,6 +7108,7 @@ Risks:    request timeout and no daemon workloads; revisit if we need sidecars o
 - Hybrid connectivity: VPN for quick and cheap, Interconnect for high bandwidth and consistency.
 - Migration speed versus modernization is a recurring trade-off.
 ? A company wants to move a legacy app with minimal changes and no re-architecture. Which compute option fits?
+= **Compute Engine**, as a lift-and-shift: the app runs on VMs much as it did on-premises, with no re-architecture.
 ```text
 Question pattern: "Users worldwide, relational data, must stay consistent, minimal ops"
   Keep:   Cloud Spanner (global, strongly consistent, managed)

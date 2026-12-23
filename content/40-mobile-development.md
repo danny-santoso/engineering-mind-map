@@ -28,6 +28,7 @@
 - Mobile users expect fast launch, smooth scrolling, offline tolerance and respect for privacy and battery.
 - **Final project:** none; this is a conceptual foundation course.
 ? Which factors would make you choose native over cross-platform for a new app?
+= Native fits when the app needs heavy performance (games, camera, AR, real-time audio), deep or newest platform APIs and hardware access, or the most platform-faithful UX, and when the team has or can hire Swift and Kotlin developers. Cross-platform fits small teams that must ship on both platforms quickly.
 
 ##### Mobile Development Landscape {p1}
 > Mobile development targets handheld devices whose OS, hardware and usage patterns shape how apps are built. Android and iOS dominate and expose different SDKs, languages and design languages. This module covers the two platforms, the sandbox and permission model that every app lives in, and the device constraints that make mobile engineering different from web or desktop work.
@@ -38,6 +39,7 @@
 - Mobile constraints: battery, memory, intermittent connectivity, small touch screens.
 - The OS, not the app, controls the app lifecycle: it can pause or kill a background app at any time.
 ? Why does fragmentation matter more on Android than on iOS?
+= Android runs on devices from many manufacturers with different screen sizes, hardware, vendor customisations and many active OS versions that update slowly. iOS has a small set of Apple devices and most users update quickly, so far fewer combinations need testing.
 | Platform | Language | IDE | UI toolkit |
 | --- | --- | --- | --- |
 | Android | Kotlin, Java | Android Studio | Views, Jetpack Compose |
@@ -61,6 +63,7 @@
 | Updates | Through store releases | Instant on the server |
 | Discovery | Store search and rankings | Web search and links |
 ? Give two signals that a product needs an installed app rather than a mobile website.
+= Needing device features the browser handles poorly, such as background location, Bluetooth, deep camera or sensor access, and needing reliable push notifications or offline use. Frequent repeat use, where users benefit from a home-screen app, is another signal.
 
 ###### Evolution and Trends of Mobile Development {p1}
 > Mobile software went from the fixed features of feature phones, through small Java ME apps and early smartphone platforms, to the 2007 iPhone and 2008 Android launches that created app stores and the touch-first smartphone. Since then, development moved from Objective-C and Java to Swift and Kotlin, from imperative views (UIKit, XML layouts) to declarative UI (SwiftUI, Jetpack Compose, Flutter), and from one app per platform to mature cross-platform options. Knowing this history explains why old and new APIs coexist in the codebases you will work on, and the current trends show where skills are heading.
@@ -79,6 +82,7 @@
 | Declarative UI | SwiftUI, Compose, Flutter | UI as a function of state |
 | AI and new form factors | On-device ML, foldables, wearables | Smarter apps on more screens |
 ? Why does a long-lived app often contain both UIKit and SwiftUI, or both XML layouts and Compose?
+= Rewriting a large existing app at once is risky and expensive, so teams adopt the new declarative framework gradually. New screens are written in SwiftUI or Compose while older ones stay in UIKit or XML, and the two interoperate.
 
 ###### Categories of Mobile Apps {p1}
 > Apps are grouped by what they do for the user, and the category shapes the technical priorities. Games need graphics performance; e-commerce and finance need secure payments and trust; social and messaging apps need real-time sync and notifications; health and fitness apps need sensors and careful handling of sensitive data; utilities need speed and a small download. Stores also use categories for browsing and charts, so choosing the right one affects discovery. Mapping an idea to a category tells you which platform features, constraints and competitors to study first.
@@ -99,6 +103,7 @@
 | Entertainment | Video, music, podcasts | Streaming, background playback |
 | Utilities | Scanner, calculator | Size, speed |
 ? Which category would a food-delivery app fall into, and which two technical concerns would you plan for first?
+= It is an e-commerce and payments app with real-time features. Plan first for **secure payments and sign-in** (payment SDKs, compliance) and **real-time order tracking**, meaning location updates plus push notifications.
 
 ###### Android and iOS Platforms Compared {p1}
 > Android is an open-source OS from Google, licensed to many manufacturers, so apps run on thousands of device models. iOS runs only on Apple hardware, which means fewer device and OS combinations and fast adoption of new versions. Both are built on Unix-like kernels but differ in language, tooling, distribution and design conventions. Knowing these differences explains why the same feature costs different effort on each.
@@ -177,6 +182,7 @@ Future<bool> requestCamera() async {
 | Storage | Limited space | Compress, expire caches |
 
 ? Why is polling a server every few seconds a poor design on mobile?
+= Each poll wakes the cellular radio, which stays in a high-power state for a while afterwards, so frequent polling drains the battery and wastes data, often for no new information. Use push notifications or a server-sent channel, and batch or defer background work.
 
 ##### Mobile Technologies and Approaches {p1}
 > There are several ways to ship a mobile app: native, cross-platform frameworks, hybrid web wrappers and progressive web apps. Each trades performance and platform access against shared code. This module explains how each approach works, where it shines and how to choose using team skills, product needs and long-term cost.
@@ -321,6 +327,7 @@ class Greeting extends StatelessWidget {
 | Native look and feel | Automatic | Good with effort | Weakest |
 
 ? Your team of three web developers must ship a booking app on both stores in three months. What would you prototype first?
+= Prototype with a cross-platform framework the web team can learn fastest, such as React Native (JavaScript), or a PWA or hybrid if the app is simple. First build the riskiest flows, like booking and payment plus any must-have native features, to confirm they work on both platforms before committing.
 
 ###### Development Tools: IDEs, SDKs, Emulators and Package Managers {p1}
 > Every platform ships a toolchain: an IDE, an SDK with compilers and platform libraries, emulators or simulators, a debugger and profiler, and a dependency manager. iOS work happens in Xcode on a Mac with the iOS SDK and Simulator, with libraries from Swift Package Manager. Android work happens in Android Studio with the Android SDK, the Android Emulator and Gradle. Flutter adds its own SDK and the `flutter` command on top of both, usually inside VS Code or Android Studio, with packages from pub.dev. Learning the tools well (debugger, layout inspector, profiler) speeds up everything else; the common mistake is testing only in the emulator.
@@ -339,6 +346,7 @@ class Greeting extends StatelessWidget {
 | Profiler | Instruments | Android Studio Profiler | Flutter DevTools |
 | Packages | Swift Package Manager | Maven repositories via Gradle | pub.dev |
 ? Why should release builds come from a command-line tool in CI rather than from an IDE button?
+= Command-line builds in CI run in a clean, reproducible environment with versioned configuration and managed signing keys, so every release is built the same way. An IDE button depends on one developer's machine, local settings and uncommitted files.
 ```swift
 // swift-tools-version:5.9
 // Package.swift: declare platforms and dependencies with Swift Package Manager
@@ -397,6 +405,7 @@ dependencies:
 | Resources | `Assets.xcassets` | `res/` | `assets/` |
 | Source folder | `StoryApp/` | `app/src/main/java/` | `lib/` |
 ? Where would you look first to find which screen opens at launch on each platform?
+= On iOS, the `@main` `App` struct (SwiftUI) or the app and scene delegates with `Info.plist`; on Android, the `AndroidManifest.xml`, looking for the `Activity` with the `MAIN` and `LAUNCHER` intent filter; in Flutter, `main()` calling `runApp`.
 ```swift
 // StoryApp.swift: the entry point the OS launches
 import SwiftUI
@@ -458,6 +467,7 @@ class HomeScreen extends StatelessWidget {
 | In the background | `.background` | `onStop` | `paused` |
 | Torn down | Process suspended or killed | `onDestroy` | `detached` |
 ? Why should an app save a draft when it moves to the background rather than only when the user taps Back?
+= Once in the background, the OS may suspend or kill the app at any time to free memory, without further callbacks, so the user may never come back to tap Back. Saving on the background transition ensures the draft is not lost.
 ```swift
 import SwiftUI
 
@@ -535,6 +545,7 @@ class _EditorScreenState extends State<EditorScreen> with WidgetsBindingObserver
 - After launch, crash reporting and analytics drive the next iteration.
 - Automate build, test and signing in CI so releases are repeatable.
 ? Why release with a staged rollout instead of 100% at once?
+= A staged rollout releases to a small percentage of users first, so a crash or bad bug that tests missed hits only a few people. You watch crash reports and metrics, then expand gradually, or halt the rollout before it reaches everyone.
 ```bash
 # Typical Android release loop
 ./gradlew test                 # unit tests
@@ -581,6 +592,7 @@ flutter build appbundle && flutter build ipa
 | Device features | Which sensors or permissions are needed? |
 | Feedback | What did users expect that was missing? |
 ? Every tester stopped at your prototype's sign-up screen. What do you change before building the real app?
+= Treat it as a usability finding: interview or watch testers to learn why, then simplify or remove the step, for example by deferring sign-up until it is needed, offering guest mode or social sign-in, and cutting fields. Test the revised prototype again before building the real app.
 ```text
 when ButtonAdd.Click
     if TextBoxTask.Text is not empty
@@ -701,6 +713,7 @@ await FirebaseAnalytics.instance.logEvent(
 | DevOps engineer | Pipelines, infrastructure | CI, signing, release automation |
 | Data analyst | Dashboards, insights | Analytics events |
 ? A design ignores Android's back navigation. How do you raise it with the designer?
+= Raise it early and constructively: explain that Android users expect the system back gesture and button to work, reference the platform guidelines, describe the concrete problem (users can't leave the screen as expected), and propose a fix together, such as defining what back does on each screen.
 
 ###### Skills and Specialisations {p1}
 > Employers hire for one platform in depth plus breadth around it. The core stack is a language (Kotlin or Swift, or Dart or TypeScript for cross-platform), the UI toolkit, networking with REST or GraphQL, local persistence, dependency injection, testing and Git. Beyond that, people specialise: performance, accessibility, security, animation, media, or cross-platform and backend knowledge. Soft skills, such as explaining trade-offs and working with designers, separate strong engineers from average ones.
@@ -737,6 +750,7 @@ await FirebaseAnalytics.instance.logEvent(
 | Staff / Lead | Cross-team technical direction | Strategy, organisation-wide impact |
 
 ? What would you build and publish in your first three months to show employers real skills?
+= A small but complete, polished app that solves a real problem, published to a store so you handled signing, listing and updates. Keep the code public with a clear README, screenshots and tests, and ship a few updates based on user feedback.
 
 ###### Interviews and Job Search {p1}
 > Mobile hiring usually combines a recruiter screen, a technical interview on language and platform fundamentals, a practical exercise (a small app or a live coding task) and a conversation about architecture and teamwork. Preparation is mostly practice: build the sort of screen they ask for, explain your decisions out loud and know your own projects deeply. Treat rejections as feedback and keep iterating on both skills and applications.
@@ -762,6 +776,7 @@ await FirebaseAnalytics.instance.logEvent(
 - Protocols, extensions and generics, not deep inheritance, are the main tools for sharing behaviour
 - **Final project:** a console program exercising the language fundamentals
 ? Why does Swift favour `let` and value types by default?
+= Constants and values cannot be changed unexpectedly, so code is easier to reason about, safer across threads, and the compiler can optimise better. Value types are copied, so nothing else can mutate your copy behind your back.
 
 ##### Introduction to Swift {p1}
 > Swift is Apple's compiled, type-safe language for its platforms, created as a modern successor to Objective-C. You can experiment in Xcode, Swift Playgrounds or the command line. This module explains what kind of language Swift is, how code is built and run, and where the safety guarantees come from, so the rest of the course makes sense.
@@ -800,6 +815,7 @@ echo 'print("Hello from a script")' > hello.swift
 swift hello.swift
 ```
 ? What is the difference between a compile-time error and a runtime trap?
+= A compile-time error is caught by the compiler before the program runs, such as a type mismatch or a non-exhaustive `switch`. A runtime trap happens while the program runs and stops it with a fatal error, such as force-unwrapping `nil`, an index out of range or integer overflow.
 
 ###### Language Philosophy: Safety, Clarity, Performance {p1}
 > Swift's design goals are safe, fast and expressive, in that order of default. Safety comes from making dangerous things explicit: absence is an `Optional`, mutation needs `var`, and overriding needs `override`. Clarity comes from argument labels that read like English at the call site. Performance comes from value types, static dispatch where possible, and no garbage-collector pauses. Understanding these goals explains why Swift code often looks stricter than JavaScript or Python.
@@ -937,6 +953,7 @@ let forced: String? = nil
 // print(forced!)                        // crash: unexpectedly found nil
 ```
 ? What happens if you force-unwrap a nil optional?
+= The program crashes with a runtime trap, "Fatal error: Unexpectedly found nil while unwrapping an Optional value". Use `if let`, `guard let` or `??` instead unless `nil` truly cannot happen.
 
 ###### Tuples {p2}
 > A tuple groups a fixed number of values, possibly of different types, into one compound value without declaring a struct. They are ideal for returning several results from a function or for quick local grouping. Elements can be named or accessed by position, and a tuple can be decomposed into separate constants. For data that lives beyond a few lines or is part of an API, define a struct instead, because tuples have no methods and cannot conform to protocols.
@@ -1128,6 +1145,7 @@ print(composed.utf8.count, decomposed.utf8.count)               // 5 6
 for (i, ch) in word.enumerated() { print(i, ch) }
 ```
 ? Why can't you write `word[2]` in Swift?
+= A `Character` is a grapheme cluster of variable size, so finding the nth one requires walking the string from the start. Swift therefore uses `String.Index` instead of integer subscripts to make that cost explicit, for example `word[word.index(word.startIndex, offsetBy: 2)]`.
 
 ###### Everyday String API {p1}
 > Most text work uses a small set of methods: testing (`hasPrefix`, `contains`, `isEmpty`), transforming (`uppercased`, `lowercased`, `trimmingCharacters`), splitting and joining (`split`, `components`, `joined`), and replacing (`replacingOccurrences`). Since Swift 5.7 strings also support `contains`, `split`, `replacing` and `firstMatch` with Swift Regex. `split` returns substrings and omits empty pieces by default, which differs from `components(separatedBy:)`. Case-insensitive search should use `localizedCaseInsensitiveContains` for user-facing text.
@@ -1564,6 +1582,7 @@ byReference()                              // x = 20
 byValue()                                  // x = 10
 ```
 ? Why does `next` keep counting even though `makeCounter` has returned?
+= The closure captured the counter variable by reference, which moves it to the heap and keeps it alive as long as the closure exists. Each call to `next` updates that same shared variable, even though the function's scope has ended.
 
 ###### Escaping Closures and Retain Cycles {p1}
 > A closure parameter is non-escaping by default: it must finish before the function returns, which lets the compiler avoid heap allocation. If the closure is stored or called later, such as a network completion handler, mark the parameter `@escaping`. An escaping closure that captures `self` strongly, while `self` owns the closure, creates a retain cycle and neither is freed. Break it with a capture list: `[weak self]` (self becomes optional) or `[unowned self]` (crashes if freed). In structs, escaping closures need no weak capture because structs are not reference counted.
@@ -1608,6 +1627,7 @@ loader = nil                                  // Loader freed (no leak)
 - Autoclosures cannot take arguments; use a normal closure when parameters are needed
 - Reserve it for APIs where deferred evaluation is the obvious expectation, such as logging
 ? Why can `??` skip evaluating its right-hand side when the left side is not nil?
+= Its right-hand parameter is an `@autoclosure`, so the expression is wrapped in a closure and only evaluated if `??` calls it, which happens only when the left side is `nil`.
 ```swift
 var debugEnabled = false
 
@@ -1785,6 +1805,7 @@ print(counter.value)               // 1
 // let fixed = Counter(); fixed.increment()   // error: cannot mutate a let struct
 ```
 ? Why can you change a property of a class held in a `let`, but not of a struct?
+= A class `let` makes the **reference** constant, but the object it points to can still be mutated. A struct is a value, so `let` makes the whole value, including all its properties, immutable.
 
 ###### Properties and Observers {p1}
 > Stored properties hold a value; computed properties calculate one on each access with a getter (and an optional setter) and take no storage. `lazy var` defers initialization until first use, useful for expensive objects, and must be a `var`. Property observers `willSet` and `didSet` run whenever the value is assigned, which is a lightweight way to update UI or validate. Type properties (`static`) belong to the type itself. Property wrappers such as `@State` and `@Published` generalize these ideas.
@@ -1829,6 +1850,7 @@ print(t.report)          // building, then T=22
 - Inside a type method, `self` refers to the type, not an instance
 - Methods use the same argument-label rules as functions
 ? Why does a struct method need `mutating` while a class method does not?
+= A struct is a value type and its methods receive an immutable `self` by default, so `mutating` marks methods that change the value, and they can only be called on a `var`. A class method changes the shared instance through a reference, which does not change the reference itself.
 ```swift
 struct Counter {
     var count = 0
@@ -1870,6 +1892,7 @@ print(Shape.describe(), Circle.describe())   // shape circle
 - Return an optional for lookups that may fail, as `Dictionary` does
 - Validate indices with `precondition` or return nil instead of trapping unexpectedly
 ? How does a subscript differ from a computed property?
+= A subscript is accessed with square brackets and takes parameters, like `grid[row, col]`, and can be overloaded by parameter type. A computed property has a name and takes no parameters; both use getters and optional setters.
 ```swift
 struct Matrix {
     let rows: Int, columns: Int
@@ -2007,6 +2030,7 @@ print(heaviest(Bike(), Truck()))             // 6
 - Protocols use `associatedtype` for their own placeholders
 - `some Protocol` in a parameter is shorthand for a generic parameter
 ? Why is a generic `Stack<Element>` safer than a stack of `Any`?
+= `Stack<Element>` fixes the element type at compile time, so pushing a wrong type fails to compile and popping returns the right type without casting. A stack of `Any` accepts anything and needs runtime casts that can fail.
 ```swift
 func largest<T: Comparable>(_ items: [T]) -> T? {
     guard var best = items.first else { return nil }
@@ -2165,6 +2189,7 @@ class Timer2 {
 }
 ```
 ? When would you choose `unowned` over `weak`?
+= Use `unowned` when the referenced object is guaranteed to live at least as long as the referrer, for example a customer's credit card pointing back to its customer. It avoids optional handling but crashes if accessed after the object is freed, so use `weak` whenever the other side may go away first.
 
 ###### Memory Safety and Exclusive Access {p1}
 > Swift guarantees memory safety: you cannot read uninitialized memory, use a freed object or index outside an array without a trap. One rule needs explicit attention, the law of exclusivity: while a variable is being modified (a write access), no other code may read or write the same variable at the same time. Conflicts arise with `inout` parameters, `mutating` methods and properties of a struct, and the compiler reports most of them at compile time; the rest trap at runtime with "simultaneous accesses". The fix is usually to make a local copy before the call.
@@ -2176,6 +2201,7 @@ class Timer2 {
 - Copy the value into a local constant to break the overlap
 - Unsafe pointers (`UnsafeMutablePointer`) opt out of these checks; avoid them unless necessary
 ? Why does passing the same variable as two `inout` arguments fail to compile?
+= Each `inout` argument is a write access that lasts for the whole call, so two of them on the same variable would overlap and violate the **law of exclusivity**. The compiler detects the conflicting accesses statically and rejects the code to prevent unpredictable results.
 ```swift
 var stepSize = 1
 
@@ -2214,6 +2240,7 @@ print(a, b)                     // 20 20
 - The main thread owns the UI: never block it and never touch UI from a background thread
 - **Final project:** a list-detail app with a table view and navigation
 ? Why do table views reuse cells?
+= Only about a screenful of rows is visible at once, so creating a cell per item would waste memory and time. Reusing cells that scroll off screen through `dequeueReusableCell` keeps memory constant and scrolling smooth even for thousands of rows.
 
 ##### Becoming an iOS Developer {p1}
 > Overview of the iOS platform, tools and ecosystem, and how an app is structured and runs. Before writing UI code you need a mental model of what an app is: a bundle of code and resources, running in a sandbox, driven by an event loop and a lifecycle that the system controls. This module walks through the platform layers, the app lifecycle, the structure of a project, and how an app reaches the App Store.
@@ -2297,6 +2324,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 }
 ```
 ? Which delegate creates the window in a scene-based app?
+= The **scene delegate**: `scene(_:willConnectTo:options:)` in `UISceneDelegate` creates the `UIWindow` and sets its root view controller. The app delegate handles process-level events such as launch and push registration.
 
 ###### The Main Thread and the Run Loop {p1}
 > All UI work runs on the main thread, driven by the main run loop, which waits for events (touches, timers, network callbacks) and processes them one at a time. If you do slow work on the main thread, such as parsing a large file, the run loop cannot process touches or redraw, and the app appears frozen; the system watchdog may kill an app that stays unresponsive. The rule is simple: do heavy work in the background and update UI on the main thread. UIKit is not thread-safe, so touching views from a background thread causes undefined behaviour and crashes.
@@ -2347,6 +2375,7 @@ final class ImageViewController: UIViewController {
 | Windows or Linux, building iOS apps | Rent a cloud Mac or use macOS CI machines |
 | Need one codebase for iOS and Android | Cross-platform framework, still built on macOS for iOS |
 ? Why is a Mac still required to ship an iOS app built with a cross-platform framework?
+= Building, signing and uploading an iOS app requires Xcode and the iOS SDK, which run only on macOS. A cross-platform framework still produces a native iOS project that Xcode must compile and sign, so you need a Mac or a cloud Mac build service.
 ```bash
 # Verify the installation from Terminal
 xcodebuild -version                 # e.g. Xcode 16.0, Build version ...
@@ -2405,6 +2434,7 @@ xcodebuild -exportArchive \
 | Inspector | Attributes of the selection | Cmd+Option+0 |
 | Debug area | Variables and console | Cmd+Shift+Y |
 ? Where does the bundle identifier of a new project come from?
+= It is formed from the **organization identifier** plus the **product name** you enter when creating the project, for example `com.example.StoryApp`. You can change it later in the target's settings.
 ```bash
 # Clone an existing project and open it in Xcode
 git clone https://github.com/example/StoryApp.git
@@ -2475,6 +2505,7 @@ func makeDetail() -> UIViewController {
 }
 ```
 ? Why are outlets safe to use in `viewDidLoad` but not in `init`?
+= Outlets are connected when the view is loaded from the storyboard or XIB, which happens after `init` and before `viewDidLoad`. In `init` they are still `nil`, and accessing an implicitly unwrapped `UILabel!` then crashes.
 
 ###### Debugging: Breakpoints, Console and View Debugger {p1}
 > A breakpoint pauses the app on a line so you can inspect variables in the debug area. Right-click a breakpoint to add a condition, an action (log a message, play a sound) or make it automatically continue, which is often better than scattering `print`. The LLDB console lets you evaluate code (`po variable`, `p expr`). The Debug View Hierarchy shows a 3D exploded view of the UI so you can find a hidden view or a wrong constraint, and the Memory Graph shows leaked objects. Learn to read a crash log: the top frame in your own code usually points to the cause.
@@ -2573,6 +2604,7 @@ final class CardViewController: UIViewController {
 }
 ```
 ? Why is `bounds.origin` usually `(0, 0)` while `frame.origin` is not?
+= `bounds` describes the view in its own coordinate system, whose origin is normally its own top-left corner, `(0, 0)`. `frame` describes the view's position and size in its superview's coordinates, so its origin is wherever the view sits in the parent.
 
 ###### Common Views and Controls {p1}
 > UIKit ships ready-made views: `UILabel` for text, `UIImageView` for images, `UIButton` for taps, `UITextField` and `UITextView` for input, `UISwitch`, `UISlider` and `UISegmentedControl` for settings, and `UIActivityIndicatorView` for progress. Controls (`UIControl` subclasses) send actions for events like `.touchUpInside` or `.valueChanged`. Use configuration objects such as `UIButton.Configuration` for modern buttons with images and padding. Prefer these standard views because they bring accessibility, Dark Mode and localization for free.
@@ -2708,6 +2740,7 @@ final class FormViewController: UIViewController {
 | View | How to draw | `UILabel`, `StoryCell` |
 | Controller | Model and view | `StoryListViewController` |
 ? Why should a model type avoid importing UIKit?
+= The model should hold only data and business rules, independent of how it is displayed. Keeping UIKit out makes it reusable (for SwiftUI, widgets or other platforms), easy to unit test, and enforces the separation that MVC relies on.
 ```swift
 import UIKit
 
@@ -2831,6 +2864,7 @@ final class GestureViewController: UIViewController {
 - Ask good questions: goal, expected vs actual behaviour, error text and minimal code
 - Write `///` comments in your own code so Quick Help documents it for teammates
 ? What should a good question about a bug include?
+= The exact error message and relevant stack trace, a minimal code sample that reproduces it, what you expected versus what happened, what you already tried, and your environment such as Xcode, Swift and iOS versions.
 ```swift
 import UIKit
 
@@ -2961,6 +2995,7 @@ final class StoryCell: UITableViewCell {
 // tableView.register(StoryCell.self, forCellReuseIdentifier: StoryCell.reuseID)
 ```
 ? What bug appears if you forget to reset an image in `prepareForReuse`?
+= The reused cell keeps showing the previous row's image, and a late image download from the old row can land on the new row, so users see wrong or flickering images while scrolling. Clear the image and cancel the pending load in `prepareForReuse`.
 
 ###### Updating Data: reloadData and Row Animations {p1}
 > After your array changes, the table does not know. `reloadData()` throws everything away and rebuilds the visible cells, which is simple but loses scroll animations and selection. For smoother updates change the model first and then call `insertRows`, `deleteRows` or `reloadRows` with the exact index paths inside `performBatchUpdates`. The count returned by the data source must match: inserting a row without updating the array first raises "invalid number of rows" and crashes. Also update the table on the main thread, and use `refreshControl` for pull-to-refresh.
@@ -3189,6 +3224,7 @@ func makeTabs() -> UITabBarController {
 - Children can be swapped at runtime, for example a loading child replaced by a content child
 - `children` lists the current child controllers
 ? What goes wrong if you add a child's view without calling `addChild`?
+= The child view controller is not in the controller hierarchy, so it does not receive lifecycle callbacks such as `viewWillAppear`, rotation and trait changes, and its own navigation or presentation calls can misbehave. Call `addChild`, add the view, then `didMove(toParent:)`.
 ```swift
 import UIKit
 
@@ -3267,6 +3303,7 @@ final class SettingsViewController: UIViewController, ColorPickerDelegate {
 }
 ```
 ? Why must a delegate property be `weak`?
+= The parent usually holds a strong reference to the child that has the delegate, and the delegate points back to the parent. A strong delegate would form a retain cycle and leak both objects; `weak` breaks the cycle.
 
 ##### Declarative UI {p1}
 > SwiftUI describes UI as a function of state; the framework updates views when state changes. Instead of creating views and mutating them (UIKit), you write what the screen should look like for the current data, and SwiftUI computes the changes. This module is a first taste: the view and modifier model, state and bindings, lists and navigation, and how to mix SwiftUI with UIKit.
@@ -3292,6 +3329,7 @@ final class SettingsViewController: UIViewController, ColorPickerDelegate {
 - Build views in `loadView` or `viewDidLoad` with Auto Layout anchors
 - Code-based UI and SwiftUI both describe screens in Swift; SwiftUI goes further by making it declarative
 ? Which `Info.plist` entries must be removed when deleting `Main.storyboard`?
+= Remove the **"Main storyboard file base name"** (`UIMainStoryboardFile`) entry and the scene configuration's **"Storyboard Name"** (`UISceneStoryboardFile`) entry, then create the window and root view controller in code in the scene delegate.
 ```swift
 import UIKit
 
@@ -3364,6 +3402,7 @@ struct ProfileCard: View {
 }
 ```
 ? How does `.padding().background(.red)` differ from `.background(.red).padding()`?
+= Modifiers apply in order, each wrapping the previous view. `.padding().background(.red)` colours the padded area, so the red extends around the content; `.background(.red).padding()` colours only the content and adds clear space outside it.
 
 ###### State, Binding and Data Flow {p1}
 > `@State` stores a value owned by the view; when it changes, SwiftUI re-runs `body` for that view and its children. Pass state to a child with `@Binding`, which gives read and write access to the parent's value (create it with `$count`). For model objects shared across screens use an `@Observable` class (iOS 17), held in the view with `@State` when the view owns it, or passed in directly; `@Environment` injects values down the tree. Think of it as one source of truth per piece of data. Mark `@State` properties `private` and never mutate state during `body`.
@@ -3617,6 +3656,7 @@ struct StoryRow: View {
 }
 ```
 ? Why does an icon-only button need an `accessibilityLabel`?
+= VoiceOver reads the label aloud to describe an element; an icon has no text, so VoiceOver would announce nothing useful, or the image name. A label like "Delete" tells blind users what the button is.
 
 #### iOS App Fundamentals {p2} {#course-ios-app-fundamentals}
 > Builds production-style iOS apps: design, concurrency, networking, background work, persistence, notifications, SwiftUI and testing. You can build an app that fetches data from an API, caches it locally and ships to the App Store. (Intermediate level.)
@@ -3627,6 +3667,7 @@ struct StoryRow: View {
 - Ask permission in context (notifications, location) and handle denial gracefully
 - **Final project:** a data-driven app that loads from a server and saves favourites to a database
 ? Which work must happen on the main thread?
+= All UI work: creating and updating views, layout and rendering, and handling touches and other UIKit or SwiftUI events. Network calls, disk I/O, large JSON decoding and image processing belong on background threads.
 
 ##### iOS App Development Basics {p2}
 > This module recaps the building blocks every larger iOS app rests on: how the process starts, how windows and scenes are managed, how a view controller moves through its lifecycle, and how data flows between model, view and controller. Understanding these hooks tells you where to put setup code, when views have a real size, and where permissions and configuration live. The sub-topics go from the process outward to the screen: app and scene lifecycle, view controller lifecycle, MVC data flow, and `Info.plist`.
@@ -3652,6 +3693,7 @@ struct StoryRow: View {
 - SwiftUI apps use `@main struct MyApp: App` with a `WindowGroup`; use `@UIApplicationDelegateAdaptor` for delegate hooks
 - Never assume a single window: store UI state per scene, not in globals
 ? Which delegate should create the `UIWindow` in a scene-based app?
+= The **scene delegate**, in `scene(_:willConnectTo:options:)`, because each scene owns its own window and an iPad may show several scenes. The app delegate handles process-wide setup only.
 ```swift
 import UIKit
 
@@ -3731,6 +3773,7 @@ final class ProfileViewController: UIViewController {
 - Extract networking, formatting and persistence into separate objects so controllers stay thin
 - MVVM is a refinement: a view model holds presentation logic and is easy to unit test
 ? Why should a delegate property usually be declared `weak`?
+= The child typically holds the delegate, which is often the parent that strongly owns the child. A strong delegate would create a retain cycle so neither is freed; `weak` avoids the leak.
 ```swift
 import UIKit
 
@@ -3799,6 +3842,7 @@ func requestCamera(from vc: UIViewController) async {
 - `@IBOutlet` references a view; `@IBAction` receives an event from a control
 - Use breakpoints, `po` in the LLDB console and the view debugger to find problems
 ? Why must `translatesAutoresizingMaskIntoConstraints` be false for views constrained in code?
+= Otherwise UIKit converts the view's autoresizing mask into its own constraints, which conflict with the constraints you add and cause unsatisfiable-constraint errors or wrong layouts. Interface Builder sets it to false for you; code does not.
 ```swift
 import UIKit
 
@@ -3842,6 +3886,7 @@ final class GreetingViewController: UIViewController {
 - Pass data back with a `weak` delegate or a closure
 - Segues hand over data in `prepare(for:sender:)`
 ? Why must the model array be updated before calling `insertRows`?
+= The table checks consistency after the update: the row count from the data source must equal the old count plus inserted rows. If the model was not updated first, `numberOfRowsInSection` returns the old count and the app crashes with an invalid-update exception.
 ```swift
 import UIKit
 
@@ -3885,6 +3930,7 @@ final class MealListViewController: UITableViewController {
 - Provide accessibility labels for icon-only buttons
 - Test with large text sizes, Dark Mode and VoiceOver
 ? Why do semantic colours make Dark Mode support almost free?
+= Semantic colours such as `.label` and `.systemBackground` describe a role, not a fixed value, and the system resolves them to different values in light and dark appearance. The UI adapts automatically without custom colour code.
 ```swift
 import SwiftUI
 
@@ -3935,6 +3981,7 @@ struct FavouriteToggle: View {
 | Complementary | Opposite hues | High contrast, energetic |
 | Triadic | Three evenly spaced hues | Vibrant, balanced |
 ? Why should status never be communicated by colour alone?
+= Colour-blind users, people in bright sunlight or on low-quality screens, and screen reader users may not perceive the difference. Pair colour with an icon, text label or shape so the meaning is still clear.
 ```swift
 import SwiftUI
 
@@ -3970,6 +4017,7 @@ struct StatusBadge: View {
 | Body | 17 | Main reading text |
 | Caption | 12 | Secondary details |
 ? Why are text styles better than fixed font sizes?
+= Text styles like `.body` and `.headline` scale with the user's **Dynamic Type** setting and keep a consistent hierarchy. Fixed sizes ignore accessibility text settings, so users who need larger text can't read the app.
 ```swift
 import SwiftUI
 
@@ -4010,6 +4058,7 @@ struct ArticleHeader: View {
 | Prototype | Clickable | Can users complete the task? |
 
 ? What is the difference between a wireframe and a mockup?
+= A **wireframe** is a low-fidelity, greyscale layout of structure and hierarchy without colours or polish, so feedback focuses on usefulness. A **mockup** is a high-fidelity static design with real colours, typography, images and spacing.
 ```text
 Flow: Save a favourite meal
 
@@ -4068,6 +4117,7 @@ struct MealRow: View {
 | Primary action | Bar button or inline button | Floating action button |
 | Units | Points | dp |
 ? Why is a hamburger menu usually a poor choice for an iOS app's main navigation?
+= iOS users expect a bottom tab bar for top-level sections, which keeps destinations visible and reachable with one thumb. A hamburger menu hides navigation behind a tap at the top, reduces discoverability and feels like a non-native convention on iOS.
 ```swift
 import SwiftUI
 
@@ -4217,6 +4267,7 @@ DispatchQueue.global(qos: .userInitiated).async {
 - Threads share memory, so concurrent writes to the same data need protection
 - Prefer queues and tasks over raw `Thread`: threads are expensive (stack memory) and easy to oversubscribe
 ? Why does a long loop in a button handler freeze the UI?
+= Button handlers run on the main thread, which also handles touches, layout and drawing. While the loop runs nothing else can be processed, so the screen stops updating and taps are ignored until it finishes; move the work to a background task.
 ```swift
 import Foundation
 
@@ -4255,6 +4306,7 @@ func offloadedExample() {
 | Main | One at a time on main thread | In order | UI updates |
 
 ? Which queue type would you use to protect a mutable dictionary?
+= A **serial queue**, which runs one block at a time so reads and writes never overlap. Alternatively use a concurrent queue with barrier writes, or an actor in modern Swift.
 ```swift
 import Foundation
 
@@ -4294,6 +4346,7 @@ final class SafeCounter {
 | `queue.sync` | Blocked until done | Block's result | Deadlock if same serial queue |
 
 ? What happens if you call `DispatchQueue.main.sync` from the main thread?
+= It deadlocks: `sync` blocks the main thread waiting for the block, but the block can't run until the main queue is free, so it waits forever. GCD usually detects this and crashes the app.
 ```swift
 import Foundation
 
@@ -4371,6 +4424,7 @@ func syncFavourites() async {}
 - Never call `wait()` on the main thread, and do not mix semaphores into new async/await code
 - With Swift concurrency, `async let` or `TaskGroup` replaces most group use
 ? What happens if you call `leave()` more times than `enter()`?
+= The group's counter goes negative and the app crashes; unbalanced `leave()` calls are a programming error. Every `enter()` must be matched by exactly one `leave()` on every path.
 ```swift
 import Foundation
 
@@ -4419,6 +4473,7 @@ func fakeRequest(_ name: String, completion: @escaping (String) -> Void) {
 | Delegation | Ongoing events, many methods | Retain cycles without `weak` |
 | async/await | New code | Requires an async context |
 ? Why should a completion handler use `Result` instead of `(Data?, Error?)`?
+= `Result` forces exactly one of success or failure, so the compiler makes the caller handle both cases. `(Data?, Error?)` allows invalid combinations such as both `nil` or both set, which callers must guess how to handle.
 ```swift
 import Foundation
 
@@ -4509,6 +4564,7 @@ long.cancel()
 - Async properties and `for try await` loops over `AsyncSequence` work too
 - Do not block with semaphores waiting for async work: that can deadlock the cooperative thread pool
 ? What does `await` actually do at runtime?
+= It marks a possible **suspension point**: if the awaited work is not ready, the function pauses and releases its thread for other work. When the result arrives, the function resumes, possibly on a different thread, without blocking anything while it waits.
 ```swift
 import Foundation
 
@@ -4559,6 +4615,7 @@ func run() async {
 | `Task.detached` | One | No | Independent work with no inherited context |
 
 ? Why can `async let` not be used to start work for each element of an array?
+= `async let` declares a fixed number of child tasks known at compile time, one per binding. For a dynamic number such as one per array element, use `withTaskGroup` or `withThrowingTaskGroup` and add a child task in a loop.
 ```swift
 import Foundation
 
@@ -4604,6 +4661,7 @@ handle.cancel()
 - Do not put heavy CPU work on `@MainActor`; move it to a nonisolated async function or another actor
 - In Swift 6 you can set default `@MainActor` isolation for an app target
 ? Why does calling an actor method require `await` even if the method is not async?
+= The actor allows only one task at a time to run on it, so a caller from outside may have to wait for its turn. `await` marks that potential suspension point, even though the method itself is synchronous inside the actor.
 ```swift
 import Foundation
 
@@ -4659,6 +4717,7 @@ final class GalleryModel {
 | `actor Counter { var n = 0 }` | Yes | Actor serialises access |
 
 ? How can you fix a mutable class that must be shared between tasks?
+= Convert it to an **actor**, or make it `final` with only immutable `let` properties so it can conform to `Sendable`. If neither fits, protect its state with a lock and mark it `@unchecked Sendable`, taking responsibility for safety yourself.
 ```swift
 import Foundation
 
@@ -4721,6 +4780,7 @@ final class LockedBox<T>: @unchecked Sendable {
 - `URLSessionConfiguration.waitsForConnectivity = true` waits for a connection instead of failing
 - Call `cancel()` when monitoring is no longer needed
 ? Why should an app not skip a request just because the monitor reports no connection?
+= The monitor's status can lag or be wrong, for example captive portals, VPNs or a connection that just came back. It is better to attempt the request (optionally with `waitsForConnectivity`) and handle the actual error, using the monitor only for UI hints such as an offline banner.
 ```swift
 import Network
 import Observation
@@ -4762,6 +4822,7 @@ final class ConnectivityMonitor {
 | `.ephemeral` | Memory only | Private or sensitive sessions |
 | `.background(withIdentifier:)` | Managed by the system | Large transfers while suspended |
 ? What is the difference between a default and an ephemeral session?
+= A **default** session persists its cache, cookies and credentials to disk. An **ephemeral** session keeps them only in memory and discards them when the session ends, like private browsing.
 ```swift
 import Foundation
 
@@ -4846,6 +4907,7 @@ func makeCreateRequest(token: String) throws -> URLRequest {
 - `download(for:)` writes large files to disk; `upload(for:from:)` sends a body
 - Reuse one session; creating a new session per request wastes connections
 ? Why does a 404 response not throw an error from `data(for:)`?
+= `data(for:)` only throws for transport failures such as no connection, timeouts or cancellation. A 404 is a valid HTTP response, so you must cast to `HTTPURLResponse` and check `statusCode` yourself.
 ```swift
 import Foundation
 
@@ -4925,6 +4987,7 @@ do {
 - Show user-friendly messages; log the technical detail
 - Use `LocalizedError` so `error.localizedDescription` is meaningful
 ? Which errors are worth retrying: 400, 404, 503?
+= Only **503 Service Unavailable**, which is a temporary server condition: retry with exponential backoff and a limit, honouring `Retry-After` if present. 400 and 404 mean the request itself is wrong, so retrying gives the same result.
 ```swift
 import Foundation
 
@@ -4972,6 +5035,7 @@ func load<T: Decodable>(_ type: T.Type, from request: URLRequest) async throws -
 - Cancel image loads for cells that scroll off screen
 - Define `protocol HTTPClient { func data(for:) async throws -> (Data, URLResponse) }` and make `URLSession` conform
 ? Why prefer `NSCache` over a plain dictionary for images?
+= `NSCache` evicts entries automatically when the system is low on memory and is thread-safe. A dictionary keeps every image until you remove it, so it can grow until the app is killed for memory pressure.
 ```swift
 import Foundation
 import UIKit
@@ -5012,6 +5076,7 @@ final class ImageLoader {
 | Size | Compact | More verbose |
 | Swift support | `Codable` with `JSONDecoder` | Event-driven `XMLParser` |
 ? Why must text from `foundCharacters` be accumulated instead of assigned?
+= The parser may call `foundCharacters` several times for one element's text, delivering it in chunks. Assigning would keep only the last chunk, so append into a buffer and read it in `didEndElement`.
 ```swift
 import Foundation
 
@@ -5058,6 +5123,7 @@ print(MealXMLParser().parse(Data(xml.utf8)).map(\.name))   // ["Soup", "Salad"]
 - Share generated files by URL from the temporary or caches directory
 - Receiving shared content from other apps needs a Share Extension target
 ? Why does sharing crash on iPad without a source view?
+= On iPad the share sheet is shown as a popover, which must be anchored to something. Without `popoverPresentationController?.sourceView` (with a source rect) or a bar button item, UIKit raises an exception.
 ```swift
 import SwiftUI
 import UIKit
@@ -5112,6 +5178,7 @@ struct MealShareButton: View {
 - Suspended apps can be terminated silently under memory pressure
 - Do not rely on `applicationWillTerminate`; it is not called in most cases
 ? When is the last reliable moment to save user data?
+= When the app moves to the background (`sceneDidEnterBackground` or `scenePhase` becoming `.background`). After suspension the system can terminate the app without calling any further code, so do not rely on termination callbacks.
 ```swift
 import SwiftUI
 import UIKit
@@ -5162,6 +5229,7 @@ func uploadPendingChanges() async {}
 | Background fetch / processing | Short scheduled work | `BGTaskScheduler` |
 | Remote notifications | Silent pushes that start work | `content-available` push |
 ? Why will an app that enables the audio background mode but never plays audio be rejected?
+= Each background mode must match real functionality, and App Review checks it. Declaring audio without playing audible content misuses the capability to keep the app running in the background, draining battery, so it violates the guidelines.
 ```swift
 import AVFoundation
 import CoreLocation
@@ -5241,6 +5309,7 @@ func refreshData() async throws {}
 - Re-create the session with the same identifier at launch to receive pending events
 - The system can retry and resume transfers over network changes
 ? Why can a background session not use a data task with an in-memory body?
+= The transfer is run by a system daemon that may continue after your app is suspended or terminated, so the request body must exist outside your process. Uploads therefore come from a file (`uploadTask(with:fromFile:)`) and downloads go to a file; in-memory data tasks would die with the app.
 ```swift
 import Foundation
 
@@ -5330,6 +5399,7 @@ struct MealsSplitView: View {
 - Decide up front which work must be on the main thread (UI and screen state only)
 - Write the states the screen can be in before writing the networking
 ? Why should the API client sit behind a protocol instead of being a concrete type the view model creates itself?
+= A protocol lets you inject the client, so tests can pass a fake that returns canned data or errors, and background refresh can reuse the same abstraction. If the view model creates a concrete client itself, it is tightly coupled to real networking and hard to test.
 ```swift
 struct Article: Decodable, Identifiable {
     let id: Int
@@ -5357,6 +5427,7 @@ enum ScreenState {
 - Inject `URLSession` so tests can use a session with a mock protocol
 - Mark the client `Sendable` so it can be shared between tasks safely
 ? What does `URLSession` do when the server answers with status 500, and how should the client react?
+= `URLSession` treats it as a successful transport and returns the data and response without throwing. The client must cast to `HTTPURLResponse`, see the status is not 2xx, and throw its own error (for example a server error) instead of trying to decode the body.
 ```swift
 enum APIError: Error { case badStatus(Int), decoding }
 
@@ -5387,6 +5458,7 @@ struct LiveArticleService: ArticleService {
 - Show a retry action in the failed state instead of an empty screen
 - In SwiftUI, `.task { }` starts work on appear and cancels it on disappear
 ? Why does the view model not need `DispatchQueue.main.async` when it updates its state?
+= The class is annotated `@MainActor`, so all its methods and state updates already run on the main thread. When it awaits the client, Swift hops off the main actor for that work and automatically returns to it afterwards.
 ```swift
 import SwiftUI
 
@@ -5419,6 +5491,7 @@ final class ListViewModel: ObservableObject {
 - Decode images off the main thread; only assign the finished image on the main actor
 - Check `Task.isCancelled` before doing expensive work in a child
 ? What happens to the in-flight downloads in a task group when the parent task is cancelled?
+= Cancellation propagates to all child tasks in the group, so each in-flight download is marked cancelled. Cancellation is cooperative: `URLSession` calls throw a cancellation error and children should check `Task.isCancelled`, and the group finishes once all children have ended.
 ```swift
 import UIKit
 
@@ -5455,6 +5528,7 @@ func loadThumbnails(for urls: [URL], cache: ImageCache, maxConcurrent: Int = 4) 
 - Set an expiration handler that cancels the work, and always call `setTaskCompleted`
 - Schedule the next refresh inside the handler so refreshes keep coming
 ? Why must the screen still load data on appear even though background refresh exists?
+= Background refresh is opportunistic: the system decides when, or whether, to run it based on usage, battery and network, and the user may have disabled it. Loading on appear guarantees fresh data when the user opens the screen, with cached data shown in the meantime.
 ```swift
 import BackgroundTasks
 
@@ -5554,6 +5628,7 @@ func saveNotes(_ notes: [Note]) throws {
 | Update | `UPDATE meal SET name = ? WHERE id = ?` |
 | Delete | `DELETE FROM meal WHERE id = ?` |
 ? Why must user input be bound to placeholders instead of inserted into the SQL string?
+= Interpolating input lets characters like quotes change the SQL itself, which is **SQL injection**, and can break on ordinary input such as an apostrophe. Binding with `sqlite3_bind_text` sends the value as pure data, never parsed as SQL.
 ```swift
 import Foundation
 import SQLite3
@@ -5595,6 +5670,7 @@ sqlite3_finalize(query)
 - The managed object model (`.xcdatamodeld`) defines entities, typed attributes and relationships; Xcode codegen creates `NSManagedObject` subclasses from it
 - The Core Data stack is model, persistent store coordinator, persistent store (SQLite file) and managed object context; `NSPersistentContainer` creates and wires all of them
 ? Why must you pass `NSManagedObjectID` between contexts instead of the object itself?
+= Managed objects belong to the context that fetched them and are not thread-safe, so using one from another context or queue causes crashes or corrupted data. The `NSManagedObjectID` is a thread-safe identifier; the other context fetches its own copy with `object(with:)` or `existingObject(with:)`.
 ```swift
 import CoreData
 
@@ -5681,6 +5757,7 @@ struct FavouritesView: View {
 - Fetch in batches (`fetchBatchSize` in Core Data) for large lists
 - Index frequently filtered attributes to avoid full scans
 ? Why is `NSPredicate(format: "title == '\(text)'")` a bad idea?
+= Interpolating user text into the format string allows predicate injection and breaks on input containing quotes or format characters. Use a placeholder instead, such as `NSPredicate(format: "title == %@", text)`, so the value is passed as data.
 ```swift
 import SwiftData
 
@@ -5715,6 +5792,7 @@ func removeAll(matching text: String, context: ModelContext) throws {
 - For biometric gating use `SecAccessControl` with `.biometryCurrentSet`
 - Check `OSStatus` results; ignoring them hides failures
 ? Why is the Keychain safer than `UserDefaults` for a login token?
+= Keychain items are encrypted with keys protected by the device passcode and Secure Enclave, with configurable accessibility such as only after first unlock and only on this device. `UserDefaults` is an unencrypted plist that can be read from backups or a compromised device.
 ```swift
 import Foundation
 import Security
@@ -5771,6 +5849,7 @@ enum Keychain {
 - Request again later is impossible; design the first ask carefully
 - Re-check status when the app returns to the foreground
 ? What can you do if the user already denied notifications?
+= The system prompt won't appear again, so explain the benefit in your own UI and offer a button that opens the app's page in Settings with `UIApplication.openSettingsURLString`, where the user can turn notifications on.
 ```swift
 import UserNotifications
 import UIKit
@@ -5846,6 +5925,7 @@ func cancelReminder() {
 - A notification service extension can modify content (for example download an image) before it shows
 - Never put sensitive data in the payload; it can be visible on the lock screen
 ? Why must the app send the device token to its server on every launch?
+= The token can change, for example after restoring a backup, reinstalling or migrating to a new device, and APNs rejects stale tokens. Registering on every launch and sending the current token keeps the server's record correct so pushes keep arriving.
 ```swift
 import UIKit
 import UserNotifications
@@ -5886,6 +5966,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 - Clear the badge with `setBadgeCount(0)` when the user has seen the content
 - Call the completion handler promptly in the delegate methods
 ? Why do you not see a banner for a notification that arrives while the app is open?
+= iOS does not show banners for apps in the foreground by default. Set a `UNUserNotificationCenterDelegate` and return presentation options like `[.banner, .sound]` from `willPresent` to show it anyway.
 ```swift
 import UserNotifications
 
@@ -5944,6 +6025,7 @@ final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
 | Layout | Auto Layout, `UIStackView` | `VStack`, `HStack`, `ZStack` |
 | List | `UITableView` | `List` |
 ? Why are SwiftUI views structs rather than classes?
+= Structs are cheap value types that SwiftUI can create and throw away on every update; a view is just a description of UI for the current state, not a long-lived object. State lives outside in property wrappers, and value semantics avoid shared mutable references.
 ```swift
 import SwiftUI
 
@@ -5984,6 +6066,7 @@ struct SettingsForm: View {
 - Pass values down; avoid reaching into global singletons from views
 - State changes should happen on the main actor
 ? Why is `@State` marked `private`?
+= `@State` is owned by that one view and SwiftUI manages its storage, so setting it from outside, such as through the initializer, would not work as expected. Marking it `private` enforces single ownership; other views receive a `@Binding` instead.
 ```swift
 import SwiftUI
 
@@ -6019,6 +6102,7 @@ struct SettingsScreen: View {
 - Environment modifiers like `.font` on a container apply to all children
 - Create reusable styling with a `ViewModifier` and a `View` extension
 ? Why does `.padding().background(.yellow)` look different from `.background(.yellow).padding()`?
+= Each modifier wraps the view produced so far. Padding first enlarges the view, so the yellow background fills the padded area; background first colours only the content, and the padding then adds transparent space around it.
 ```swift
 import SwiftUI
 
@@ -6111,6 +6195,7 @@ struct MealsView: View {
 - `LazyVStack` in a `ScrollView` is the alternative for custom layouts
 - Keep row views small and cheap; heavy work belongs in the model
 ? What goes wrong if each row's id changes whenever the list is redrawn?
+= SwiftUI treats every row as a brand-new element, so it discards and recreates rows on each redraw: row state such as text field contents or toggles is lost, animations become wrong or flicker, and performance suffers.
 ```swift
 import SwiftUI
 
@@ -6193,6 +6278,7 @@ struct RootNav: View {
 - `.task` can run again if the view disappears and re-appears; guard against redundant loads
 - Update state on the main actor; ignore `CancellationError`
 ? What makes `.task(id:)` better than `onChange` plus a manual `Task`?
+= `.task(id:)` ties the work to the view's lifetime: it automatically cancels the previous task when the id changes and when the view disappears, then starts a new one. A manual `Task` in `onChange` needs you to store and cancel it yourself, or stale searches can overwrite newer results.
 ```swift
 import SwiftUI
 
@@ -6249,6 +6335,7 @@ struct SearchView: View {
 - Name tests by behaviour: `testTotalIsZeroForEmptyCart`
 - Swift Testing (`@Test`, `#expect`) is the modern alternative for new unit tests
 ? Why should tests not depend on the order they run in?
+= Tests that depend on order pass or fail depending on which ran first, often because of shared state, and break when run alone, in parallel or randomised. Independent tests, each setting up fresh state in `setUp`, give reliable results that point to the real cause.
 ```swift
 import XCTest
 
@@ -6351,6 +6438,7 @@ final class MealsViewModelTests: XCTestCase {
 - Test cancellation by cancelling a `Task` and asserting the result
 - Inject a fast clock or a continuation-based fake to control timing
 ? Why is `sleep` a poor way to wait for async work in a test?
+= A fixed sleep is either too short, causing flaky failures on slow machines, or too long, making the suite slow. Awaiting the async call directly or using an `XCTestExpectation` with `fulfillment(of:timeout:)` waits exactly as long as needed.
 ```swift
 import XCTest
 
@@ -6442,6 +6530,7 @@ final class AddFavouriteUITests: XCTestCase {
 | UI-Localized | UI tests in several languages | Before release |
 | Nightly | Everything, sanitizers, repetitions | Scheduled |
 ? What advantage does a test plan configuration give over duplicating a scheme?
+= One test plan can define several configurations, such as different languages and regions, environment variables, sanitizers or repetition, that share common settings and run the same tests. You avoid maintaining many duplicated schemes that drift apart.
 ```bash
 # List the test plans attached to a scheme
 xcodebuild -scheme MealApp -showTestPlans
@@ -6486,6 +6575,7 @@ xcodebuild test -scheme MealApp -testPlan UI-Localized \
 | Push, iCloud, Apple Pay capabilities | No | Yes |
 | Code-level technical support | No | Yes |
 ? When should you enroll as an organization rather than an individual?
+= Enroll as an organization when a company or legal entity publishes the app, so the store lists the company name as seller and several team members can be given roles. It needs a legal entity, a D-U-N-S number and a website; individuals publish under their personal name.
 ```bash
 # Check which teams and signing identities your Mac can use after enrolling
 security find-identity -v -p codesigning
@@ -6519,6 +6609,7 @@ xcodebuild -scheme MealApp -configuration Release \
 | Entitlements | Capabilities the app may use | Per build |
 
 ? What is the role of the provisioning profile?
+= It ties a signing certificate, an App ID (bundle identifier and capabilities) and, for development or ad hoc builds, a list of devices together. iOS checks it to decide whether the signed app may install and run, and with which entitlements.
 ```bash
 # Inspect which identities are available for signing on this machine
 security find-identity -v -p codesigning
@@ -6540,6 +6631,7 @@ security cms -D -i build/MyApp.app/embedded.mobileprovision
 - Provide a test account if sign-in is required
 - Use TestFlight crash reports together with your own monitoring
 ? What is the difference between internal and external testers?
+= **Internal testers** are members of your App Store Connect team (up to 100) and get builds immediately without review. **External testers** (up to 10,000) are invited by email or public link, and the first build of each version needs Beta App Review.
 ```bash
 # Increment the build number so every upload is unique, then archive
 agvtool new-version -all 42
@@ -6594,6 +6686,7 @@ xcodebuild -exportArchive -archivePath build/MyApp.xcarchive \
 | Inaccurate privacy labels | Audit SDKs and data collection |
 
 ? What should you do first when a submission is rejected?
+= Read the rejection message carefully to find the exact guideline cited and the reviewer's notes, then reproduce the problem. Fix it, or reply in App Store Connect to clarify or ask a question, before resubmitting; appeal only if you believe the review was mistaken.
 ```text
 Review notes example:
 
@@ -6612,6 +6705,7 @@ Push notifications are optional and requested after the first reminder is set.
 - Warning signs (rigidity, fragility, God classes, long `when` chains) tell you which principle to apply.
 - Over-applying principles creates needless abstraction; refactor when a real change pressure appears.
 ? Which SOLID principle does a long `when (type)` that you edit for every new type violate?
+= The **Open/Closed Principle**: the code is not closed for modification, since each new type means editing it. Replace the branches with polymorphism, an interface or subclass per type, so new types are added without touching existing code.
 
 ##### Object-Oriented Programming Principles {p2}
 > OOP rests on encapsulation, abstraction, inheritance and polymorphism. Understanding them precisely is the base for judging design quality. This module explains each pillar with Kotlin, shows how they interlock, and names the typical misuse of each so you can recognise weak designs.
@@ -6968,6 +7062,7 @@ void main() {
 - Delegation (`by`) in Kotlin forwards interface implementation to a member.
 - Dependencies point from the user to the used; keep them one-directional to avoid cycles.
 ? Is an `Engine` in a `Car` aggregation or composition, and why?
+= Usually **composition**, if the engine's lifetime is tied to the car that creates and owns it. If engines are separate parts that can be removed and reused in another car, it is aggregation; the deciding question is whether the part can outlive the whole.
 ```swift
 protocol Logger { func log(_ msg: String) }
 struct ConsoleLogger: Logger { func log(_ msg: String) { print(msg) } }
@@ -7210,6 +7305,7 @@ void main() {
 | Generalization | Several concrete classes | A shared supertype | What do these have in common? |
 | Specialization | One general class | A more specific subtype | What does this case add or change? |
 ? Is a mutable `Square` a sound specialization of a mutable `Rectangle`? Why or why not?
+= No. A mutable `Rectangle` promises that width and height can change independently, but a `Square` must keep them equal, so code that sets width and expects height unchanged breaks. That violates **Liskov substitution**; use immutable types or a common `Shape` abstraction instead.
 ```swift
 // Generalization: Car and Motorcycle shared these, so they moved up into Vehicle
 class Vehicle {
@@ -7299,6 +7395,7 @@ void main() {
 | Generalization | State and behaviour | Solid line, hollow triangle |
 | Realization | Only the contract | Dashed line, hollow triangle |
 ? Why can a class realise many interfaces but extend only one class?
+= An interface carries only contracts and no state or implementation, so implementing several creates no conflicting fields or method bodies. A class brings state and implementation, and multiple class inheritance raises ambiguity such as the diamond problem, so most languages allow only one superclass.
 ```swift
 protocol Formatter { func format(_ rows: [String]) -> String }
 
@@ -7569,6 +7666,7 @@ void createUser(NewUser user) { /* ... */ }
 - **D**: high-level modules depend on abstractions, not concrete details.
 - The principles reinforce each other: DIP and ISP supply the abstractions that OCP and LSP rely on.
 ? How would you refactor a `PaymentProcessor` with an `if` per payment method to satisfy OCP?
+= Define a `PaymentMethod` interface with a `pay` method and create one class per method, such as `CardPayment` and `WalletPayment`. The processor depends only on the interface and receives the right implementation, often via a map or injection, so adding a method means adding a class, not editing the processor.
 ```swift
 // OCP + DIP: add a new method by adding a type, no edits to the processor
 protocol PaymentMethod { func pay(_ amount: Double) -> Bool }
@@ -8102,6 +8200,7 @@ void main() {
 - Reactive streams (Combine or async sequences) model changing data instead of scattered callbacks.
 - **Final project:** a capstone app with clean architecture, Combine/reactive streams, DI and modularization
 ? What does the dependency rule in clean architecture say?
+= Source code dependencies must point **inward**: outer layers like UI, frameworks and data sources depend on inner layers like use cases and entities, never the reverse. Inner layers define interfaces that outer layers implement.
 
 ##### Clean Code {p3}
 > Clean code is readable, intention-revealing and easy to change. Code is read far more often than it is written, so the goal is that a teammate understands what it does without running it. This module covers naming and API design, small focused functions, the SOLID principles, and safe handling of optionals and errors so that code fails loudly and predictably instead of crashing at random.
@@ -8127,6 +8226,7 @@ void main() {
 - Types and protocols are `UpperCamelCase`; everything else is `lowerCamelCase`.
 - Do not repeat the type in the name: `let name: String`, not `nameString`.
 ? Why do argument labels matter in Swift?
+= They make the call site read as a clear phrase, such as `move(from: a, to: b)` or `remove(at: index)`, so the reader understands each argument's role without checking the declaration. Clarity at the point of use is the primary goal of the guidelines.
 ```swift
 // Before: unclear at the call site
 func calc(_ a: Double, _ b: Double) -> Double { a * b * 0.11 }
@@ -8167,6 +8267,7 @@ let ranked = scores.sorted(by: >) // returns a new array
 | Operators | `a + b` | `a+b` |
 | Braces | `if ok {` | `if ok\n{` |
 ? Why are protocol conformances placed in separate extensions?
+= Grouping each conformance in its own extension, often marked with `// MARK:`, keeps related methods together, shows at a glance which protocols a type adopts, and makes the file easier to navigate and review.
 ```swift
 import UIKit
 
@@ -8207,6 +8308,7 @@ extension MealListViewController: UITableViewDataSource {
 - Pure functions (same input gives the same output, no side effects) are easy to test.
 - Keep parameter lists short; group related values into a struct.
 ? How does guard improve readability compared with nested if statements?
+= `guard` handles invalid cases first and must exit, so the happy path stays unindented at the left margin rather than buried inside nested `if` blocks. Unwrapped values from `guard let` also remain available for the rest of the scope.
 ```swift
 // Before: pyramid of doom
 func shippingCost(for order: Order?) -> Double {
@@ -8272,6 +8374,7 @@ _ = Checkout(method: WalletPayment()).complete(total: 25)
 - Use enums with associated values instead of several optionals that must be set together.
 - Reserve `!` for programmer errors such as `fatalError` on a missing bundled resource.
 ? Why is a force-unwrap risky in production code?
+= If the assumption is ever wrong, for example unexpected server data or a missing resource, `!` crashes the whole app instead of handling the case. Safer options like `if let`, `guard let`, `??` or throwing an error make failure explicit and recoverable.
 ```swift
 enum ParseError: Error {
     case invalidURL(String)
@@ -8313,6 +8416,7 @@ do {
 | CocoaPods | `Podfile` | Generated workspace | `Podfile.lock` |
 | Carthage | `Cartfile` | Manual, prebuilt frameworks | `Cartfile.resolved` |
 ? Why should lock files be committed to the repository?
+= Lock files like `Package.resolved` or `Podfile.lock` record the exact versions resolved, so every developer and CI build uses the same dependencies. Without them, builds can silently pick up newer versions and behave differently.
 ```bash
 # CocoaPods: a Podfile with one dependency
 cat > Podfile <<'POD'
@@ -8342,6 +8446,7 @@ xcodebuild -resolvePackageDependencies -project MealApp.xcodeproj
 - `swiftlint --fix` auto-corrects many style violations
 - Silence a justified case locally with `// swiftlint:disable:next rule_name`
 ? Why exclude the `Pods` folder from linting?
+= `Pods` holds third-party code you do not own or edit, so violations there are noise you can't fix. Linting it also slows the build; exclude it along with other generated or vendor folders.
 ```yaml
 # .swiftlint.yml
 disabled_rules:
@@ -8394,6 +8499,7 @@ force_cast: error
 - Pass the sender as the first argument so one delegate can serve many objects.
 - Delegates are one-to-one; use closures for single callbacks and observers for many listeners.
 ? Why must a delegate property be weak?
+= The delegating object, such as a child view or controller, is usually owned by the delegate. A strong reference back would form a retain cycle and neither would be freed; `weak` avoids the leak and becomes `nil` automatically.
 ```swift
 protocol DownloaderDelegate: AnyObject {
     func downloader(_ downloader: Downloader, didFinishWith text: String)
@@ -8426,6 +8532,7 @@ final class ScreenModel: DownloaderDelegate {
 - `NotificationCenter.default.publisher(for:)` bridges notifications into Combine.
 - Prefer typed streams over notifications in new code; keep notifications for system events.
 ? What happens if you forget to keep an observation token?
+= It depends on the API. A KVO `NSKeyValueObservation` or Combine `AnyCancellable` stops observing as soon as the token is deallocated, so you get no updates. A block-based `NotificationCenter` observer instead keeps living, and without the token you can't remove it, so it leaks and keeps firing.
 ```swift
 import Combine
 import Foundation
@@ -8502,6 +8609,7 @@ struct RequestBuilder {
 - Hide it behind a protocol so a fake can replace it in tests.
 - System singletons (`URLSession.shared`) are fine when wrapped by your own protocol.
 ? Why does a singleton make unit testing harder?
+= A singleton is reached through a global static accessor such as `shared`, so the code under test pulls in the real instance instead of receiving a dependency you can swap. You cannot easily substitute a fake, and its state leaks between tests, making them order-dependent unless you add reset hooks or inject a protocol instead.
 ```swift
 // Hard to test: hidden global dependency
 final class AnalyticsManager {
@@ -8541,6 +8649,7 @@ final class CartScreenV2 {
 | Facade | Subsystem is complex to use | One simple entry point |
 | Adapter | Interface does not match what you need | Wrapper that converts calls |
 ? How does an adapter make a third-party SDK easier to replace?
+= An adapter wraps the SDK behind your own protocol, so the rest of the app depends only on that protocol and your types, never on the vendor's API. Replacing the SDK then means writing one new adapter conforming to the same protocol, with no changes to call sites.
 ```swift
 import Foundation
 
@@ -8606,6 +8715,7 @@ print(service.loadMeals())
 - First fix: extract networking into a service and formatting into helpers.
 - The same pressure motivates MVVM and coordinators.
 ? What makes a view controller "massive"?
+= It accumulates responsibilities that do not belong to the view: networking, parsing, persistence, validation, formatting and navigation on top of layout and lifecycle handling. Because UIKit ties the controller to the view, everything lands there, producing thousand-line classes that are hard to read, reuse and unit test.
 ```swift
 // Symptom: one class does networking, parsing, formatting and display
 final class MealsViewController: UIViewController {
@@ -8634,6 +8744,7 @@ final class MealsViewController: UIViewController {
 - Model loading with one state enum (`idle`, `loading`, `loaded`, `failed`) instead of several booleans.
 - Test the view model by calling methods and asserting state, no UI needed.
 ? What belongs in the view model and what belongs in the view?
+= The view model holds presentation state and logic: it transforms model data into display-ready values (formatted strings, flags such as `isLoading`), handles user actions and talks to services, with no UIKit or SwiftUI types. The view only renders that state, forwards user input and binds to changes, keeping it thin and logic-free.
 ```swift
 import SwiftUI
 
@@ -8681,6 +8792,7 @@ struct MealsView: View {
 - Mappers convert DTOs to domain entities so API changes stay in the data layer.
 - Do not let a DTO or a `UIImage` leak into the domain.
 ? What does the dependency rule in clean architecture say?
+= Source-code dependencies may only point inward, toward higher-level policy: presentation and data depend on the domain, while the domain depends on nothing outer. The domain defines protocols such as repositories, and the data layer implements them, so frameworks, databases and UI can change without touching business rules.
 ```swift
 // Domain layer: no framework imports
 struct Meal { let id: Int; let name: String }
@@ -8719,6 +8831,7 @@ struct RemoteMealRepository: MealRepository {
 | Entity | Nothing | Data |
 | Router | View controllers | Navigation and assembly |
 ? Why does the Presenter hold the View weakly?
+= The View owns its Presenter strongly, so if the Presenter also held the View strongly they would form a retain cycle and neither would ever be deallocated. A `weak` reference breaks the cycle, letting the screen be freed when it is dismissed.
 ```swift
 import UIKit
 
@@ -8833,6 +8946,7 @@ final class MealsCoordinator: Coordinator {
 - Use `[weak self]` in subscription closures stored by `self`
 - RxCocoa adds UI bindings such as `textField.rx.text` and `button.rx.tap`
 ? What is the difference between `subscribe(on:)` and `observe(on:)`?
+= `subscribe(on:)` chooses the scheduler on which the subscription and upstream work start, so its position in the chain barely matters. `observe(on:)` switches the scheduler for every operator and subscriber downstream of where it appears, typically used to deliver results on `MainScheduler.instance` for UI updates.
 ```swift
 import Foundation
 import RxSwift
@@ -8878,6 +8992,7 @@ final class SearchViewModel {
 | `ReplaySubject` | Buffer of N values | Yes |
 | `BehaviorRelay` | Latest value | No |
 ? Why is `flatMapLatest` better than `flatMap` for a search field?
+= `flatMap` keeps every inner request alive, so responses for older queries can arrive late and overwrite newer results. `flatMapLatest` disposes the previous inner observable whenever a new query arrives, so only the latest search's response is delivered and stale requests are cancelled.
 ```swift
 import RxSwift
 import RxRelay
@@ -8914,6 +9029,7 @@ query.onNext("pumpkin")
 - `AnyPublisher` erases the concrete type so you expose a stable API.
 - A publisher completes with `.finished` or `.failure`; after that it emits nothing.
 ? What happens if you do not retain the AnyCancellable returned by sink?
+= The subscription is cancelled as soon as the `AnyCancellable` is deallocated, which for an unstored local value happens at the end of the scope. Your sink then stops receiving values, often before anything arrives, so store it in a property or a `Set<AnyCancellable>` with `.store(in:)`.
 ```swift
 import Combine
 
@@ -8952,6 +9068,7 @@ counter.finish() // done: finished
 - `map` into a publisher plus `switchToLatest` cancels in-flight work, ideal for search.
 - Operators return new publishers, so a pipeline reads top to bottom.
 ? Why use switchToLatest for a search request?
+= Mapping each query to a request publisher and then applying `switchToLatest` cancels the previous in-flight request whenever a new query arrives. Only the newest query's response reaches the UI, avoiding out-of-order results and wasted network work.
 ```swift
 import Combine
 
@@ -8986,6 +9103,7 @@ final class SearchViewModel {
 - `sink` closures stored on `self` need `[weak self]` to avoid cycles.
 - `eraseToAnyPublisher()` hides complex generic types from your API.
 ? Why do errors need handling inside flatMap rather than after it?
+= An error that escapes the inner publisher propagates to the outer chain and terminates it, so the whole pipeline (for example, the search field binding) stops forever after one failure. Catching inside `flatMap` with `catch` or `replaceError` turns the failure into a value and keeps the outer stream alive.
 ```swift
 import Combine
 import Foundation
@@ -9036,6 +9154,7 @@ final class PostsViewModel {
 | `observe(on:)` | `receive(on:)` |
 | `flatMapLatest` | `map` + `switchToLatest` |
 ? Which RxSwift type corresponds to Combine's `CurrentValueSubject`?
+= `BehaviorSubject`, or `BehaviorRelay` when it should never error or complete. Both hold a current value and replay it to new subscribers, just as `CurrentValueSubject` does.
 ```swift
 import Combine
 import RxSwift
@@ -9118,6 +9237,7 @@ func readAll(_ publisher: some Publisher<Int, Never>) async -> [Int] {
 - Default parameter values can supply the production dependency while allowing test overrides.
 - Too many constructor parameters signals a class doing too much.
 ? Why prefer constructor injection over property injection?
+= Constructor injection makes dependencies explicit and mandatory: the object cannot exist without them, they can be `let` constants, and the compiler checks everything is supplied. Property injection leaves a window where a dependency is nil or forgotten, needs optionals or implicitly unwrapped values, and allows mutation after setup.
 ```swift
 protocol MealRepository { func names() -> [String] }
 struct RemoteRepository: MealRepository { func names() -> [String] { ["Soup"] } }
@@ -9149,6 +9269,7 @@ let underTest = MealsPresenter(repository: MockRepository())
 - Reading `ProcessInfo` launch arguments lets UI tests inject stubs.
 - Keep the root free of business logic; it only wires.
 ? What is the benefit of wiring dependencies in one place?
+= Wiring everything in one place, the composition root near app start, means the object graph is visible and controlled in one spot while the rest of the code only declares what it needs. Swapping an implementation, for tests or a new backend, becomes a single change, and classes stay free of container or factory knowledge.
 ```swift
 import SwiftUI
 
@@ -9193,6 +9314,7 @@ struct MealsApp: App {
 | Dependency inversion | Principle | What should I depend on? |
 | Service locator | Pattern | Where do I look up dependencies? |
 ? Why does a missing registration in a service locator only fail at runtime?
+= A service locator resolves dependencies by looking them up by type or key at the moment of the call, and the compiler cannot verify that a matching registration exists. So the mistake only surfaces when that code path runs and the lookup returns nil or crashes, unlike constructor injection, which fails at compile time.
 ```swift
 protocol MealRepository { func meals() -> [String] }
 struct RemoteMealRepository: MealRepository { func meals() -> [String] { ["Soup"] } }
@@ -9232,6 +9354,7 @@ print(LocatorViewModel().load(), InjectedViewModel(repository: RemoteMealReposit
 - Apple's `@Observable` objects can be placed in the environment in iOS 17.
 - Start with manual injection; adopt a container when wiring becomes painful.
 ? What is the downside of calling a container from deep inside business code?
+= Business code that calls a container becomes coupled to it and hides its dependencies, turning DI into a service locator. You can no longer see what a class needs from its initializer, tests must configure the container, and missing registrations fail only at runtime.
 ```swift
 import SwiftUI
 
@@ -9271,6 +9394,7 @@ struct MealsScreen: View {
 | `.container` | Singleton for the container |
 | `.weak` | Shared while strongly referenced elsewhere |
 ? Why should `resolve` be called only at the composition root?
+= Calling `resolve` only at the composition root keeps the rest of the code ignorant of Swinject, with dependencies passed in through initializers. Scattered `resolve` calls make classes depend on the container, hide their real dependencies and push missing-registration errors to runtime deep in the app.
 ```swift
 import Foundation
 import Swinject
@@ -9322,6 +9446,7 @@ print(viewModel.repository.meals())
 | Swinject | Runtime, on resolve | Yes | Flexible registration, large graphs |
 | Cleanse | When the component is built | Yes | Dagger-style modules and scopes |
 ? What is the main trade-off between manual injection and a container?
+= Manual injection is explicit, compile-time checked and needs no library, but the wiring code grows with the app. A container reduces boilerplate and manages scopes and lifetimes, at the cost of a dependency, a learning curve and, for runtime containers, errors that appear only when resolution happens.
 ```swift
 import Cleanse
 import Foundation
@@ -9383,6 +9508,7 @@ print(viewModel.repository.meals())
 - `setUp()` and `tearDown()` create a fresh object for every test.
 - One logical behaviour per test keeps failures easy to read.
 ? Why must a test fail before the implementation exists?
+= Seeing the test fail proves it can actually detect the missing behaviour and that it is testing what you think. A test that passes before the code exists is broken or asserts nothing, so it would give false confidence after you implement the feature.
 ```swift
 import XCTest
 
@@ -9418,6 +9544,7 @@ final class PriceCalculatorTests: XCTestCase {
 - Avoid verifying every call; over-specified tests break on harmless refactors.
 - Keep doubles in a test-support target so multiple test targets share them.
 ? What is the difference between a stub and a spy?
+= A **stub** just returns canned values so the code under test can run, and you assert on the outcome. A **spy** also records how it was called, such as call counts and arguments, so you can assert on the interaction itself.
 ```swift
 struct StubMealRepository: MealRepository {
     var result: Result<[Meal], Error>
@@ -9453,6 +9580,7 @@ final class MealsViewModelTests: XCTestCase {
 - Test cancellation and error paths, not only success.
 - Flaky tests destroy trust; fix or delete them quickly.
 ? Why is Thread.sleep a bad way to wait in a test?
+= A fixed sleep either waits too long, slowing the suite, or not long enough on a slow CI machine, causing flaky failures. Use `XCTestExpectation` with `wait(for:timeout:)` or an `async` test that awaits the result, which resumes as soon as the work finishes.
 ```swift
 @MainActor
 final class SearchTests: XCTestCase {
@@ -9535,6 +9663,7 @@ final class LoginUITests: XCTestCase {
 | Bitrise | Bitrise | Web UI or `bitrise.yml` |
 | Jenkins | Self-hosted | `Jenkinsfile` |
 ? Why must the Xcode scheme be shared for CI to build it?
+= CI runs `xcodebuild` on a clean checkout, and schemes are stored per user in `xcuserdata` unless marked shared, which places them in `xcshareddata` and commits them to the repository. An unshared scheme simply does not exist on the CI machine, so the build or test command fails.
 ```yaml
 # codemagic.yaml at the repository root
 workflows:
@@ -9578,6 +9707,7 @@ workflows:
 - For Swift packages, `swift test` runs tests without Xcode projects.
 - Pipe through `xcpretty` or `xcbeautify` for readable output.
 ? Why must the scheme be shared for CI to use it?
+= `xcodebuild -scheme` can only find schemes that are in the repository, and unshared schemes live in the user-specific `xcuserdata` folder, usually ignored by git. Checking Shared in the scheme manager moves it to `xcshareddata` so CI sees the same scheme and settings as developers.
 ```bash
 xcodebuild test \
   -scheme MyApp \
@@ -9642,6 +9772,7 @@ jobs:
 - `increment_build_number` keeps uploads unique.
 - Trigger the beta lane from CI on a tag or merge to main.
 ? What problem does match solve?
+= Fastlane `match` keeps the team's signing certificates and provisioning profiles encrypted in a shared store such as a private git repository and installs them on any machine. It solves the code-signing mess of each developer and CI creating or exporting their own certificates, giving everyone one consistent, reproducible signing identity.
 ```ruby
 default_platform(:ios)
 
@@ -9712,6 +9843,7 @@ force_try: error
 - Resources (images, strings) use `resources: [.process("Resources")]` with `Bundle.module`.
 - `swift build` and `swift test` build one module without the whole app.
 ? Why does a local package need no publishing step?
+= A local package is referenced by its folder path in the same repository, so Xcode builds it straight from source alongside the app. There is no version tag, registry or remote URL to resolve, and edits show up on the next build.
 ```swift
 // swift-tools-version: 5.9
 import PackageDescription
@@ -9750,6 +9882,7 @@ let package = Package(
 | Static library | At build time into the app | None | Need a separate bundle |
 | Dynamic framework | At launch | Grows with count | Inside the framework |
 ? What is the advantage of a development pod during module work?
+= A development pod points CocoaPods at a local path, so the module's source is edited in place within the app workspace. Changes appear on the next build without publishing a version or updating a podspec repository, making it fast to iterate on module and app together.
 ```ruby
 # MealCore.podspec
 Pod::Spec.new do |s|
@@ -9780,6 +9913,7 @@ end
 - Expose protocols and small factory functions; keep concrete types internal.
 - `@testable import` lets tests see internals, but only in debug builds.
 ? Why does a public struct not get a public memberwise initializer?
+= Swift's synthesized memberwise initializer is always `internal` at most, even for a `public` struct, so it is not exposed by accident as part of the module's API. Other modules cannot create the type until you write an explicit `public init`.
 ```swift
 // In module MealsFeature
 public protocol MealsFeatureBuilding {
@@ -9812,6 +9946,7 @@ final class MealsViewController: UIViewController {
 - Visualize the graph with `swift package show-dependencies` to review it.
 - Two approaches: horizontal modules split by layer (Core, Domain, Data, UI) and vertical modules split by feature; large apps combine them, with features on top of shared layer modules.
 ? How do two feature modules communicate without importing each other?
+= They depend on a shared lower-level interface module that defines protocols or routes, and the app (composition root) injects the concrete implementations. A coordinator or router in the app layer connects the features, keeping the dependency graph acyclic.
 ```swift
 // Domain module: shared contract
 public protocol ProfileRouting {
@@ -9842,6 +9977,7 @@ final class AppRouter: ProfileRouting {
 - Expose a small public API (`DesignSystem.registerFonts()`, `Asset.logo`) so callers never deal with bundles
 - A shared design-system module avoids duplicating assets across features
 ? Why does `UIImage(named:)` without a bundle fail for an image inside a module?
+= `UIImage(named:)` looks in the main app bundle by default, but a module's assets are packaged in the module's own bundle. Pass the right bundle, for example `UIImage(named: "icon", in: .module, with: nil)` in a Swift package.
 ```swift
 // In a Swift package module "DesignSystem" with resources: [.process("Resources")]
 import CoreText
@@ -9884,6 +10020,7 @@ public struct BrandTitle: View {
 - Use the Xcode build timeline or `-showBuildTimingSummary` to measure gains.
 - Static libraries link at build time; dynamic frameworks load at launch and cost startup time, so prefer static where possible.
 ? Why extract leaf-like code first when modularizing an existing app?
+= Leaf code such as utilities, models and networking depends on nothing else in the app, so it can be moved out without untangling cycles and gives other modules a stable foundation. Working from the leaves up keeps each step small and buildable, whereas extracting a central feature first drags half the app with it.
 ```bash
 # build and test one module without the whole app
 swift test --package-path Packages/MealsFeature
@@ -9911,6 +10048,7 @@ swift package --package-path Packages/MealsFeature show-dependencies
 | Carthage | Shared framework scheme and a tag | `github "org/Repo" ~> 1.2` |
 | CocoaPods | Podspec and a matching tag | `pod 'Name', '~> 1.2'` or `:git`/`:tag` |
 ? Why should a released tag never be moved?
+= Consumers and package managers pin and cache versions by tag, assuming a released version is immutable. Moving a tag makes the same version number point to different code, breaking reproducible builds and checksum or lockfile checks; publish a new version instead.
 ```bash
 # Release version 1.2.0 of a module repository
 git add .
@@ -9954,6 +10092,7 @@ pod trunk push MealCore.podspec      # or: pod repo push my-private-specs MealCo
 - Null safety is part of the type system, so most `NullPointerException`s become compile errors.
 - **Final project:** a Kotlin console program built with IntelliJ IDEA that combines OOP and collections.
 ? Why is `val` preferred over `var` in idiomatic Kotlin?
+= A `val` cannot be reassigned, so the reader knows the reference never changes, which makes code easier to reason about, safer to share across threads and lets smart casts work. Use `var` only when a value genuinely must change.
 
 ##### Introduction to Kotlin {p1}
 > Kotlin is a JVM language created by JetBrains and the officially preferred language for Android. A program starts at a `main` function and is compiled to bytecode that runs on the JVM, so it interoperates fully with Java. This module covers what Kotlin is, how a program is structured, how variables and string templates work and how the compiler's null safety changes the way you write code. These basics appear in every later module.
@@ -9989,6 +10128,7 @@ fun main() {
 | Multiplatform | Shared module | Share logic across platforms |
 
 ? Why can a Kotlin project call a Java library without any wrapper?
+= Kotlin on the JVM compiles to ordinary JVM bytecode and was designed for full Java interoperability, so Java classes are just classes to it. It can call Java methods, extend Java classes and use Java libraries directly, with Java types mapped to Kotlin types automatically.
 ```kotlin
 import java.time.LocalDate      // a plain Java class, used directly
 
@@ -10039,6 +10179,7 @@ fun main(args: Array<String>) {
 | `const val` | No, compile-time | Fixed constants such as `MAX_RETRIES` |
 
 ? What happens if you declare `val list = mutableListOf(1)` and then call `list.add(2)`?
+= It works and the list becomes `[1, 2]`. `val` only stops the variable from being reassigned to another list; the object it points to is a `MutableList`, so its contents can still change.
 ```kotlin
 const val MAX_USERS = 100            // compile-time constant
 
@@ -10097,6 +10238,7 @@ fun main() {
 - Arrays are `Array<T>` or specialised like `IntArray`.
 - `is` checks types and smart-casts the variable inside the branch.
 ? Why does `val x: Long = 5` compile but `val y: Long = someInt` not?
+= The literal `5` has no fixed type yet, so the compiler types it as `Long` to match the declaration. A variable of type `Int` already has a type, and Kotlin never widens numbers implicitly, so you must convert explicitly with `someInt.toLong()`.
 ```kotlin
 fun main() {
     val i: Int = 42
@@ -10129,6 +10271,7 @@ fun main() {
 | `Double` | 64 bit | about 15-16 digits |
 
 ? What does `7 / 2 * 2.0` evaluate to?
+= `6.0`. `7 / 2` is integer division and gives `3`, then `3 * 2.0` promotes to `Double`, producing `6.0` rather than `7.0`.
 ```kotlin
 fun main() {
     val a = 7
@@ -10180,6 +10323,7 @@ fun main() {
 - `as?` is a safe cast that returns null instead of throwing.
 - Types from Java appear as platform types (`String!`); add nullability annotations to be safe.
 ? What is the type of `name?.length`?
+= `Int?`. The safe call returns the length when `name` is non-null and `null` otherwise, so the result is nullable; add `?: 0` with the Elvis operator to get a plain `Int`.
 ```kotlin
 fun lengthOrZero(s: String?): Int = s?.length ?: 0
 
@@ -10371,6 +10515,7 @@ fun main() {
 - `runCatching { ... }` returns a `Result` for functional style handling.
 - Exceptions are for exceptional cases; return null or a result type for expected failures.
 ? Why is `toIntOrNull()` often better than `try { toInt() } catch`?
+= Invalid input is an expected case, not an exceptional one, and `toIntOrNull()` expresses it as `null`, which pairs neatly with `?:` or `?.let`. It avoids the cost and noise of throwing and catching `NumberFormatException` and keeps the happy path readable.
 ```kotlin
 fun parseAge(text: String): Int {
     val age = text.toIntOrNull() ?: throw IllegalArgumentException("Not a number: $text")
@@ -10483,6 +10628,7 @@ fun main() {
 - Captured `var`s are boxed, so each call to a lambda sees the latest value.
 - Use `typealias Handler = (Event) -> Unit` for readability.
 ? What does `{ x: Int -> x * 2 }` have as type?
+= `(Int) -> Int`: a function that takes one `Int` and returns an `Int`.
 ```kotlin
 fun isEven(n: Int) = n % 2 == 0
 
@@ -10569,6 +10715,7 @@ fun main() {
 - `contains` and `indexOf` are linear; use a `Set` for frequent membership tests.
 - `emptyList()` and `listOfNotNull(a, b)` avoid nulls and special cases.
 ? What is the difference between `val xs = mutableListOf(1)` and `var xs = listOf(1)`?
+= `val xs = mutableListOf(1)` fixes the reference but lets you change the contents with `add` or `remove`. `var xs = listOf(1)` gives a read-only list whose contents cannot change, but you can reassign `xs` to a new list, for example `xs = xs + 2`.
 ```kotlin
 fun main() {
     val fixed = listOf("a", "b", "c")          // read-only
@@ -10760,6 +10907,7 @@ application { mainClass.set("MainKt") }   // class generated from Main.kt
 | Terminal | Shell inside the project folder |
 
 ? Where in the IDE would you look to see the output of `println`?
+= In the **Run** tool window at the bottom of the IDE, which opens when you run the program and shows its standard output and errors.
 ```kotlin
 // src/main/kotlin/Main.kt, created by the New Project wizard
 fun main() {
@@ -10832,6 +10980,7 @@ fun main(args: Array<String>) {
 | Run | JVM (`java`) | Running program |
 
 ? Why can a compiled Kotlin jar run on Windows, macOS and Linux without recompiling?
+= Kotlin compiles to JVM bytecode in `.class` files, not to native machine code. Any operating system with a compatible JVM installed can run that same bytecode, so the jar is portable.
 ```bash
 # Compile a single file and run it without an IDE
 kotlinc Main.kt -include-runtime -d app.jar
@@ -10851,6 +11000,7 @@ java -jar app.jar
 - A stack trace lists the call chain from the throw site down to `main`; the `Caused by:` section shows the root cause.
 - Fix compile errors from the first one down; later errors are often a consequence of the first.
 ? Which line of a stack trace should you read first?
+= Start at the top: the exception type and message say what went wrong. Then find the first `at` line that points into your own code, which is usually where to fix it, and if there is a `Caused by:` section, the deepest one is often the root cause.
 ```kotlin
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10884,6 +11034,7 @@ class MathTest {
 - Abstract classes cannot be instantiated and may hold shared state.
 - Properties replace getter/setter pairs with optional custom accessors.
 ? Why does Kotlin make classes final by default?
+= Inheritance couples subclasses to a base class's internals, so allowing it everywhere makes classes fragile to change. Making classes final by default forces authors to opt in with `open` where extension is designed for, and favours composition otherwise.
 ```kotlin
 interface Speaker { fun speak(): String }
 
@@ -11127,6 +11278,7 @@ fun main() {
 - `EnumMap` and `EnumSet` are compact and fast collections for enum keys.
 - If each case needs different data, use a sealed class instead.
 ? Why is persisting `ordinal` to a database risky?
+= `ordinal` is just the constant's position in the declaration, so inserting, removing or reordering constants silently changes stored values and corrupts existing rows. Persist the `name` or an explicit stable code field instead.
 ```kotlin
 enum class Priority(val level: Int) {
     LOW(1), MEDIUM(2), HIGH(3);
@@ -11266,6 +11418,7 @@ fun main() {
 - Pure functions without side effects are easier to test.
 - Prefer immutable data and transformations over mutation and loops.
 ? What do `apply` and `let` return?
+= `apply` returns the receiver object itself, after running the block with it as `this`. `let` returns the result of the lambda, with the object available as `it`.
 ```kotlin
 fun String.isPalindrome(): Boolean = this == reversed()   // extension function
 
@@ -11335,6 +11488,7 @@ fun main() {
 | `also` | `it` | The object | Side effects, logging |
 
 ? Which scope function would you use to initialise an object and return it?
+= `apply`, because it runs the configuration block with the object as `this` and then returns the object itself, for example `Paint().apply { color = Color.RED }`.
 ```kotlin
 data class Request(var url: String = "", var retries: Int = 0)
 
@@ -11480,6 +11634,7 @@ fun main() = runBlocking {
 - Callback APIs can be adapted with `suspendCoroutine` or `suspendCancellableCoroutine`.
 - `suspend` lambdas have the type `suspend () -> T`.
 ? Why can't a normal `fun` call a `suspend fun` directly?
+= A `suspend` function may pause and resume, which needs a coroutine to hold its state and a continuation that the compiler passes in as a hidden parameter. A normal function has no coroutine context, so you must call it from another `suspend` function or start a coroutine with a builder such as `launch` or `runBlocking`.
 ```kotlin
 import kotlinx.coroutines.*
 
@@ -11580,6 +11735,7 @@ fun main() = runBlocking {
 - Limit concurrency for large fan-outs, for example with `limitedParallelism` or a `Semaphore`.
 - Do not use `async` when you do not need a result; use `launch`.
 ? How long do two `async { delay(500) }` blocks take when awaited together?
+= About 500 ms, not 1,000 ms, because both `async` blocks start immediately and their delays run concurrently; `await` only waits for results that are already in progress.
 ```kotlin
 import kotlinx.coroutines.*
 import kotlin.system.measureTimeMillis
@@ -11655,6 +11811,7 @@ fun main() = runBlocking {
 - Resources (strings, colours, dimensions, drawables) live outside code so the system can pick the right variant per language, theme and screen.
 - **Final project:** a list and detail app showing data in a RecyclerView with navigation between screens.
 ? What problem does RecyclerView solve compared with a plain LinearLayout?
+= A `LinearLayout` inflates a view for every item, so a long list costs memory and inflation time for rows that are off screen. `RecyclerView` creates only enough views to fill the screen and recycles them as you scroll, rebinding new data, so it stays fast for thousands of items.
 
 ##### Android Studio and Project Structure {p1}
 > Android Studio is the official IDE built on IntelliJ with Gradle, an emulator and layout tooling. Knowing the project structure tells you where code, resources and configuration live. This module covers the folders of a project, the manifest, the Gradle build files with their SDK versions, and the tools you use daily: the emulator, Logcat and the debugger.
@@ -11698,6 +11855,7 @@ android {
 | System apps | Phone, contacts, browser and your own app |
 
 ? Why must an app check the API level before calling a method added in a recent Android version?
+= Methods added in a newer API level do not exist on older devices, so calling one there throws an error such as `NoSuchMethodError` and crashes the app. Guard the call with `Build.VERSION.SDK_INT >= ...` and provide a fallback for older versions.
 ```kotlin
 import android.os.Build
 
@@ -11718,6 +11876,7 @@ fun describeDevice(): String {
 - Android Studio ships its own JDK, so a separate Java install is usually unnecessary.
 - New project choices: template, name, package name (`applicationId`), language Kotlin and minimum SDK.
 ? Why is `local.properties` excluded from version control?
+= It contains machine-specific values such as the local SDK path, and sometimes private keys, that differ per developer and CI machine. Committing it would break other people's builds and could leak secrets, so Android Studio regenerates it locally.
 ```kotlin
 // settings.gradle.kts, generated by the New Project wizard
 pluginManagement {
@@ -11834,6 +11993,7 @@ android {
 - Layout Inspector shows the live view tree; App Inspection shows databases and network calls.
 - Remove or guard verbose logs in release builds; never log passwords or tokens.
 ? Where in a Logcat crash trace should you look first?
+= Find the `FATAL EXCEPTION` block and read the exception type and message at its top, then the first stack line from your own package. If there is a `Caused by:` section, the last one usually names the root cause.
 ```kotlin
 class MainActivity : AppCompatActivity() {
     companion object { private const val TAG = "MainActivity" }
@@ -11865,6 +12025,7 @@ class MainActivity : AppCompatActivity() {
 | AAB | No (Play generates APKs) | Publishing on Google Play |
 
 ? Why does an AAB usually produce a smaller download than a universal APK?
+= An Android App Bundle lets the store generate split APKs for each device, delivering only the code, screen-density resources, ABI native libraries and languages that device needs. A universal APK carries everything for every device.
 ```kotlin
 // app/build.gradle.kts
 android {
@@ -11895,6 +12056,7 @@ android {
 - Each Activity must be declared in the manifest.
 - Activities live on a back stack; `finish()` removes the current one.
 ? Which callback should release resources acquired in `onStart`?
+= `onStop`, the matching counterpart of `onStart`, since the activity is no longer visible after it.
 ```kotlin
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -11963,6 +12125,7 @@ class GreetingActivity : AppCompatActivity() {
 | `onDestroy` | No | No | Final clean-up |
 
 ? What is the callback order when a user opens an activity and then presses Home?
+= Opening runs `onCreate`, `onStart`, `onResume`. Pressing Home then runs `onPause` and `onStop`, but not `onDestroy`, because the activity stays in the back stack.
 ```kotlin
 class LifecycleActivity : AppCompatActivity() {
     private fun trace(name: String) = Log.d("Lifecycle", name)
@@ -12031,6 +12194,7 @@ class CounterActivity : AppCompatActivity() {
 - `android:launchMode="singleTop"` reuses the top instance and delivers `onNewIntent`.
 - Avoid complex flag combinations; they make navigation hard to predict.
 ? Why call `finish()` right after starting the main screen from a login screen?
+= `finish()` removes the login activity from the back stack, so pressing Back on the main screen exits the app instead of returning to a login screen the user has already completed.
 ```kotlin
 class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -12097,6 +12261,7 @@ startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")))
 - Flags such as `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_CLEAR_TOP` alter task behaviour.
 - A missing extra returns null or the default; always handle that case.
 ? What happens if you forget to declare the target activity in the manifest?
+= The app crashes with `ActivityNotFoundException`, because the system can only start activities registered in `AndroidManifest.xml`.
 ```kotlin
 class ListActivity : AppCompatActivity() {
     private fun openDetail(articleId: Int, title: String) {
@@ -12212,6 +12377,7 @@ class ShareHelper(private val activity: AppCompatActivity) {
 - `ActivityResult.resultCode` is `RESULT_OK` or `RESULT_CANCELED`; check it before reading data.
 - Custom contracts extend `ActivityResultContract<I, O>` to make a typed API for a screen.
 ? Why must `registerForActivityResult` be called before the activity reaches STARTED?
+= The launcher must be registered while the activity is being created so the system can reconnect the result callback after the process or activity is recreated, for example after rotation. Registering at or after STARTED throws an `IllegalStateException`, so do it as a field initializer or in `onCreate`.
 ```kotlin
 class ProfileActivity : AppCompatActivity() {
 
@@ -12330,6 +12496,7 @@ class EditNameActivity : AppCompatActivity() {
 | `wrap_content` | Size of content | Text, icons |
 
 ? What is the difference between `android:gravity` and `android:layout_gravity`?
+= `android:gravity` positions a view's own content, such as the text inside a `TextView`. `android:layout_gravity` asks the parent layout to position the view itself within the parent, and is only honoured by parents that support it, such as `LinearLayout` and `FrameLayout`.
 ```xml
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -12410,6 +12577,7 @@ class EditNameActivity : AppCompatActivity() {
 | `ConstraintLayout` | By constraints | Complex flat screens |
 
 ? Why does a view referenced by `layout_below` need an id?
+= Relative rules refer to other views by their resource ID, for example `layout_below="@id/title"`. Without an id the target cannot be referenced, so the rule cannot be resolved.
 ```xml
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -12452,6 +12620,7 @@ class EditNameActivity : AppCompatActivity() {
 - `Barrier` sits after the largest of several views, so text of unknown length never overlaps.
 - `layout_constraintDimensionRatio="16:9"` keeps an aspect ratio.
 ? What happens to a view in a ConstraintLayout that has no constraints?
+= At runtime it jumps to the top-left corner (0,0) of the layout, even if the editor showed it elsewhere, and the editor warns about missing constraints. Each view needs at least one horizontal and one vertical constraint.
 ```xml
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -12559,6 +12728,7 @@ class LoginActivity : AppCompatActivity() {
 - Use `android:textAppearance` for text styles and `style` for the rest of a widget.
 - Material components have ready styles: `Widget.Material3.Button.OutlinedButton`.
 ? Which wins when a style and a layout attribute set different text sizes?
+= The attribute set directly on the view in the layout wins, because direct attributes override values from `style`, which in turn override the theme.
 ```xml
 <resources>
     <style name="Body">
@@ -12673,6 +12843,7 @@ class LoginActivity : AppCompatActivity() {
 - Avoid `notifyDataSetChanged()`; it rebinds everything and loses animations.
 - Item clicks are best passed into the adapter as a lambda from the activity.
 ? Why is `onBindViewHolder` called far more often than `onCreateViewHolder`?
+= Only enough view holders are created to fill the screen plus a small buffer, then they are reused. Every time a row scrolls into view, an existing holder is rebound with new data, so binding happens constantly while creation happens only a handful of times.
 ```kotlin
 class HeroAdapter(private val onClick: (Hero) -> Unit) :
     ListAdapter<Hero, HeroAdapter.VH>(DIFF) {
@@ -12713,6 +12884,7 @@ class HeroAdapter(private val onClick: (Hero) -> Unit) :
 | `RecycledViewPool` | Stores views that left the screen for reuse |
 
 ? What bug appears if `onBindViewHolder` sets a badge to visible but never hides it?
+= Recycled rows keep the badge visible from earlier items, so the badge appears on rows that should not have it. Every bind must set state for both branches, for example `isVisible = item.isNew`.
 ```kotlin
 class PlainAdapter(private val names: List<String>) :
     RecyclerView.Adapter<PlainAdapter.VH>() {
@@ -12799,6 +12971,7 @@ object HeroDiff : DiffUtil.ItemCallback<Hero>() {
 - `submitList(list) { recyclerView.scrollToPosition(0) }` runs a callback after the diff is applied.
 - Payloads (`getChangePayload`) allow partial updates of a single view in a row.
 ? Why does `submitList` ignore a list you modified and submitted again?
+= `ListAdapter` compares the new list with the current one, and if you submit the same list instance it is treated as unchanged and the diff is skipped. Modifying a list in place also mutates the one it already holds, so always submit a new list, for example via `toList()` or `copy`.
 ```kotlin
 data class Task(val id: Long, val title: String, val done: Boolean)
 
@@ -12875,6 +13048,7 @@ fun RecyclerView.showAsGrid(columns: Int) {
 - Add `android:foreground="?attr/selectableItemBackground"` on item roots for a ripple effect.
 - Use `android:parentActivityName` or `setDisplayHomeAsUpEnabled(true)` so the detail screen has an Up arrow.
 ? Why is it safer to pass the clicked item to the callback than its position?
+= Positions shift when items are inserted, removed or moved, and `bindingAdapterPosition` can be `NO_POSITION` during layout changes, so a stored position may point at the wrong item. Passing the bound item to the callback guarantees you act on exactly what the user tapped.
 ```kotlin
 class HeroListActivity : AppCompatActivity() {
     private lateinit var binding: ActivityHeroListBinding
@@ -12928,6 +13102,7 @@ class HeroDetailActivity : AppCompatActivity() {
 - Loading an image from the internet needs the `INTERNET` permission in the manifest.
 - Always load in `onBindViewHolder` for every item, so a recycled view never keeps the previous item's image.
 ? Why is setting an image with Glide in `onBindViewHolder` safe even when views are recycled?
+= Glide ties each request to its target `ImageView`, so when a view is rebound it cancels the previous request for that view before starting the new one. A late response for an old item therefore cannot land in a recycled row; clear the view or set a placeholder when there is no image.
 ```kotlin
 // app/build.gradle.kts: implementation("com.github.bumptech.glide:glide:4.16.0")
 
@@ -12955,6 +13130,7 @@ class HeroViewHolder(private val binding: ItemHeroBinding) :
 - Tests at several levels (JVM unit tests, instrumented UI tests) keep refactoring safe.
 - **Final project:** an app with a list/detail flow backed by a REST API and a Room database, with unit tests.
 ? Why does a ViewModel survive rotation while an Activity field does not?
+= The ViewModel is stored in a `ViewModelStore` that the system keeps across configuration changes and hands to the recreated Activity. Activity fields belong to the old instance, which is destroyed and replaced on rotation.
 
 ##### Android App Development Basics {p2}
 > A refresher of core platform pieces: app components, resources, ViewBinding and event handling that later modules build on. It also introduces the app's runtime and permissions model. The sub-topics move from what an app is made of (manifest and components), to how the UI is declared and wired (resources, ViewBinding), to the rules the system imposes (permissions, SDK versions) and the tools you debug with (Logcat).
@@ -12983,6 +13159,7 @@ class HeroViewHolder(private val binding: ItemHeroBinding) :
 - An Activity moves through `onCreate`, `onStart`, `onResume`, `onPause`, `onStop` and `onDestroy`; start work in the callback that matches when it is needed and stop it in the mirror callback.
 - `Context` is the handle to system services and resources; Activity, Service and Application are Contexts.
 ? Why must components with an intent filter declare `android:exported` on Android 12+?
+= From Android 12, the system requires an explicit choice for any component with an intent filter, so apps no longer become accessible to other apps by accident. Without `android:exported` the app fails to install; set it to `false` unless other apps genuinely must launch the component.
 ```xml
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
@@ -13008,6 +13185,7 @@ class HeroViewHolder(private val binding: ItemHeroBinding) :
 - Themes and styles centralise colours and typography; Material 3 themes provide default tokens.
 - Alternative resources are chosen by the system, so a rotation recreates the Activity and reloads them.
 ? Why use `sp` for text sizes but `dp` for padding?
+= `sp` scales with both screen density and the user's font size setting, so text respects accessibility preferences. `dp` scales only with density, keeping spacing and layout dimensions stable even when text is enlarged.
 ```xml
 <!-- res/values/dimens.xml -->
 <resources>
@@ -13051,6 +13229,7 @@ class HeroViewHolder(private val binding: ItemHeroBinding) :
 | RecyclerView | Efficient scrolling list of recycled item views |
 
 ? What is the difference between applying a style and applying a theme?
+= A **style** applies attributes to one view, the one it is set on. A **theme** is applied to an activity, app or view hierarchy and defines attributes such as colours that cascade to every view inside, which views reference with `?attr/`.
 ```xml
 <!-- res/values/themes.xml -->
 <resources>
@@ -13174,6 +13353,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 - Desugaring lets you use some Java 8+ APIs on older devices.
 - Check the distribution dashboard when choosing `minSdk`.
 ? What goes wrong if you call an API 33 method when `minSdk` is 24 without a check?
+= On devices running API 24 to 32 the method does not exist, so the app crashes, typically with `NoSuchMethodError`. Lint flags this as `NewApi`; wrap the call in an `SDK_INT` check and provide a fallback.
 ```kotlin
 // build.gradle.kts
 // android { compileSdk = 35; defaultConfig { minSdk = 24; targetSdk = 35 } }
@@ -13206,6 +13386,7 @@ fun postNotification() {
 - Use `onSaveInstanceState` or `SavedStateHandle` for small transient state.
 - Do not touch `binding` after `onDestroyView`, for example in a delayed callback.
 ? When a fragment is pushed onto the back stack, which callbacks run and which do not?
+= The fragment's view is destroyed, so `onPause`, `onStop` and `onDestroyView` run, but `onDestroy` and `onDetach` do not because the fragment instance stays alive on the back stack. When it returns, `onCreateView` and the following callbacks run again to rebuild the view.
 ```kotlin
 class LifecycleFragment : Fragment(R.layout.fragment_home) {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -13261,6 +13442,7 @@ class DetailFragment : Fragment(R.layout.fragment_detail) {
 - LeakCanary reports these leaks in debug builds.
 - Do not read `binding` from callbacks that may fire after the view is gone; check `_binding`.
 ? Why must you use `viewLifecycleOwner` instead of `this` when observing LiveData?
+= A fragment outlives its view, for example on the back stack, so observing with `this` keeps delivering updates to a destroyed view and can add duplicate observers each time the view is recreated. `viewLifecycleOwner` stops and removes the observer when the view is destroyed.
 ```kotlin
 class HomeFragment : Fragment(R.layout.fragment_home) {
     private var _binding: FragmentHomeBinding? = null
@@ -13321,6 +13503,7 @@ private val shared: SharedViewModel by activityViewModels()
 - `SlidingPaneLayout` or window size classes adapt layouts to tablets and foldables.
 - Test rotation by default; it is the cheapest way to find state bugs.
 ? What is lost on rotation if you store the selected item in a Fragment field?
+= The fragment is destroyed and recreated on rotation, so the field resets to its default and the selection is lost. Keep it in a ViewModel or `SavedStateHandle`, or in saved instance state.
 ```kotlin
 class ParentFragment : Fragment(R.layout.fragment_parent) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -13365,6 +13548,7 @@ class Counter : ViewModel() {
 - A destination's fragment is created and destroyed by the controller, not by you.
 - Keep a single `NavHostFragment` per top-level graph.
 ? Which object keeps track of the back stack in the Navigation component?
+= The `NavController`, obtained from the `NavHostFragment`, which tracks the back stack of destinations and performs navigation.
 ```xml
 <!-- res/navigation/nav_graph.xml -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
@@ -13417,6 +13601,7 @@ class DetailFragment : Fragment(R.layout.fragment_detail) {
 - Handle custom Back behaviour with `OnBackPressedCallback`, not `onBackPressed` (deprecated).
 - Log `findNavController().currentBackStack` to see what the stack holds.
 ? Why would you set `popUpTo` with `inclusive` after a successful login?
+= Popping up to and including the login destination removes it, and anything before it, from the back stack. Pressing Back on the home screen then exits the app instead of returning to login.
 ```kotlin
 // In XML the same options are: app:popUpTo="@id/loginFragment"
 // app:popUpToInclusive="true" app:launchSingleTop="true" on the <action>
@@ -13435,6 +13620,7 @@ findNavController().navigate(R.id.homeFragment, null, navOptions {
 - `OnQueryTextListener.onQueryTextSubmit` fires on enter; `onQueryTextChange` on each keystroke, so debounce network searches.
 - `setupActionBarWithNavController` keeps the title and Up arrow in sync with navigation.
 ? Why should a fragment use `MenuProvider` with `viewLifecycleOwner` rather than adding menu items permanently?
+= Menu items added through `MenuProvider` with `viewLifecycleOwner` are removed automatically when the fragment's view is destroyed or the fragment leaves the screen. Items added permanently would linger on other destinations or be duplicated each time the view is recreated.
 ```kotlin
 // res/menu/main_menu.xml: item @+id/search (actionViewClass = SearchView, showAsAction = ifRoom|collapseActionView)
 //                         item @+id/settings (showAsAction = never)
@@ -13507,6 +13693,7 @@ class MainActivity : AppCompatActivity() {
 - `offscreenPageLimit` keeps neighbouring pages alive; leave the default unless pages are expensive to recreate.
 - Use tabs for 2 to 5 peer sections; use bottom navigation for top-level destinations.
 ? Why does `createFragment` return a new instance instead of reusing a stored one?
+= `ViewPager2`'s `FragmentStateAdapter` manages fragment lifecycles and recreates and restores fragments itself, so it must be able to ask for a fresh instance at any time. Reusing a stored fragment can cause `IllegalStateException` or leaks, because a fragment instance cannot be added twice or reused after being destroyed.
 ```kotlin
 class SectionsPagerAdapter(host: Fragment, private val username: String) : FragmentStateAdapter(host) {
     override fun getItemCount() = 2
@@ -13564,6 +13751,7 @@ val pendingIntent = NavDeepLinkBuilder(context)
 - Use `Dispatchers.Main` for UI work and `Dispatchers.IO` for blocking I/O in coroutines.
 - Use the Profiler and `StrictMode` to find slow main-thread work.
 ? What do you see on screen when onCreate performs a 3 second blocking call?
+= Nothing new: the main thread is blocked, so the activity's first frame cannot be drawn and the user sees a blank or frozen window, often just the starting window, for those 3 seconds. Input is unanswered as well, and if the blocking lasts about 5 seconds while the user is interacting, the system shows an ANR dialog.
 ```kotlin
 class App : Application() {
     override fun onCreate() {
@@ -13631,6 +13819,7 @@ class ReportViewModel(private val repo: ReportRepository) : ViewModel() {
 | Body | `{"quotes":[{"text":"...","author":"..."}]}` |
 
 ? What happens if you call `getString("author")` on an object that has no such key?
+= `JSONObject.getString` throws a `JSONException` when the key is missing. Use `optString("author")`, which returns an empty string or a supplied default, or check with `has("author")` first.
 ```kotlin
 data class Quote(val text: String, val author: String)
 
@@ -13689,6 +13878,7 @@ val api: ApiService = retrofit.create(ApiService::class.java)
 - Order matters: interceptors run in the order added.
 - Never hard-code secrets in the app; they can be extracted from the APK.
 ? Why should HttpLoggingInterceptor not log bodies in release builds?
+= Bodies can contain passwords, tokens and personal data, and logs on a release device can be read through tools or leak into crash reports. Logging full bodies also slows networking and memory, so use `Level.BODY` only in debug builds and `NONE`, or redacted headers, in release.
 ```kotlin
 val client = OkHttpClient.Builder()
     .connectTimeout(15, TimeUnit.SECONDS)
@@ -13774,6 +13964,7 @@ suspend fun loadUser(id: Int) = safeCall { api.getUser(id) }
 | UI | Fragment, Layout, Compose |
 
 ? Why do Jetpack libraries ship separately from the Android OS?
+= Shipping them as libraries lets apps get new features and fixes without waiting for OS updates, and the same code works consistently across many Android versions. Developers choose and update versions themselves, while backward compatibility is handled inside the library.
 ```kotlin
 // build.gradle.kts: implementation("androidx.activity:activity-ktx:1.9.3")
 //                   implementation("androidx.fragment:fragment-ktx:1.8.5")
@@ -13806,6 +13997,7 @@ class DetailFragment : Fragment(R.layout.fragment_detail) {
 - Constructor injection needs a factory (or Hilt); do not build ViewModels with `ViewModel()` directly.
 - Do not put Views, Fragments or Contexts into a ViewModel.
 ? Why does a ViewModel survive rotation while an Activity field does not?
+= The ViewModel lives in a `ViewModelStore` retained by the system across configuration changes and is handed back to the new Activity instance. Fields of the old Activity are lost because that object is destroyed and recreated.
 ```kotlin
 class CounterViewModel(private val handle: SavedStateHandle) : ViewModel() {
     // Survives rotation (same instance) and process death (saved state)
@@ -13837,6 +14029,7 @@ class CounterFragment : Fragment(R.layout.fragment_counter) {
 - For one-off events wrap the value in an `Event<T>` class whose `getContentIfNotHandled()` returns it only once, so a re-subscribing observer after rotation gets null and does nothing.
 - LiveData has no built-in threading or operators; Flow is richer.
 ? Why can a Snackbar appear again after rotation if its trigger is a LiveData value?
+= LiveData replays its latest value to every new observer, and the recreated view subscribes again after rotation, so the same one-off event is delivered twice. Model events as consumed state or send them through a `Channel` or `SharedFlow` instead of a sticky value.
 ```kotlin
 class UserViewModel(private val repo: UserRepository) : ViewModel() {
     private val _user = MutableLiveData<User>()
@@ -13868,6 +14061,7 @@ viewModel.loading.observe(viewLifecycleOwner) { binding.progress.isVisible = it 
 - The 5 second `WhileSubscribed` timeout keeps the upstream alive across rotation.
 - `collectAsStateWithLifecycle` is the Compose equivalent.
 ? What happens if you collect a StateFlow in lifecycleScope.launch without repeatOnLifecycle?
+= The collector keeps running while the app is in the background, until the lifecycle is destroyed, so it updates views that are not visible and wastes resources. Use `repeatOnLifecycle(Lifecycle.State.STARTED)` or `flowWithLifecycle` so collection stops in `onStop` and restarts in `onStart`.
 ```kotlin
 class ProfileViewModel(repo: ProfileRepository) : ViewModel() {
     val state: StateFlow<ProfileState> = repo.observeProfile()      // cold Flow from the DB
@@ -13899,6 +14093,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 - One repository per data type, not one giant class.
 - Without a DI framework, a small `Injection` object (manual dependency injection) builds the API service, DAO and repository in one place and hands them to the ViewModel factory.
 ? How does a repository make the ViewModel easier to test?
+= The ViewModel depends on the repository's interface rather than on Retrofit, Room or other data sources, so a test can pass a fake repository returning fixed data or errors. The ViewModel's logic is then tested quickly on the JVM without network or database.
 ```kotlin
 interface UserRepository {
     fun observeUser(id: Int): Flow<User>
@@ -13929,6 +14124,7 @@ class DefaultUserRepository(
 - Unregister listeners and cancel jobs in `onCleared` or use scoped coroutines.
 - LeakCanary shows the reference chain of leaked objects.
 ? What leaks if a ViewModel holds a reference to an Activity?
+= The Activity, and with it its whole view hierarchy and resources, because the ViewModel outlives the Activity across configuration changes. The destroyed Activity cannot be garbage collected; use the application context or pass data rather than holding references to views or activities.
 ```kotlin
 data class FormState(val email: String = "", val error: String? = null, val submitting: Boolean = false)
 
@@ -13972,6 +14168,7 @@ class FormViewModel(app: Application) : AndroidViewModel(app) {   // application
 - If the item is missing (deep link, process death), the detail screen must be able to fetch it.
 - Disable repeated clicks or use `launchSingleTop` to avoid double navigation.
 ? Why is passing an id safer than passing the whole object through navigation?
+= An id is small and stable, fitting easily in arguments and saved state, whereas a whole object may exceed bundle limits and must be serializable. The detail screen loads fresh data by id from the repository, so it never shows a stale copy and survives process death.
 ```kotlin
 // List: click sends the id only
 adapter = ItemAdapter { item ->
@@ -14030,6 +14227,7 @@ class ListViewModel(private val api: ApiService) : ViewModel() {
 - Pass data back through `SavedStateHandle` of the previous back stack entry for one-off results.
 - Keep shared ViewModels small: selection or draft data, not entire screens.
 ? When is the graph-scoped ViewModel cleared?
+= When the navigation graph's back stack entry is popped, meaning the user has left every destination in that graph. Until then it survives while any destination of the graph is on the back stack.
 ```kotlin
 class StepOneFragment : Fragment(R.layout.fragment_step_one) {
     private val form: CheckoutViewModel by navGraphViewModels(R.id.checkout_graph)
@@ -14092,6 +14290,7 @@ viewLifecycleOwner.lifecycleScope.launch {
 - Use `try/finally` to release resources when cancelled.
 - Debounce search input to avoid one request per keystroke.
 ? What happens to a request in viewModelScope when the device rotates?
+= Nothing: the ViewModel survives rotation, so work in `viewModelScope` continues and its result updates the state the new view observes. It is cancelled only when the ViewModel is cleared, for example when the user leaves the screen for good.
 ```kotlin
 class SearchViewModel(private val api: ApiService) : ViewModel() {
     private var searchJob: Job? = null
@@ -14132,6 +14331,7 @@ class SearchViewModel(private val api: ApiService) : ViewModel() {
 - Run local tests with `./gradlew test` and instrumented ones with `./gradlew connectedAndroidTest`.
 - Measure coverage with JaCoCo but do not chase a number.
 ? Why are Activities hard to unit test on the JVM?
+= An Activity depends on the Android framework and is created and driven by the system, so plain JVM unit tests cannot instantiate it or run its lifecycle. Testing it needs Robolectric or an instrumented test, so logic should be moved into plain classes and ViewModels.
 ```kotlin
 // build.gradle.kts (module)
 // dependencies {
@@ -14227,6 +14427,7 @@ class UserViewModelTest {
 - Never use `Thread.sleep` in tests.
 - Flows are tested with Turbine or `first()` and `toList()`.
 ? Why does testing LiveData need `InstantTaskExecutorRule`?
+= LiveData checks that it is on the main thread and posts work to the main looper, which does not exist in a JVM test. `InstantTaskExecutorRule` replaces the architecture components' executor with one that runs everything synchronously on the test thread.
 ```kotlin
 class MainDispatcherRule(
     private val dispatcher: TestDispatcher = UnconfinedTestDispatcher()
@@ -14258,6 +14459,7 @@ class UserViewModelTest {
 - Prefer a fake backend (`MockWebServer` or fake repository) over the real network.
 - Keep few UI tests: they are slow and fragile compared with unit tests.
 ? Why is `Thread.sleep` a poor way to wait for async work in Espresso?
+= A fixed sleep is either too short on slow devices, causing flaky failures, or too long, slowing every run. Espresso already waits for the main thread and AsyncTask-style work; register an `IdlingResource` for other async work so Espresso waits exactly as long as needed.
 ```kotlin
 @RunWith(AndroidJUnit4::class)
 class LoginScreenTest {
@@ -14309,6 +14511,7 @@ class LoginScreenTest {
 | MediaStore | Shared | User deletes it |
 
 ? Why does writing to `filesDir` need no storage permission?
+= `filesDir` is internal storage private to your app, inside its sandbox, and other apps cannot access it. Since the app only touches its own data, no storage permission is required; files are removed when the app is uninstalled.
 ```kotlin
 class NoteFileStore(private val context: Context) {
     suspend fun save(name: String, content: String) = withContext(Dispatchers.IO) {
@@ -14333,6 +14536,7 @@ class NoteFileStore(private val context: Context) {
 - Migrate old data with `SharedPreferencesMigration`.
 - Use `EncryptedSharedPreferences` or Keystore-backed storage for secrets.
 ? Why is DataStore safer on the main thread than SharedPreferences?
+= DataStore performs reads and writes asynchronously with coroutines and Flow, and handles errors through the flow. SharedPreferences can block the calling thread on first load or on `commit()`, and even `apply()` can block later, risking jank or ANRs.
 ```kotlin
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
@@ -14357,6 +14561,7 @@ class SettingsRepository(private val context: Context) {
 - Listen to `setOnPreferenceChangeListener` to react immediately, for example to switch dark mode.
 - Keep keys in string resources to avoid typos between XML and code.
 ? Where does a `SwitchPreferenceCompat` store its value?
+= In the default SharedPreferences file of the app, under the preference's `key`, as a boolean. It is written automatically when the user toggles it.
 ```kotlin
 // res/xml/preferences.xml:
 // <PreferenceScreen> <SwitchPreferenceCompat app:key="dark_mode" app:title="Dark mode" />
@@ -14395,6 +14600,7 @@ fun sortOrder(context: Context): String =
 | `DELETE FROM ... WHERE` | Remove rows |
 
 ? Why are `?` placeholders safer than building the query string yourself?
+= With `?` placeholders the values are bound as data, never parsed as SQL, so input such as `' OR 1=1 --` cannot change the query. Concatenating user input into the SQL string allows SQL injection and also breaks on quotes.
 ```kotlin
 class NoteDbHelper(context: Context) : SQLiteOpenHelper(context, "notes.db", null, 1) {
     override fun onCreate(db: SQLiteDatabase) {
@@ -14484,6 +14690,7 @@ viewLifecycleOwner.lifecycleScope.launch {
 - Check schema JSON files into version control.
 - Test migrations on a database created with the old version.
 ? Why is `fallbackToDestructiveMigration` dangerous for user-created data?
+= When no migration path exists, Room deletes and recreates the database, silently wiping everything the user created, such as notes or settings. It is acceptable only for cached data that can be re-downloaded.
 ```kotlin
 val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -14559,6 +14766,7 @@ abstract class ArticleDao {
 - Expedited work in WorkManager gives quick but quota-limited execution.
 - Avoid wake locks and polling loops; they drain the battery.
 ? When would you choose a foreground service over WorkManager?
+= Choose a foreground service when the work must start right away, keep running while the user is aware of it, and show an ongoing notification, such as music playback, navigation or an active call or recording. WorkManager is for deferrable, guaranteed work that can wait for constraints and survive restarts.
 ```kotlin
 // Decision examples
 // Sync notes every hour when online          -> WorkManager periodic with network constraint
@@ -14581,6 +14789,7 @@ val upload = OneTimeWorkRequestBuilder<UploadWorker>()
 - Read SMS content with `Telephony.Sms.Intents.getMessagesFromIntent(intent)`.
 - Do not use broadcasts for in-app communication between screens; use a shared ViewModel or Flow.
 ? Why must `onReceive` return quickly?
+= `onReceive` runs on the main thread and the system considers the receiver active only for that call. Long work freezes the UI, can trigger an ANR, and may be killed when the method returns, so hand longer work to WorkManager or use `goAsync()` for brief async work.
 ```kotlin
 class DownloadReceiver(private val onDone: (String) -> Unit) : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -14630,6 +14839,7 @@ class MainActivity : AppCompatActivity() {
 | `IMPORTANCE_MIN` | No sound, collapsed in the shade |
 
 ? Why does a notification need a `PendingIntent` rather than a plain `Intent`?
+= The notification is shown and tapped by the system, not by your app. A `PendingIntent` grants the system permission to fire your intent later on your app's behalf, with your app's identity, even when your process is not running.
 ```kotlin
 const val CHANNEL_ID = "reminders"
 
@@ -14674,6 +14884,7 @@ fun showReminder(context: Context, message: String) {
 | `singleInstance` | No, and it lives alone in its task |
 
 ? What does the user see after pressing Back on a detail screen opened from a notification built with `TaskStackBuilder`?
+= They go back to the parent activity defined in the manifest, such as the main list, instead of leaving the app. `TaskStackBuilder` builds a synthetic back stack with the parent chain beneath the detail screen.
 ```kotlin
 // Manifest: <activity android:name=".DetailActivity" android:parentActivityName=".MainActivity" />
 fun detailPendingIntent(context: Context, itemId: Long): PendingIntent? {
@@ -14693,6 +14904,7 @@ fun detailPendingIntent(context: Context, itemId: Long): PendingIntent? {
 - `PendingIntent.getBroadcast(..., FLAG_NO_CREATE)` returns null when no such alarm is set, which tells you if it is active.
 - Prefer WorkManager for deferrable work; alarms are for user-facing times.
 ? How do you cancel an alarm you scheduled earlier?
+= Create a `PendingIntent` that matches the original, with the same action, component, data and request code, and pass it to `AlarmManager.cancel()`. Extras are not part of the match, so they do not need to be identical.
 ```kotlin
 class AlarmScheduler(private val context: Context) {
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
@@ -14782,6 +14994,7 @@ WorkManager.getInstance(context)
 - Observe with `getWorkInfosForUniqueWorkFlow`.
 - Chain steps that depend on each other, such as compress then upload.
 ? What does ExistingPeriodicWorkPolicy.KEEP prevent?
+= With `KEEP`, enqueuing unique periodic work under a name that already exists keeps the existing work and ignores the new request. This prevents duplicate periodic jobs or resetting the schedule every time the app starts.
 ```kotlin
 val compress = OneTimeWorkRequestBuilder<CompressWorker>()
     .setInputData(workDataOf("path" to photoPath)).build()
@@ -14805,6 +15018,7 @@ WorkManager.getInstance(context)
 - `setExactAndAllowWhileIdle` fires during Doze but is rate-limited.
 - Always provide a way for the user to stop the service.
 ? Which restrictions apply to starting a foreground service from the background?
+= From Android 12, apps targeting API 31 or higher cannot start a foreground service while in the background, apart from listed exemptions such as high-priority FCM messages, exact alarms or a visible activity; otherwise an exception is thrown. Use WorkManager, including expedited work, for background-triggered tasks.
 ```kotlin
 class DownloadService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -14834,6 +15048,7 @@ class DownloadService : Service() {
 - Instrumented, UI and integration tests need controlled dependencies.
 - **Final project:** a Story App with authentication, maps, media upload, paging and automated tests.
 ? Why avoid allocating objects inside `onDraw`?
+= `onDraw` runs for every frame, up to 60 or more times a second, so allocations there create garbage that triggers frequent GC pauses and dropped frames. Create objects such as `Paint`, `Path` and `Rect` once and reuse them.
 
 ##### Advanced UI and Custom Views {p3}
 > When stock widgets are not enough, you can extend `View` or compose existing ones into a custom component. Custom drawing uses `Canvas` and `Paint`, sizing is negotiated in `onMeasure`, and attributes are exposed to XML through `attrs.xml`. This module follows the life of a custom view: constructors and inflation, measuring, drawing, attributes, touch input and, finally, the accessibility and performance rules that make it production-ready.
@@ -14861,6 +15076,7 @@ class DownloadService : Service() {
 - Views are created on the main thread and should be updated only there.
 - To tweak a stock widget, extend `AppCompatButton` or `AppCompatEditText` (not the platform `Button`/`EditText`) so tinting and theming still work, e.g. an EditText that validates input and shows a clear icon.
 ? Why is a view's width 0 inside `init`?
+= The view has not been measured or laid out yet during construction, so its size is still 0. Read dimensions in `onSizeChanged`, after layout, or with `doOnLayout`.
 ```kotlin
 class RatingBar2 @JvmOverloads constructor(
     context: Context,
@@ -14892,6 +15108,7 @@ class RatingBar2 @JvmOverloads constructor(
 - Recompute paths, shaders and rectangles in `onSizeChanged`, not each frame.
 - `requestLayout()` re-measures; `invalidate()` only redraws.
 ? What is the difference between invalidate() and requestLayout()?
+= `invalidate()` only asks for a redraw, calling `onDraw` again, when the view's appearance changes but its size does not. `requestLayout()` asks for a new measure and layout pass because its size or position may have changed.
 ```kotlin
 class SquareView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyle: Int = 0
@@ -14923,6 +15140,7 @@ class SquareView @JvmOverloads constructor(
 - Text uses `Paint.textSize` in pixels, so convert from `sp`.
 - Clipping limits where later drawing appears: `clipRect`, `clipPath` and `clipOutRect` (API 26+) cut the drawable region, and `save()`/`restore()` undo the clip for the next shapes.
 ? Why does allocating a Paint inside onDraw hurt animation smoothness?
+= `onDraw` is called every frame during an animation, so a new `Paint` each time generates garbage that the collector must reclaim, causing GC pauses that drop frames. Allocate it once as a field and only change its properties.
 ```kotlin
 class ProgressRing @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyle: Int = 0
@@ -14958,6 +15176,7 @@ class ProgressRing @JvmOverloads constructor(
 - Use `format="dimension"` and `getDimension` so dp values scale correctly.
 - Enums and flags map to integers; convert them to a Kotlin enum.
 ? Why must a TypedArray be recycled?
+= A `TypedArray` is a pooled, shared resource; recycling it returns it to the pool for reuse. Not recycling it wastes memory and triggers lint warnings, so call `recycle()`, or use `use {}` or `withStyledAttributes`, which do it for you.
 ```kotlin
 // res/values/attrs.xml
 // <declare-styleable name="ProgressRing">
@@ -14990,6 +15209,7 @@ class ProgressRing @JvmOverloads constructor(
 - `VelocityTracker` supplies fling speed.
 - Multi-touch uses `pointerId` and `actionMasked`.
 ? What happens if onTouchEvent returns false for ACTION_DOWN?
+= The view declines the gesture, so it receives no further events for it, such as `ACTION_MOVE` or `ACTION_UP`, and they go to other views. Return `true` on `ACTION_DOWN` to keep receiving the rest of the touch.
 ```kotlin
 class DragDot @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -15053,6 +15273,7 @@ class ProgressRing @JvmOverloads constructor(
 - Use `PendingIntent.FLAG_IMMUTABLE` and a distinct request code per widget id.
 - Jetpack Glance lets you write widgets with Compose-style code that is translated to `RemoteViews`.
 ? Why can't a widget's button run a click listener in your app's process directly?
+= A widget is rendered by the launcher in another process using `RemoteViews`, which can only describe views, not hold your code or listeners. Clicks are wired with `setOnClickPendingIntent`, so the launcher fires a `PendingIntent` that delivers the action to your app.
 ```kotlin
 class CounterWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -15090,6 +15311,7 @@ class CounterWidget : AppWidgetProvider() {
 - `setEmptyView(R.id.stack_view, R.id.empty_view)` shows a placeholder when the list is empty.
 - Android 12+ also offers `RemoteViews.RemoteCollectionItems` for small, static lists without a service.
 ? Why does a collection widget use a fill-in intent per item rather than its own `PendingIntent`?
+= Creating a separate `PendingIntent` per item is costly and unreliable inside a collection. The collection gets one template `PendingIntent` via `setPendingIntentTemplate`, and each item adds only a fill-in intent with its own extras, merged with the template on click.
 ```kotlin
 class StackWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = StackFactory(applicationContext)
@@ -15127,6 +15349,7 @@ class StackFactory(private val context: Context) : RemoteViewsService.RemoteView
 - Call `webView.destroy()` when the screen is destroyed to free memory.
 - Restrict JavaScript, file access and mixed content unless the page needs them.
 ? When is a Custom Tab a better choice than a WebView?
+= When you are just showing external web content such as an article or login page, a Custom Tab uses the user's browser with its cookies, saved passwords, security updates and faster loading, with no web engine to manage. A WebView is better when web content is part of your own UI and needs JavaScript bridges.
 ```kotlin
 class HelpActivity : AppCompatActivity() {
     private lateinit var webView: WebView
@@ -15185,6 +15408,7 @@ class HelpActivity : AppCompatActivity() {
 - `ArgbEvaluator` animates colours; `ofArgb` is the shorthand.
 - Animators hold a reference to the target until they end.
 ? Why does the old view animation system not move a button's click area?
+= The old view animation system only changes how the view is drawn, not its actual properties. The button appears to move but its real position, and therefore its touch area, stays where it was; property animators update real properties such as `translationX`.
 ```kotlin
 // Animate a custom view's progress property
 val progressAnim = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -15242,6 +15466,7 @@ binding.button.animate()
 - Duration is not set; it ends when motion settles.
 - Compose has `spring()` with the same ideas.
 ? Why does a spring respond better than a fixed-duration animation to an interrupted drag?
+= A spring is driven by physics and starts from the current position and velocity, so after an interrupted drag or fling it continues smoothly. A fixed-duration animation ignores velocity and restarts its curve, which looks abrupt.
 ```kotlin
 val spring = SpringAnimation(binding.card, DynamicAnimation.TRANSLATION_X, 0f).apply {
     spring.stiffness = SpringForce.STIFFNESS_MEDIUM
@@ -15287,6 +15512,7 @@ findNavController().navigate(
 - Test with animations off and with the 10x slow-motion developer option.
 - Avoid flashing content more than three times per second.
 ? What happens to a ValueAnimator's duration when the user disables animations in system settings?
+= Animator duration scale is applied to animators, so with animations off the scale is 0 and the animator jumps straight to its end value. Code that waits for animations to finish must still work, and important information should not rely on motion alone.
 ```kotlin
 fun Context.animationsEnabled(): Boolean =
     Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
@@ -15319,6 +15545,7 @@ fun View.fadeIn() {
 - Escape apostrophes (`\'`) and `@` in XML strings.
 - Use `<string-array>` for fixed lists and `HtmlCompat` for styled text.
 ? Why does "You have " + n + " messages" fail for many languages?
+= Languages have different plural rules and word orders, so concatenated fragments cannot be translated correctly. Use a `plurals` resource with `getQuantityString` and placeholders such as `%d`, so translators control the whole sentence.
 ```xml
 <!-- res/values/strings.xml -->
 <resources>
@@ -15354,6 +15581,7 @@ fun View.fadeIn() {
 | Expanded | 840dp and up | Rail or drawer, list-detail panes |
 
 ? Why are layout decisions based on window width rather than on "is this a tablet"?
+= The same device can show the app in split screen, a freeform window or on a foldable, so device type says little about available space. Using window size classes based on the actual window width chooses the right layout for whatever space the app has.
 ```kotlin
 // res/layout/activity_main.xml         -> single pane
 // res/layout-sw600dp/activity_main.xml -> list and detail side by side
@@ -15384,6 +15612,7 @@ class MainActivity : AppCompatActivity() {
 - `DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)` respects the locale.
 - Keep strings short in the design: German and Finnish run 30 percent longer than English.
 ? Why use marginStart rather than marginLeft?
+= In right-to-left languages such as Arabic or Hebrew, layouts mirror, so start means right and end means left. `marginStart` follows that direction automatically, while `marginLeft` stays on the left and breaks the mirrored layout.
 ```kotlin
 val locale = Locale.getDefault()
 
@@ -15431,6 +15660,7 @@ fun currentLanguage(): String =
 - Do not include the control type in the label ("Save", not "Save button"); TalkBack adds it.
 - Headings get `ViewCompat.setAccessibilityHeading(view, true)` so users can jump between them.
 ? Why should a decorative image be marked as not important for accessibility?
+= A screen reader would stop on it and announce something meaningless, slowing navigation through content that matters. Set `contentDescription` to null or `importantForAccessibility="no"` so TalkBack skips it.
 ```kotlin
 // Meaningful icon button
 binding.share.contentDescription = getString(R.string.share_story)
@@ -15460,6 +15690,7 @@ binding.errorText.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLIT
 - Enable accessibility checks in Espresso with `AccessibilityChecks.enable()`.
 - Keyboard and switch users need logical focus order and visible focus.
 ? Which two things make a 24dp icon button accessible by touch?
+= Give it a touch target of at least 48dp by 48dp, using padding, `minWidth` and `minHeight` or a `TouchDelegate`, while the icon stays 24dp. Also give it a `contentDescription` so screen reader users know what it does.
 ```kotlin
 // Enlarge the hit area of a small view without changing its look
 fun View.expandTouchArea(extraDp: Int) {
@@ -15503,6 +15734,7 @@ fun View.expandTouchArea(extraDp: Int) {
 - `IntentService` and `JobIntentService` are deprecated; use WorkManager.
 - Declare each service in the manifest with `android:exported="false"` unless other apps need it.
 ? Why does the service freeze the UI if it processes a large file inside onStartCommand?
+= `onStartCommand` runs on the main thread; a service is not a separate thread. Processing a large file there blocks the UI and can trigger an ANR, so move the work to a coroutine, background thread or WorkManager.
 ```kotlin
 class ExportService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -15533,6 +15765,7 @@ class ExportService : Service() {
 - The service stays alive after unbind if it was also started.
 - Do not call blocking service methods on the main thread.
 ? What happens to a bound service when its last client unbinds?
+= If it was only bound and never started, the system calls `onUnbind` and then destroys the service. A service that was also started keeps running until it calls `stopSelf` or someone calls `stopService`.
 ```kotlin
 class MusicService : Service() {
     inner class LocalBinder : Binder() { fun service(): MusicService = this@MusicService }
@@ -15565,6 +15798,7 @@ class PlayerActivity : AppCompatActivity() {
 - `dataSync` foreground services have a time limit on Android 15.
 - Always give an action to stop the service in the notification.
 ? What happens if startForeground is not called after startForegroundService?
+= The system expects `startForeground` within a few seconds of `startForegroundService`. If it is not called in time, the system stops the service and the app crashes with an exception, or an ANR on older versions.
 ```kotlin
 class UploadService : Service() {
     override fun onCreate() {
@@ -15598,6 +15832,7 @@ class UploadService : Service() {
 - High-priority Firebase messages let a background app briefly start a foreground service.
 - Test with `adb shell dumpsys deviceidle force-idle` to simulate Doze.
 ? Which restrictions apply to starting a foreground service from the background?
+= From Android 12, apps targeting API 31 or higher cannot start a foreground service from the background except in exempt cases, such as handling a high-priority FCM message, an exact alarm or user interaction. Background work should be scheduled with WorkManager, using expedited work when it must start soon.
 ```kotlin
 // Prefer WorkManager for deferrable work instead of a background service
 class ExportWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
@@ -15637,6 +15872,7 @@ WorkManager.getInstance(context).enqueueUniqueWork("export", ExistingWorkPolicy.
 | ExoPlayer | Streaming, playlists | Library, most flexible |
 
 ? Why must you wait for `setOnLoadCompleteListener` before playing a `SoundPool` sound?
+= `load` decodes the sound asynchronously, so its ID exists before the audio is ready, and calling `play` too early plays silently or fails. Play only after `setOnLoadCompleteListener` reports success for that sample.
 ```kotlin
 class SoundActivity : AppCompatActivity() {
     private lateinit var soundPool: SoundPool
@@ -15678,6 +15914,7 @@ class SoundActivity : AppCompatActivity() {
 - Handle `onPlayerError` to show a retry message.
 - Add `androidx.media3:media3-exoplayer` and `media3-ui` dependencies.
 ? Why must an ExoPlayer be released when the Activity stops?
+= ExoPlayer holds decoders, network connections, buffers and audio focus, which are scarce system resources. Releasing it frees them for other apps and avoids leaks and battery drain; create it again in `onStart`.
 ```kotlin
 private var player: ExoPlayer? = null
 private var position = 0L
@@ -15713,6 +15950,7 @@ override fun onStop() {
 - `setHandleAudioBecomingNoisy(true)` pauses when headphones unplug.
 - Release the session and player in `onDestroy`.
 ? Why should the player live in a service rather than in an Activity for music playback?
+= An Activity is destroyed when the user leaves or rotates, which would stop playback. A service with a `MediaSession` keeps playing in the background, shows media controls and a foreground notification, and lets lock screen, headphones and other devices control playback.
 ```kotlin
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
@@ -15751,6 +15989,7 @@ class PlaybackService : MediaSessionService() {
 - Set `setTargetRotation` or rely on `PreviewView` to keep the orientation right.
 - When you only need a photo, skip CameraX and launch the system camera with `ActivityResultContracts.TakePicture()`, passing a `FileProvider` URI where the full-size image is written.
 ? What does bindToLifecycle do that raw Camera2 code would make you do yourself?
+= It binds the camera's open, start and close to the lifecycle owner, so the camera starts when the screen is visible and is released when it stops. With Camera2 you must manage device opening, capture sessions, threads and closing yourself in each lifecycle callback.
 ```kotlin
 private fun startCamera() {
     val providerFuture = ProcessCameraProvider.getInstance(this)
@@ -15787,6 +16026,7 @@ private fun takePhoto() {
 - Use `takePersistableUriPermission` to keep access to a document across restarts.
 - Write app-private files to `filesDir` or `cacheDir` and no permission is needed.
 ? Why is a file:// URI rejected when sent to another app?
+= Since Android 7.0, exposing a `file://` URI outside your app throws `FileUriExposedException`, because the receiver would need direct file system access. Share files through `FileProvider` with a `content://` URI and grant temporary read or write permission.
 ```kotlin
 private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
     if (uri != null) binding.preview.setImageURI(uri)        // no storage permission needed
@@ -15817,6 +16057,7 @@ fun shareFile(file: File) {
 - Image loading libraries (Coil, Glide) resize for display; they do not compress for upload.
 - Strip location EXIF data when privacy matters.
 ? Why use inSampleSize instead of decoding the full bitmap first?
+= Decoding a full-size photo can allocate tens of megabytes and cause an `OutOfMemoryError`. Reading the bounds first with `inJustDecodeBounds` and decoding with `inSampleSize` subsamples while decoding, so only the smaller bitmap is ever allocated.
 ```kotlin
 interface StoryApi {
     @Multipart
@@ -15861,6 +16102,7 @@ val part = MultipartBody.Part.createFormData(
 - A foreground service of type `location` is needed for continuous tracking while backgrounded.
 - Never collect more precision or frequency than the feature needs.
 ? Why request both COARSE and FINE location together on Android 12+?
+= On Android 12+, the user can choose between precise and approximate location, so requesting both lets them grant approximate only. If you ask for `ACCESS_FINE_LOCATION` alone, the system ignores the request, so include `ACCESS_COARSE_LOCATION` and handle approximate results.
 ```kotlin
 private val locationPermissions = registerForActivityResult(
     ActivityResultContracts.RequestMultiplePermissions()
@@ -15889,6 +16131,7 @@ fun enableLocation() {
 - Emulator locations come from Extended Controls, not real GPS.
 - Convert callbacks to a `callbackFlow` for clean coroutine use.
 ? Why request location updates only while the screen is visible?
+= Continuous updates keep GPS and radios active, draining battery, and background location has extra restrictions and permissions. Start updates when the screen is visible and remove them in `onStop` or with lifecycle-aware collection.
 ```kotlin
 private val fused by lazy { LocationServices.getFusedLocationProviderClient(this) }
 private val callback = object : LocationCallback() {
@@ -15951,6 +16194,7 @@ class MapsFragment : Fragment(R.layout.fragment_maps), OnMapReadyCallback {
 - Restrict keys by application and API in Google Cloud.
 - Tell users why you collect location and keep it only as long as needed.
 ? Why is an API key restricted by package name and SHA-1 still not a secret?
+= The key is shipped inside the APK, so anyone can extract it; the package name and certificate restriction only limits which apps Google accepts it from, and requests can still be forged. Treat it as public, restrict it to the APIs you use and set quotas, and keep truly secret keys on a server.
 ```kotlin
 suspend fun addressFor(location: Location): String? = withContext(Dispatchers.IO) {
     try {
@@ -15977,6 +16221,7 @@ suspend fun addressFor(location: Location): String? = withContext(Dispatchers.IO
 - The receiver's `PendingIntent` must be `FLAG_MUTABLE` because the system fills in the event details.
 - Up to 100 geofences per app; geofences are removed on reboot and must be re-registered.
 ? Why does a geofence `PendingIntent` need to be mutable?
+= Location services fill the intent with geofencing event data, such as the transition and triggering geofences, when it fires. From Android 12, a `PendingIntent` must declare mutability, and this one must be `FLAG_MUTABLE` so the system can add those extras.
 ```kotlin
 class GeofenceHelper(private val context: Context) {
     private val client = LocationServices.getGeofencingClient(context)
@@ -16048,6 +16293,7 @@ class GeofenceReceiver : BroadcastReceiver() {
 | Spy | Wraps a real object and records calls |
 
 ? In TDD, why must you see the test fail before writing the code?
+= Watching it fail proves the test runs and actually detects the missing behaviour, so it is not passing by accident. It also confirms the failure message is meaningful before the code makes it pass.
 ```kotlin
 interface NewsRepository { suspend fun latest(): Result<List<String>> }
 
@@ -16092,6 +16338,7 @@ class NewsViewModelTest {
 - Always `shutdown()` in `@After`.
 - Use a `Dispatcher` to answer by path when several calls overlap.
 ? Why test against MockWebServer rather than mocking the Retrofit interface?
+= MockWebServer runs a real local HTTP server, so tests exercise the real Retrofit setup, OkHttp, interceptors, JSON parsing, headers and error codes. Mocking the interface skips all of that and only tests your own assumptions about it.
 ```kotlin
 class ApiTest {
     private val server = MockWebServer()
@@ -16129,6 +16376,7 @@ class ApiTest {
 - Inject `CoroutineDispatcher` through constructors for production code.
 - To unit test LiveData, add `InstantTaskExecutorRule` so `setValue` runs synchronously and read values with a `getOrAwaitValue()` helper that observes once with a latch and a timeout.
 ? What does runTest do with a delay(10_000) call?
+= `runTest` uses virtual time, so `delay(10_000)` is skipped instantly by advancing the test scheduler's clock. The test still observes the 10 seconds as passing, but finishes in milliseconds.
 ```kotlin
 class SearchViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule(StandardTestDispatcher())
@@ -16157,6 +16405,7 @@ class SearchViewModelTest {
 - Use `expectNoEvents()` to assert that nothing else was emitted.
 - `stateIn(WhileSubscribed)` only runs while collected, so start a collector in the test.
 ? Why does the first awaitItem() of a StateFlow return its initial value?
+= A `StateFlow` always has a current value and emits it immediately to every new collector. So Turbine's first `awaitItem()` sees that current state, often the initial value, before any later updates.
 ```kotlin
 class ListViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
@@ -16185,6 +16434,7 @@ class ListViewModelTest {
 - Disable animations on test devices with `adb shell settings put global animator_duration_scale 0`.
 - Prefer Compose or Espresso `waitFor` helpers over arbitrary delays.
 ? What goes wrong if an IdlingResource increments but never decrements?
+= Espresso considers the app busy for as long as the counter is non-zero, so it never becomes idle and every following action or check waits until the idle timeout and fails.
 ```kotlin
 object EspressoIdling {
     val resource = CountingIdlingResource("work")
@@ -16218,6 +16468,7 @@ class ListScreenTest {
 - `MigrationTestHelper.runMigrationsAndValidate(name, 2, true, MIGRATION_1_2)`.
 - Seed data through the DAO, not raw SQL, unless testing the migration itself.
 ? Why use an in-memory database for DAO tests?
+= An in-memory database is fast, starts empty for each test, and disappears when closed, so tests are isolated and leave no files. It uses real SQLite, so your queries, constraints and Room annotations are actually verified.
 ```kotlin
 @RunWith(AndroidJUnit4::class)
 class NoteDaoTest {
@@ -16253,6 +16504,7 @@ class NoteDaoTest {
 - Use fake API classes that return fixed pages.
 - Cover refresh, append and error paths.
 ? What should nextKey be on the last page?
+= `null`, which tells Paging there are no more pages, so it stops loading. Returning a key would keep requesting empty pages.
 ```kotlin
 class StoryPagingSourceTest {
     private val api = FakeStoryApi(totalPages = 2, pageSize = 3)
@@ -16302,6 +16554,7 @@ class StoryPagingSourceTest {
 - A `PagingSource` is single-use: invalidate and create a new one via the factory.
 - Older code uses Paging 2: a DAO returns `DataSource.Factory<Int, Entity>`, `LivePagedListBuilder` creates `LiveData<PagedList<T>>` and a `PagedListAdapter` shows it; migrate to Paging 3 for coroutines, load states and network support.
 ? Why call cachedIn(viewModelScope) on the Pager flow?
+= `cachedIn` caches the loaded `PagingData` in the ViewModel's scope, so it survives configuration changes and can be collected again. Without it, rotation or recollection restarts paging from scratch, reloading data and losing the scroll position.
 ```kotlin
 class StoryPagingSource(private val api: ApiService) : PagingSource<Int, Story>() {
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Story> {
@@ -16336,6 +16589,7 @@ val stories: Flow<PagingData<Story>> =
 - Use `SwipeRefreshLayout` with `adapter.refresh()`.
 - Keep stable ids or a good `DiffUtil` so refreshes do not flicker.
 ? How do you detect an empty list with Paging 3?
+= Observe `loadStateFlow` or `addLoadStateListener` and show the empty state when `refresh` is `LoadState.NotLoading` and `adapter.itemCount == 0`, often also checking `append.endOfPaginationReached`. Checking item count while still loading would flash the empty view.
 ```kotlin
 val adapter = StoryAdapter()   // : PagingDataAdapter<Story, StoryViewHolder>(DIFF)
 binding.list.adapter = adapter.withLoadStateFooter(StoryLoadStateAdapter { adapter.retry() })
@@ -16365,6 +16619,7 @@ binding.retry.setOnClickListener { adapter.retry() }
 - `Pager(config, remoteMediator = mediator) { dao.pagingSource() }`.
 - Remote keys table: `repoId`, `prevKey`, `nextKey`.
 ? What is the benefit of using the database as the single source of truth?
+= The UI reads only from the database, so data is consistent everywhere, works offline and survives process death. The network only refreshes the database, and Room's observable queries update the UI automatically, avoiding conflicts between two sources.
 ```kotlin
 @OptIn(ExperimentalPagingApi::class)
 class StoryRemoteMediator(
@@ -16403,6 +16658,7 @@ class StoryRemoteMediator(
 - `@ForeignKey` enforces referential integrity; remember `PRAGMA foreign_keys` is on in Room.
 - Return rich objects only where you need them; plain entities are cheaper.
 ? Why must a relation query be annotated with @Transaction?
+= Room runs a relation as several queries, one for the parent and more for the related rows. `@Transaction` makes them run atomically, so a concurrent write cannot leave you with parents and children from different states of the database.
 ```kotlin
 @Entity(tableName = "user") data class UserEntity(@PrimaryKey val id: Int, val name: String)
 
@@ -16434,6 +16690,7 @@ data class UserWithStories(
 - `fallbackToDestructiveMigration()` with a prepackaged database re-copies the asset on version change.
 - Keep the asset small; large datasets increase APK size, so consider downloading them instead.
 ? What happens if the prepackaged database's columns differ from your entity definitions?
+= Room validates the prepackaged database against your entity schema when it opens it, and a mismatch throws an `IllegalStateException`, crashing on first access. The asset must match the entities exactly, including column types, nullability and the schema version.
 ```kotlin
 @Database(entities = [Province::class], version = 1, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
@@ -16468,6 +16725,7 @@ abstract class AppDatabase : RoomDatabase() {
 - Use `@Database(autoMigrations = [AutoMigration(from = 2, to = 3)])` for simple changes.
 - Prefer `Long` epoch millis or ISO strings through converters for dates.
 ? Why might a failed migration crash users right after an app update?
+= Migrations run the first time the updated app opens the database. If one is missing or its SQL leaves the schema different from what Room expects, Room throws an exception at that moment, so every updated user crashes on launch until a fixed release ships; test migrations with `MigrationTestHelper`.
 ```kotlin
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -16506,6 +16764,7 @@ val db = Room.databaseBuilder(context, AppDb::class.java, "app.db")
 | Title | `title COLLATE NOCASE ASC` |
 
 ? Why can't a column name for `ORDER BY` be passed as a `?` argument?
+= `?` placeholders bind values only, never identifiers such as table or column names. A bound column name becomes a string literal, so `ORDER BY 'name'` sorts by a constant; build the clause from a whitelist of allowed columns, for example with `RawQuery` and `SimpleSQLiteQuery`.
 ```kotlin
 enum class SortType(val orderBy: String) {
     NEWEST("createdAt DESC"), OLDEST("createdAt ASC"), TITLE("title COLLATE NOCASE ASC")
@@ -16556,6 +16815,7 @@ fun buildNotesQuery(sort: SortType, search: String?): SupportSQLiteQuery {
 - Initialisation happens automatically through a content provider.
 - The config file contains identifiers, not secrets, but security still depends on rules.
 ? Why use the Firebase BoM instead of version numbers on each library?
+= The BoM, bill of materials, pins one set of Firebase library versions tested to work together. You declare the BoM version once and omit versions on each Firebase dependency, avoiding mismatched versions and making upgrades a single change.
 ```kotlin
 // build.gradle.kts (project): plugins { id("com.google.gms.google-services") version "4.4.2" apply false }
 
@@ -16585,6 +16845,7 @@ dependencies {
 - Sensitive operations such as changing email need recent authentication.
 - Show friendly messages for `FirebaseAuthInvalidCredentialsException` and related errors.
 ? Why should navigation to the login screen be driven by an auth state listener?
+= Auth state can change outside your login code: tokens expire, the user signs out elsewhere or the session is restored at startup. A listener such as `AuthStateListener` reacts to every change in one place, so the UI always matches the real auth state.
 ```kotlin
 private val auth = Firebase.auth
 
@@ -16626,6 +16887,7 @@ suspend fun register(email: String, pass: String) =
 | Best for | Low-latency sync, presence | Structured app data at scale |
 
 ? Why should Realtime Database data be kept shallow?
+= Reading a node downloads all of its children, and security rules cascade down the tree, so deep nesting makes you fetch and expose far more data than needed. Flatten data into separate top-level paths keyed by ID and denormalize, so each read gets only what it needs.
 ```kotlin
 data class Message(val text: String = "", val name: String = "", val timestamp: Long = 0)
 
@@ -16660,6 +16922,7 @@ class ChatRepository {
 - Use server timestamps (`FieldValue.serverTimestamp()`) rather than device time.
 - Never leave rules as `allow read, write: if true` in production.
 ? Why must Firestore security rules be written even if the app hides the UI?
+= Clients can call Firestore directly with their own requests, bypassing your app's UI. Security rules are enforced on the server, so they are the only real access control; hiding a button protects nothing.
 ```kotlin
 data class Note(val text: String = "", val ownerId: String = "")
 
@@ -16693,6 +16956,7 @@ fun myNotes(uid: String): Flow<List<Note>> = callbackFlow {
 - Do not put secrets in Remote Config; values are readable by clients.
 - Combine with A/B Testing to measure the effect of a change.
 ? Why must an app ship in-app defaults for Remote Config?
+= The first launch, offline use or a failed fetch would otherwise leave no values at all. In-app defaults via `setDefaultsAsync` give every parameter a safe known value, so the app works before and without a successful fetch.
 ```kotlin
 val remoteConfig = Firebase.remoteConfig.apply {
     setConfigSettingsAsync(remoteConfigSettings {
@@ -16718,6 +16982,7 @@ val showNewFeed: Boolean get() = remoteConfig.getBoolean("new_feed_enabled")
 - Release builds need the Crashlytics Gradle plugin to upload R8 mapping.
 - `Firebase.analytics.logEvent("share", bundleOf("method" to "link"))`.
 ? Why does a crash report from a release build look unreadable without the mapping file?
+= Release builds are obfuscated and shrunk by R8, which renames classes and methods to short names like `a.b.c`. Without the mapping file Crashlytics cannot retrace the stack trace back to the original names and line numbers.
 ```kotlin
 class AppMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
@@ -16757,6 +17022,7 @@ Firebase.analytics.logEvent("story_shared", bundleOf("method" to "link"))
 - Treat security as a design input: keys in the Keystore, HTTPS only, minimal exported components.
 - **Final project:** a capstone Android app using Clean Architecture, DI, modularisation and a dynamic feature module.
 ? Which direction should dependencies point between presentation, domain and data layers?
+= Inward, toward the domain layer: presentation depends on domain, and data implements interfaces defined by domain, which depends on neither.
 
 ##### Clean Architecture in Android {p3}
 > Clean Architecture separates the app into layers with dependencies pointing inward to the domain. Use cases hold business rules and repositories are interfaces owned by the domain. The payoff is code that is testable without a device and tolerant of framework or backend changes. The sub-topics walk from the dependency rule, through the domain and data layers, to how the presentation layer consumes them.
@@ -16786,6 +17052,7 @@ Firebase.analytics.logEvent("story_shared", bundleOf("method" to "link"))
 | Behavioral | How do objects interact? | LiveData/Flow Observer, sort Strategy, click Command |
 
 ? Which pattern does a RecyclerView adapter implement, and why is it named that way?
+= The **Adapter** pattern: it converts your data list into the item views that `RecyclerView` asks for, adapting one interface, a list of models, to another, the view holders the widget expects.
 ```kotlin
 // Strategy (behavioral): interchangeable sorting rules behind one interface
 fun interface SortStrategy { fun sort(items: List<Product>): List<Product> }
@@ -16833,6 +17100,7 @@ fun main() {
 | MVI | ViewModel with reducer | Observes single state | Yes |
 
 ? Why does a ViewModel in MVVM not need a reference to the View?
+= The ViewModel exposes observable state, such as LiveData or StateFlow, and the View subscribes to it. Data flows one way through observation, so the ViewModel never needs to know about the View, avoiding leaks across configuration changes and making it testable.
 ```kotlin
 // MVP: the presenter calls back into a View interface
 interface LoginView { fun showError(msg: String); fun openHome() }
@@ -16864,6 +17132,7 @@ class LoginViewModel : ViewModel() {
 - A feature may share a domain with other features, but each owns its own presentation.
 - Test the rule with an architecture test (for example Konsist or ArchUnit style checks) in CI.
 ? Why should the domain layer have no Android dependencies?
+= Keeping domain code as plain Kotlin makes business rules testable on the JVM without emulators or Robolectric, and reusable across platforms or modules. It also keeps business logic independent of framework changes.
 ```kotlin
 // :domain module  (plugins { kotlin("jvm") }) -- cannot import android.*
 data class User(val id: Long, val name: String)
@@ -16984,6 +17253,7 @@ class UsersViewModel(getUsers: GetSortedUsersUseCase) : ViewModel() {
 - Retrofit and Room can return RxJava types through adapters (`adapter-rxjava3`, `room-rxjava3`).
 - Combine streams with `combineLatest`, `zip` and `merge`; handle errors with `onErrorReturn` or `retry`.
 ? What happens if you never dispose an RxJava subscription started in an Activity?
+= The subscription keeps running after the Activity is destroyed and holds references to it through callbacks, leaking it. Callbacks may also touch dead views and crash; add subscriptions to a `CompositeDisposable` and clear it in `onDestroy` or `onStop`.
 ```kotlin
 class SearchViewModel(private val api: SearchApi) : ViewModel() {
     private val queries = PublishSubject.create<String>()
@@ -17015,6 +17285,7 @@ class SearchViewModel(private val api: SearchApi) : ViewModel() {
 - Room and DataStore return flows that re-emit when the data changes.
 - Use `callbackFlow` with `awaitClose` to wrap callback-based APIs.
 ? Why does a cold flow with a side effect run twice if you collect it twice?
+= A cold flow runs its builder block anew for every collector, so each `collect` re-executes the code, including the side effect. To share one execution, convert it into a hot flow with `shareIn` or `stateIn`.
 ```kotlin
 fun ticker(): Flow<Int> = flow {
     println("start")             // printed once per collector
@@ -17067,6 +17338,7 @@ class SearchViewModel(private val repo: Repo) : ViewModel() {
 - Expose read-only types (`StateFlow`) and keep the mutable one private.
 - `stateIn` requires an initial value; `shareIn` takes a replay count.
 ? Why `WhileSubscribed(5000)` rather than `Eagerly`?
+= `WhileSubscribed(5000)` stops the upstream when nobody collects, saving resources while the app is in the background, but keeps it alive for 5 seconds so a quick configuration change does not restart it. `Eagerly` keeps the upstream running for the whole scope, even when nothing is shown.
 ```kotlin
 class CounterViewModel : ViewModel() {
     private val _count = MutableStateFlow(0)
@@ -17148,6 +17420,7 @@ fun loadItems(): Flow<List<Item>> = flow { emit(api.items()) }   // network call
 | Backpressure | `Flowable` strategies | Suspension, `buffer`, `conflate` |
 
 ? Why does Flow not need a `Disposable` to avoid leaks?
+= Flow collection runs inside a coroutine, and structured concurrency cancels it when its scope ends, such as `viewModelScope` or `lifecycleScope`. Cancellation is automatic, so there is no handle to store and dispose manually.
 ```kotlin
 // RxJava
 fun observeUsersRx(dao: UserDaoRx): Disposable =
@@ -17194,6 +17467,7 @@ data class User(val name: String, val active: Boolean)
 - Depend on interfaces for things you want to swap (repositories, clocks, dispatchers).
 - Do not inject what is just data or cheap to create.
 ? What makes a class easier to test when its dependencies come through the constructor?
+= The test can pass fakes or mocks directly to the constructor, controlling exactly what the class sees. There is no hidden global state or construction inside the class, so it can be tested in isolation.
 ```kotlin
 // Without DI: hard-wired, untestable
 class BadViewModel : ViewModel() {
@@ -17221,6 +17495,7 @@ val vm = UserViewModel(FakeUserRepository())   // no Android, no network
 - Inject `Map<Class<out ViewModel>, Provider<ViewModel>>` to build one generic `ViewModelProvider.Factory`.
 - Hilt removes most of this boilerplate by generating standard components for Android classes.
 ? What problem does a multibound `Map` of `Provider<ViewModel>` solve?
+= It lets one generic `ViewModelProvider.Factory` create any ViewModel with injected dependencies: each ViewModel is contributed with `@IntoMap` and a class key, and the factory looks up the right `Provider`. Without it you would write a factory per ViewModel.
 ```kotlin
 @Module
 abstract class ViewModelModule {
@@ -17337,6 +17612,7 @@ object DispatcherModule { @Provides @IoDispatcher fun io(): CoroutineDispatcher 
 - Run Koin's module verification in CI to catch missing definitions before release.
 - Prefer constructor injection with Koin too; avoid calling `get()` from inside classes.
 ? What is the main trade-off between Hilt and Koin?
+= Hilt uses Dagger code generation, so missing bindings fail at compile time and resolution is fast, but setup is heavier and builds slower. Koin is a lightweight runtime service locator with a simple DSL, but errors surface only at runtime.
 ```kotlin
 // Hilt test: replace the real repository with a fake
 @Module
@@ -17380,6 +17656,7 @@ class KoinGraphTest : KoinTest {
 - Build speed improves through parallel project execution and incremental compilation per module.
 - Start monolithic and extract modules when build time or team size demands it.
 ? Why can feature modules not depend on each other directly?
+= Direct dependencies between features create coupling and can form cycles, defeating independent builds and parallel work. Features communicate through shared interfaces or navigation contracts in a lower module, and the app module wires them together.
 ```text
 :app                    assembles features, owns Application and NavHost
 :feature:search         search screen, SearchViewModel
@@ -17477,6 +17754,7 @@ plugins { id("app.android.library") }   // one line replaces dozens
 - Test with `bundletool` or the internal app sharing track, since a normal APK install skips Play delivery.
 - Hilt and DI need extra care across dynamic boundaries.
 ? Why does the dynamic feature depend on the base app rather than the reverse?
+= The base app is installed first and may be delivered without the feature, so it cannot depend on code that might not be present. The dynamic feature module depends on the base to use its code and resources, and the base reaches it only through reflection or interfaces when installed.
 ```kotlin
 // feature-favorite/build.gradle.kts
 plugins {
@@ -17583,6 +17861,7 @@ jobs:
 - Disable animations on test devices to reduce flakiness.
 - Run the full suite nightly and a small smoke set per pull request.
 ? Why keep most tests as local unit tests rather than instrumented tests?
+= Local unit tests run on the JVM in seconds without an emulator or device, so they are fast, cheap and reliable in CI. Instrumented tests are slower, flakier and need devices, so they are reserved for real UI and integration behaviour.
 ```yaml
   instrumented:
     runs-on: ubuntu-latest
@@ -17639,6 +17918,7 @@ android {
 - Detectors use UAST (a unified syntax tree for Kotlin and Java) through scanners like `SourceCodeScanner`.
 - Test custom checks with `lint-tests` using `lint().files(kotlin(...)).run().expect(...)`.
 ? Why is a lint baseline useful when adding lint to an old project?
+= A baseline records all existing issues, so lint reports only new ones and does not fail the build on legacy problems. The team can enforce lint immediately on new code while fixing old warnings gradually.
 ```kotlin
 // lint-rules module: flags direct use of android.util.Log
 class LogDetector : Detector(), SourceCodeScanner {
@@ -17691,6 +17971,7 @@ class RulesRegistry : IssueRegistry() {
 - ANRs happen when the main thread is blocked for about five seconds on input.
 - Record the baseline, change one thing, and compare.
 ? Why measure on a release-like build rather than debug?
+= Debug builds disable R8 optimizations and are often not fully compiled ahead of time, and they include debugging overhead, so they are slower in different ways. Measuring a profileable release-like build shows the performance users actually experience.
 ```kotlin
 class StoryApp : Application() {
     override fun onCreate() {
@@ -17747,6 +18028,7 @@ class PostAdapter : ListAdapter<Post, PostVH>(object : DiffUtil.ItemCallback<Pos
 - Decode bitmaps at the needed size; image libraries handle sampling and pooling.
 - Watch for `onTrimMemory` signals and release caches.
 ? How can a Fragment's `ViewBinding` cause a leak?
+= A Fragment's view is destroyed when it goes on the back stack, but the Fragment survives. If the binding field still references the old view hierarchy, it is leaked; set `_binding = null` in `onDestroyView`.
 ```kotlin
 class ProfileFragment : Fragment(R.layout.fragment_profile) {
     private var _binding: FragmentProfileBinding? = null
@@ -17783,6 +18065,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 | Exact repeating alarms | Inexact alarms or periodic work |
 
 ? Why does pushing data with FCM usually save more battery than polling every minute?
+= Polling wakes the device and radio every minute even when nothing changed, and each request keeps the radio in a high-power state for a while. FCM shares one system connection and wakes the app only when there is new data.
 ```bash
 # Reset stats, exercise the app for a while, then capture a bug report
 adb shell dumpsys batterystats --reset
@@ -17874,6 +18157,7 @@ android {
 - Access tokens go in encrypted storage; refresh tokens need extra care.
 - Rotate and revoke credentials; assume client-held values will leak.
 ? Why is a secret in `BuildConfig` still retrievable by an attacker?
+= `BuildConfig` values are compiled into the app as constants, so anyone can decompile the APK and read them, and obfuscation does not hide string literals. Keep real secrets on a server, or generate keys inside the Android Keystore so they never leave the device.
 ```kotlin
 fun getOrCreateKey(alias: String): SecretKey {
     val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -17955,6 +18239,7 @@ Timber.plant(if (BuildConfig.DEBUG) Timber.DebugTree() else ReleaseTree())
 - WebView: disable JavaScript and file access unless needed, and never load untrusted URLs.
 - Use Play Integrity API to attest device and app integrity server-side.
 ? Why can an exported Activity that trusts its intent extras be dangerous?
+= Any app can start it with an intent containing crafted extras, so if it trusts them blindly an attacker can trigger privileged actions, open arbitrary URLs or files, or leak data. Set `exported="false"` unless needed, and validate extras, or protect it with a permission.
 ```xml
 <activity
     android:name=".DeepLinkActivity"
@@ -17995,6 +18280,7 @@ Timber.plant(if (BuildConfig.DEBUG) Timber.DebugTree() else ReleaseTree())
 - Configure timeouts and an OkHttp cache; use an `Authenticator` for token refresh.
 - Use kotlinx.serialization or Moshi converters for modern, reflection-light parsing.
 ? Why add the logging interceptor only to debug builds?
+= Logging interceptors can print tokens, credentials and personal data to Logcat and slow down every request. Adding it only to debug builds, for example behind `BuildConfig.DEBUG`, keeps that data out of production logs.
 ```kotlin
 // Coil in Views
 imageView.load("https://example.com/photo.jpg") {
@@ -18027,6 +18313,7 @@ val api = Retrofit.Builder().baseUrl("https://api.example.com/").client(client)
 - `setCrashlyticsCollectionEnabled(false)` in debug, or an opt-in switch for privacy.
 - Track crash-free users as a release quality metric and set alerts on new regressions.
 ? Why does Crashlytics need the R8 mapping file?
+= R8 obfuscates class and method names in release builds, so stack traces contain meaningless names. Crashlytics uses the uploaded mapping file to deobfuscate them back into readable class, method and line names.
 ```kotlin
 class App : Application() {
     override fun onCreate() {
@@ -18085,6 +18372,7 @@ Timber.e(exception, "Failed to load story")
 - Store animation JSON in `res/raw`; remote URLs are possible but need caching and a fallback.
 - In Compose, draw skeletons with a shimmer modifier and play animations with `lottie-compose`'s `LottieAnimation`.
 ? Why does a skeleton screen feel faster than a centred progress spinner?
+= A skeleton shows the layout's shape immediately, so the user sees progress and knows what is coming, and content replaces placeholders in place without a jarring jump. A spinner gives no information about what will appear, so the wait feels longer.
 ```kotlin
 class ArticlesFragment : Fragment(R.layout.fragment_articles) {
     private val viewModel: ArticlesViewModel by viewModels()
@@ -18118,6 +18406,7 @@ class ArticlesFragment : Fragment(R.layout.fragment_articles) {
 - Set the camera with `CameraOptions.Builder().center(Point.fromLngLat(lng, lat)).zoom(12.0)`; Mapbox uses longitude first.
 - Check pricing and attribution requirements before choosing a map provider.
 ? Why are many markers better drawn with a GeoJSON source and layer than with individual annotations?
+= A GeoJSON source with a symbol or circle layer is rendered by the map engine on the GPU as one data set, with features like clustering and data-driven styling. Thousands of individual annotations each carry their own object overhead, making rendering and updates slow.
 ```kotlin
 class MapActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18152,6 +18441,7 @@ class MapActivity : AppCompatActivity() {
 - Remove unused dependencies; `./gradlew dependencies` and the APK Analyzer reveal them.
 - Check licence compatibility (Apache 2.0, MIT usually fine; GPL needs review).
 ? What is the benefit of putting an analytics SDK behind your own interface?
+= The app depends only on your interface, so the SDK can be replaced or supported by several providers by writing a new implementation. You can also swap in a fake for tests and keep SDK calls in one place.
 ```kotlin
 // :core:analytics  -- the app depends on this interface, not the vendor
 interface Analytics {
@@ -18200,6 +18490,7 @@ abstract class AnalyticsModule { @Binds abstract fun bind(impl: FirebaseAnalytic
 - Dart 3 adds records, patterns, sealed classes and class modifiers for expressive, safe modelling.
 - Follow Effective Dart conventions for naming, style and API design.
 ? Why does Dart need both a JIT and an AOT compiler?
+= JIT compilation gives fast development cycles, compiling code as it runs, which enables hot reload. AOT compiles to native machine code for release, giving fast startup and predictable performance.
 
 ##### Dart Introduction {p1}
 > Dart is a client-optimized language from Google, used mainly with Flutter. It runs on the VM with JIT for fast development and compiles AOT to native code for release. This module explains what Dart is for, how its two compilation modes work, what the toolchain offers and what "sound null safety" guarantees. Together these explain why Dart feels fast to iterate on and fast to run.
@@ -18223,6 +18514,7 @@ abstract class AnalyticsModule { @Binds abstract fun bind(impl: FirebaseAnalytic
 - Packages are shared on pub.dev and described by `pubspec.yaml`.
 - Open source, with a regular release cadence and strong backward compatibility.
 ? Which kinds of programs can you build with Dart besides Flutter apps?
+= Command-line tools and scripts, server-side apps and back ends, and web apps by compiling to JavaScript or WebAssembly. It can also compile to native executables for desktop and servers.
 ```dart
 // A tiny, complete Dart program
 void main() {
@@ -18241,6 +18533,7 @@ void main() {
 - Flutter debug builds use JIT; release and profile builds use AOT.
 - Always profile in profile or release mode, not debug.
 ? Why does hot reload work only in JIT mode?
+= Hot reload injects updated source into the running Dart VM, which can only happen while code is compiled just-in-time. AOT-compiled release code is fixed native machine code, so it cannot be patched at runtime.
 ```bash
 dart run bin/main.dart                          # JIT: quick start for development
 dart compile exe bin/main.dart -o app           # AOT: self-contained native binary
@@ -18279,6 +18572,7 @@ dart compile exe bin/hello_dart.dart -o hello
 - `late` promises initialisation before first read and throws `LateInitializationError` otherwise.
 - All code in Dart 3 is null safe; there is no opt-out.
 ? What does "sound" null safety guarantee at runtime?
+= A variable whose type is non-nullable can never hold `null` at runtime, because the type system proves it. The compiler can rely on this and skip null checks, making it a guarantee rather than a hint.
 ```dart
 void greet(String? name) {
   if (name == null) {
@@ -18322,6 +18616,7 @@ void main() {
 - VS Code needs the Dart extension; IntelliJ-based IDEs need the Dart plugin and the SDK path set.
 - DartPad in the browser is enough for quick experiments with no installation.
 ? What happens when you type `dart` in a terminal if the SDK's `bin` folder is not on `PATH`?
+= The shell cannot find the executable and reports an error such as `command not found`. Add the SDK's `bin` directory to `PATH`, or call it by its full path.
 ```bash
 # macOS with Homebrew
 brew tap dart-lang/dart
@@ -18368,6 +18663,7 @@ dev_dependencies:
 - Use `stderr.writeln` for errors and `exit(1)` to signal failure to scripts.
 - Interpolate only simple identifiers with `$name`; use braces for expressions.
 ? Why does `readLineSync()` return `String?` instead of `String`?
+= It returns `null` when there is no more input, for example at end of file or when input is closed. The nullable type forces you to handle that case.
 ```dart
 import 'dart:io';
 
@@ -18435,6 +18731,7 @@ void main() {
 - Scope is lexical and block-based: a variable declared inside `{ }` is visible only in that block and nested blocks, while top-level variables are visible to the whole library.
 - Comments: `//` for a single line, `/* ... */` for a block, and `///` for documentation comments on declarations.
 ? When would you choose `const` over `final`?
+= Choose `const` when the value is known at compile time, such as literals or constant expressions, because it is canonicalized and deeply immutable. Use `final` for values computed at runtime but assigned once.
 ```dart
 void main() {
   var count = 0;                       // inferred int, reassignable
@@ -18526,6 +18823,7 @@ void main() {
 - Define your own: `class InsufficientFunds implements Exception { ... }`.
 - `int.parse('x')` throws `FormatException`; `1 ~/ 0` throws `UnsupportedError`, while `1 / 0` simply gives `Infinity`.
 ? Why should you catch `Exception` subtypes but usually not `Error` subtypes?
+= An `Exception` describes an expected failure a program can recover from, such as bad input or a network error. An `Error` signals a programming bug, such as a failed assertion, that should be fixed rather than caught.
 ```dart
 class InsufficientFunds implements Exception {
   InsufficientFunds(this.needed);
@@ -18586,6 +18884,7 @@ void main() {
 - `assert(condition, 'message')` is checked only in debug mode.
 - A condition such as `if (x)` does not compile unless `x` is a `bool`.
 ? Why can you not `break` from inside `list.forEach`?
+= `forEach` takes a closure and calls it for each element, so `break` and `continue` cannot jump out of the outer loop. Use a `for-in` loop, or methods such as `any` or `takeWhile`.
 ```dart
 void main() {
   final scores = [95, 80, 40, 72];
@@ -18619,6 +18918,7 @@ void main() {
 - A `sealed` base class makes the switch exhaustive without `default`.
 - Old-style `switch` statements no longer need `break`; cases do not fall through.
 ? Why is a `_` wildcard on a sealed switch discouraged?
+= A `_` wildcard makes the switch compile as exhaustive whatever happens, so adding a new subtype to the sealed class would not cause a compile error. You lose the compiler's help in finding every place that must handle the new case.
 ```dart
 sealed class Shape {}
 class Circle extends Shape { Circle(this.r); final double r; }
@@ -18697,6 +18997,7 @@ void main() {
 - `list.sublist(1, 3)` copies; `list.getRange(1, 3)` is a lazy view.
 - `List.filled(3, [])` shares one inner list; use `generate` for independent ones.
 ? Why is `List.filled(3, <int>[])` a bug waiting to happen?
+= `List.filled` puts the same object in every slot, so all three entries refer to one shared list, and adding to one adds to all. Use `List.generate(3, (_) => <int>[])` to create a separate list for each.
 ```dart
 void main() {
   final names = <String>['Carol', 'alice', 'Bob'];
@@ -18758,6 +19059,7 @@ void main() {
 - `take`, `skip`, `takeWhile` and `skipWhile` slice lazily.
 - Chain operations, but materialise once if you reuse the result.
 ? Why does `list.map(...)` not do any work until you iterate it?
+= `map` returns a lazy `Iterable` that applies the function only when elements are requested. The work runs only when you iterate it, for example with `toList()` or a `for` loop, and it runs again on each iteration.
 ```dart
 void main() {
   final nums = [1, 2, 3, 4, 5, 6];
@@ -18837,6 +19139,7 @@ void main() {
 - `toString`, `==` and `hashCode` should be overridden together for value types.
 - The OOP paradigm models a program as objects that combine state and behaviour, built on encapsulation, inheritance, polymorphism and abstraction; a class is the blueprint and each object an instance.
 ? Why must `final` fields be set in the initializer list rather than the constructor body?
+= A `final` field must be initialized before the constructor body runs, because by then the object is considered created and the field can no longer be assigned. Set it in the initializer list, through `this.field` parameters, or at the declaration.
 ```dart
 import 'dart:math' as math;
 
@@ -18877,6 +19180,7 @@ void main() {
 - Mark overriding members with `@override` so the analyzer catches typos.
 - Dart 3 `super` parameters pass arguments up concisely: `Dog(super.name)`.
 ? When should you use `implements` instead of `extends`?
+= Use `implements` when you want to promise the same interface without inheriting any implementation, so you must implement all members. Use `extends` to reuse a class's implementation and behaviour.
 ```dart
 abstract class Animal {
   Animal(this.name);
@@ -18982,6 +19286,7 @@ void main() {
 - `interface class` can be implemented but not extended outside the library.
 - `mixin class` can serve as both a class and a mixin.
 ? Which modifier would you use for a result type with exactly two outcomes, Success and Failure?
+= `sealed`: declare `sealed class Result` with `Success` and `Failure` subclasses, so the compiler knows the set is closed and `switch` must handle both.
 ```dart
 enum Level {
   low(1), medium(5), high(10);
@@ -19029,6 +19334,7 @@ void main() {
 - A function returns `void`, a value, or `Future` and every function is an object.
 - Arrow functions return the expression value; use braces for multiple statements.
 ? Why does a named parameter need `required` or a default value when its type is non-nullable?
+= A non-nullable named parameter would default to `null` if omitted, which is impossible. So it must be either `required`, forcing callers to pass it, or given a default value.
 ```dart
 String greet(String name, {String greeting = 'Hello', bool shout = false}) {
   final text = '$greeting, $name';
@@ -19096,6 +19402,7 @@ void main() {
 - Patterns also work in `for` loops and `if-case`: `if (json case {'id': int id})`.
 - Swap values with `(a, b) = (b, a);`.
 ? When would a class be better than a record?
+= Use a class when the data has behaviour, invariants or validation, needs a meaningful name or documentation, mutable state, or many fields. Records suit small, anonymous, immutable groupings such as returning multiple values from a function.
 ```dart
 (int min, int max) bounds(List<int> xs) {
   var lo = xs.first, hi = xs.first;
@@ -19151,6 +19458,7 @@ void main() {
 - `void` means the value must not be used.
 - Enable `strict-casts`, `strict-inference` and `strict-raw-types` in analysis options.
 ? What is the difference between `dynamic` and `Object?`
+= `dynamic` turns off static checking, so any member call compiles and may fail at runtime. `Object?` accepts any value too, but you must test or cast its type before using members beyond those on `Object`.
 ```dart
 void main() {
   var n = 3;            // inferred int
@@ -19211,6 +19519,7 @@ void main() {
 - `as` throws when the cast fails; prefer `is` or patterns when unsure.
 - Pattern matching with `case` combines test and binding.
 ? Why does a public mutable field not get promoted after a null check?
+= Dart cannot guarantee that another piece of code, or a getter in a subclass, has not changed the field between the check and its use, so it does not promote it. Copy the field to a local variable first.
 ```dart
 class Profile {
   String? bio;                         // public mutable: cannot be promoted
@@ -19300,6 +19609,7 @@ void main() {
 - Unawaited futures may fail silently; enable the `unawaited_futures` lint.
 - `FutureOr<T>` is either a `T` or a `Future<T>`.
 ? Why does a long synchronous loop freeze the program even inside an `async` function?
+= Dart runs on a single thread with an event loop, and `async` code only yields at an `await`. A synchronous loop never awaits, so it holds the thread and no other events, timers or UI frames can run until it finishes.
 ```dart
 Future<String> fetchUser(int id) =>
     Future.delayed(const Duration(milliseconds: 200), () => 'user-$id');
@@ -19326,6 +19636,7 @@ void main() {
 - Awaiting futures one after another is sequential; use `Future.wait` for concurrency.
 - `await` on a non-future simply yields its value.
 ? Why doesn't `await` block the UI thread?
+= `await` suspends only the current `async` function and returns control to the event loop, which keeps processing other events and frames. The function resumes later when the future completes.
 ```dart
 Future<String> fetchUser(int id) async {
   await Future.delayed(const Duration(milliseconds: 300));
@@ -19393,6 +19704,7 @@ Future<void> main() async {
 - `.asBroadcastStream()` allows multiple listeners.
 - Cancel the `StreamSubscription` when you stop caring to avoid leaks.
 ? When would you choose a broadcast stream over a single-subscription stream?
+= When several listeners need the same events, such as UI updates or event buses. A single-subscription stream allows only one listener and suits sequential data such as file reads, while a broadcast stream drops events nobody is listening to.
 ```dart
 import 'dart:async';
 
@@ -19470,6 +19782,7 @@ Future<void> main() async {
 - A trailing comma in argument lists makes `dart format` keep one item per line.
 - Order directives: `dart:` imports, then `package:`, then relative; sort alphabetically.
 ? Why does Dart name constants in `lowerCamelCase` rather than `SCREAMING_CAPS`?
+= Dart's style guide treats constants like other variables, so changing a value between `final`, `const` and a getter does not force renaming. `SCREAMING_CAPS` is a convention from older languages that Dart does not need.
 ```dart
 import 'dart:async';
 
@@ -19550,6 +19863,7 @@ String initials(String fullName) {
 - Avoid `dynamic` unless you truly mean it; prefer `Object?`.
 - Throw `Exception` types for recoverable problems and `Error` types for programmer mistakes.
 ? Why is `fetch(true, false)` a poor API and what is the fix?
+= Positional booleans give no hint at the call site of what `true` and `false` mean, and they are easy to swap. Use named parameters, such as `fetch(useCache: true, force: false)`, or an enum.
 ```dart
 // Avoid
 // var items = new List<String>();
@@ -19587,6 +19901,7 @@ void main() {
 - Debug builds use JIT for fast iteration; release builds compile ahead of time (AOT) for speed.
 - **Final project:** a simple tourism-style app with list/detail screens, deployed to mobile and web.
 ? What is the difference between a `StatelessWidget` and a `StatefulWidget`?
+= A `StatelessWidget` holds only immutable configuration and rebuilds when its parent passes new values. A `StatefulWidget` pairs with a `State` object that keeps mutable data across rebuilds and calls `setState` to trigger a rebuild.
 
 ##### Flutter Introduction {p1}
 > Flutter is Google's UI toolkit that draws its own pixels with Impeller/Skia, giving one codebase for mobile, web and desktop. This module explains what Flutter is, how its architecture differs from native and web-view approaches, how to set up the toolchain and how to run a first app. The sub-topics move from the big picture (architecture and rendering) to the practical (setup, running and the Dart you need).
@@ -19618,6 +19933,7 @@ flutter run -d chrome    # or an emulator id from `flutter devices`
 | Web view hybrid | Browser DOM | Web skills reuse, weaker native feel |
 | Native | Platform SDK widgets | Best platform fidelity, one codebase per OS |
 ? Why does a Flutter app look the same on Android and iOS?
+= Flutter draws every pixel itself with its own rendering engine rather than using native platform widgets. The same widgets render the same way on both platforms, unless you choose platform-adaptive widgets.
 ```text
 Your Dart code (widgets, state)
         |
@@ -19671,6 +19987,7 @@ flutter run -d chrome
 | Hot restart (`R`) | No | Yes | Changing initial state or globals |
 | Full restart | No | Yes, native too | Native code, plugins, assets config |
 ? You changed a field's initial value and hot reload shows no change. Why?
+= Hot reload keeps the existing `State` object, so field initializers and `initState` do not run again. Use hot restart to recreate the state with the new initial value.
 ```bash
 flutter create --org com.example --platforms=android,ios,web tourism_app
 cd tourism_app
@@ -19692,6 +20009,7 @@ flutter run -d chrome
 - Dart 3 adds records `(int, String)`, pattern matching and `switch` expressions.
 - Everything is an object and classes can use mixins (`with`) for reuse.
 ? What does `late final` promise, and what happens if you read it before assignment?
+= `late final` promises that the variable will be assigned exactly once before it is read, and the assignment can happen later, not at declaration. Reading it first throws a `LateInitializationError`.
 ```dart
 class Place {
   const Place({required this.name, this.rating});
@@ -19780,6 +20098,7 @@ tourism_app/
 - `Text` styles come from `TextTheme` (for example `headlineMedium`).
 - Mark widgets `const` where possible; Flutter reuses them and skips their rebuild.
 ? What do you lose if you use `Scaffold` without a `MaterialApp` ancestor?
+= `Scaffold` depends on things `MaterialApp` provides, such as the theme, Material localizations, text direction, media query and navigator. Without them you lose app-wide theming and navigation, and widgets like `AppBar` may fail with errors like missing `MaterialLocalizations` or `Directionality`.
 ```dart
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -19840,6 +20159,7 @@ flutter:
 - Use `Image.asset` / `Image.network`; declare assets in `pubspec.yaml`.
 - Prefer composition: small widgets combined, instead of one giant `build` method.
 ? Why does a `ListView` inside a `Column` throw an unbounded height error?
+= A `Column` gives its children unbounded height on the main axis, and a `ListView` tries to be as tall as the space it is given, so it has no finite size to lay out in. Wrap it in `Expanded` (or give it a fixed height with `SizedBox`) so it receives a bounded constraint.
 ```dart
 class Counter extends StatefulWidget {
   const Counter({super.key});
@@ -19881,6 +20201,7 @@ class _CounterState extends State<Counter> {
 | Lifecycle hooks | Only `build` | `initState`, `dispose`, `didUpdateWidget` |
 | Typical use | Labels, cards, layouts | Forms, toggles, animations |
 ? When can a widget be stateless even though its data changes over time?
+= When the widget never changes the data itself: if new values arrive from its parent through constructor arguments, the parent rebuilds it with fresh fields. A widget only needs to be stateful when it owns and mutates state of its own, such as a toggle, text input or animation.
 ```dart
 class PlaceTitle extends StatelessWidget {
   const PlaceTitle(this.name, {super.key});
@@ -19924,6 +20245,7 @@ class _FavoriteButtonState extends State<FavoriteButton> {
 | `Spacer` | Empty flexible gap |
 | `Wrap` | Flowing lines of chips or tags |
 ? What constraints does a `Column` pass to its children along the main axis?
+= Along the main (vertical) axis a `Column` passes unbounded height to non-flexible children, letting each take its natural size; it then divides the remaining space among `Expanded` or `Flexible` children, giving them bounded constraints. On the cross axis children get loose constraints up to the column's width (tight with `CrossAxisAlignment.stretch`).
 ```dart
 Row(
   crossAxisAlignment: CrossAxisAlignment.start,
@@ -19960,6 +20282,7 @@ Row(
 | `Radio<T>` | One of several | `value`, `groupValue`, `onChanged` |
 | `DropdownButton<T>` | One item from a list | `items`, `value`, `onChanged` |
 ? Why does a `Switch` not move when you tap it if `onChanged` does not call `setState`?
+= A `Switch` is a controlled widget: it draws whatever its `value` says. Tapping only calls `onChanged`; unless that callback updates the stored value inside `setState`, the widget never rebuilds with the new value, so the thumb stays where it was.
 ```dart
 class SignUpForm extends StatefulWidget {
   const SignUpForm({super.key});
@@ -20048,6 +20371,7 @@ Column(
 - `Hero` with a matching tag animates an image between list and detail screens.
 - Use named routes or `go_router` as the number of screens grows.
 ? How does a detail screen get the item the user tapped?
+= The list screen passes the tapped item when navigating, usually as a constructor argument such as `Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(item: item)))`, or through route arguments. The detail screen then reads it from its own `final` field and renders it.
 ```dart
 class Place {
   const Place(this.name, this.image);
@@ -20085,6 +20409,7 @@ class DetailScreen extends StatelessWidget {
 - `OrientationBuilder` or `MediaQuery.orientationOf` handle portrait and landscape.
 - Test by resizing the browser window with `flutter run -d chrome`.
 ? Why is `LayoutBuilder` often better than `MediaQuery` for a reusable widget?
+= `MediaQuery` reports the whole screen size, but a reusable widget may be placed in a sidebar, dialog or split view with much less space. `LayoutBuilder` gives the actual constraints from the parent, so the widget adapts to the space it really has wherever it is used.
 ```dart
 class PlaceList extends StatelessWidget {
   const PlaceList({super.key, required this.places});
@@ -20190,6 +20515,7 @@ storeFile=/path/to/upload-keystore.jks
 | Web | `build/web` folder | Static hosting |
 | Android | `.aab` / `.apk` | Play Store / direct |
 ? Why does a web app deployed to a sub-path load a blank page without `--base-href`?
+= Flutter web's `index.html` uses a `<base href>` to resolve `main.dart.js`, assets and routes, and it defaults to `/`. On a sub-path like `/myapp/` the browser requests those files from the domain root and gets 404s, so nothing loads; building with `--base-href /myapp/` fixes the paths.
 ```bash
 flutter build ipa --release                      # iOS archive
 flutter build web --release --base-href /tourism/ # for example.com/tourism/
@@ -20207,6 +20533,7 @@ firebase deploy --only hosting
 - Test at three levels: unit, widget and integration, and mock the data layer at the boundary.
 - **Projects:** a restaurant app consuming a REST API, then an extended version with favorites, background reminders and notifications.
 ? Where should API calls live in a Provider-based app?
+= In a repository or service class in the data layer, which the `ChangeNotifier` model calls and then exposes the result as state. Widgets should only trigger actions and render state, never call HTTP directly, which keeps the UI simple and the logic testable.
 
 ##### Flutter Fundamentals Review {p2}
 > A refresher of the Flutter runtime model: widget, element and render trees, and how rebuilds work. Understanding the three trees explains why keys matter, why `const` helps performance and why state survives some rebuilds but not others. The sub-topics cover the trees, the `State` lifecycle, keys and `BuildContext`.
@@ -20256,6 +20583,7 @@ class _ClockState extends State<Clock> {
 | `test/`, `integration_test/` | Automated tests |
 | `android/`, `ios/`, `web/` | Platform hosts and native config |
 ? Why should every field of a widget be `final`?
+= Widgets are immutable configuration objects that Flutter recreates on every rebuild, so their fields must not change after construction; `final` enforces that and enables `const` constructors. Anything that changes over time belongs in a `State` object or a state-management model, not in the widget.
 ```dart
 import 'package:flutter/material.dart';
 
@@ -20301,6 +20629,7 @@ class PlaceCard extends StatelessWidget {          // reusable widget
 | Element | Yes | Persists across rebuilds | Manage position and state |
 | RenderObject | Yes | Persists | Layout, paint, hit test |
 ? When does Flutter keep a `State` object after a parent rebuilds?
+= When the new widget at the same position in the tree has the same runtime type and the same `key` as the old one. Flutter then updates the existing element with the new configuration and keeps its `State`; a different type or key makes it dispose the old state and create a new one.
 ```dart
 // Same type and no key at the same slot: the Element (and its State) is reused.
 Widget build(BuildContext context) {
@@ -20330,6 +20659,7 @@ Widget build(BuildContext context) {
 | `didUpdateWidget` | When parent config changes | React to new props |
 | `dispose` | Once at removal | Release resources |
 ? Why must you check `mounted` after an `await` in a `State` method?
+= While the `await` is pending the user may have navigated away and the widget been disposed. Calling `setState` or using `context` on an unmounted `State` throws or acts on a dead tree, so check `if (!mounted) return;` before touching state or `context` after any async gap.
 ```dart
 class _SearchState extends State<Search> {
   final _controller = TextEditingController();
@@ -20372,6 +20702,7 @@ class _SearchState extends State<Search> {
 | `paused` | No (background) | No |
 | `detached` | No view | No |
 ? Why should a draft be saved when the app reaches `paused` rather than in `dispose`?
+= On mobile the OS may kill a backgrounded app from `paused` without ever running `dispose`, so anything saved only there can be lost. `paused` is the last reliable moment the app knows it is leaving the foreground, so persist drafts and release resources then.
 ```dart
 class TimerScreen extends StatefulWidget {
   const TimerScreen({super.key});
@@ -20445,6 +20776,7 @@ ListView(
 | `pushAndRemoveUntil` | Pushes and removes routes until a condition |
 | `pushNamed` | Pushes a route registered by name |
 ? How do you return the user's selection from a picker screen to the previous screen?
+= Push the picker and `await` its result: `final choice = await Navigator.push(...)`. The picker calls `Navigator.pop(context, selectedValue)`, and the awaited `Future` completes with that value (or `null` if the user backs out), which the caller then uses after checking `mounted`.
 ```dart
 class PlaceListScreen extends StatelessWidget {
   const PlaceListScreen({super.key});
@@ -20492,6 +20824,7 @@ class RateScreen extends StatelessWidget {
 - `HitTestBehavior.opaque` makes transparent areas tappable.
 - Prefer built-in buttons for accessibility; they include semantics and focus.
 ? Why does tapping the blank space inside a `GestureDetector` sometimes do nothing?
+= By default `GestureDetector` only hit-tests its painted child, so transparent gaps with nothing drawn are not hit. Set `behavior: HitTestBehavior.opaque` (or give the area a background colour) so taps anywhere within its bounds are detected.
 ```dart
 class LikeImage extends StatefulWidget {
   const LikeImage({super.key});
@@ -20536,6 +20869,7 @@ class _LikeImageState extends State<LikeImage> {
 | Memory | What is leaking or growing? |
 | Network | Which requests ran and how long did they take? |
 ? Why should performance be measured in profile mode rather than debug mode?
+= Debug mode runs Dart in JIT with assertions and extra checks enabled, so it is much slower and not representative of what users see. Profile mode is compiled ahead-of-time like release while keeping tracing for DevTools, so its frame timings reflect real performance; also profile on a real device.
 ```bash
 # run with DevTools support; the console prints a DevTools URL
 flutter run --profile
@@ -20580,6 +20914,7 @@ Widget build(BuildContext context) {
 | Loose | Any size up to a maximum | `Center`, `Align` |
 | Unbounded | No maximum on an axis | Scroll views, `Row`/`Column` main axis |
 ? Why does a `ListView` inside a `Column` throw an error unless it is wrapped in `Expanded`?
+= A `Column` gives its children unbounded height and a scrollable `ListView` wants to fill all available height, so it cannot compute a finite size and layout fails. `Expanded` hands it the remaining bounded space of the column, giving it a definite height to scroll within.
 ```dart
 class ConstraintsDemo extends StatelessWidget {
   const ConstraintsDemo({super.key});
@@ -20618,6 +20953,7 @@ class ConstraintsDemo extends StatelessWidget {
 - `ThemeExtension` adds your own tokens (spacing, brand colours) to the theme.
 - Persist the user's `ThemeMode` choice with `shared_preferences`.
 ? Why prefer `Theme.of(context).colorScheme.primary` over `Colors.teal` inside widgets?
+= Reading from the theme's `ColorScheme` keeps every widget consistent with the app's single source of colours, and it switches automatically for dark mode or a new seed colour. Hard-coded `Colors.teal` ignores the theme, breaks dark-mode contrast and must be changed in many places to rebrand.
 ```dart
 MaterialApp(
   themeMode: ThemeMode.system,
@@ -20647,6 +20983,7 @@ MaterialApp(
 - Adaptive constructors (`Switch.adaptive`, `CircularProgressIndicator.adaptive`) choose per platform.
 - `defaultTargetPlatform == TargetPlatform.iOS` lets you swap whole widgets when needed.
 ? When would you build with `CupertinoApp` rather than adapting a few widgets in a `MaterialApp`?
+= When the app targets iOS only, or must look and behave like a native iOS app throughout, with Cupertino navigation, transitions and theming. If the app is mainly Material and only needs iOS-style touches, keep `MaterialApp` and use adaptive or a few Cupertino widgets instead.
 ```dart
 import 'package:flutter/cupertino.dart';
 
@@ -20688,6 +21025,7 @@ class _SettingsPageState extends State<SettingsPage> {
 - Text inside heroes may need a `Material` wrapper to avoid styling glitches.
 - Tags must be unique per route; use a stable id, not an index that can change.
 ? What goes wrong if every item in a list uses `Hero(tag: 'image')`?
+= `Hero` tags must be unique within a route, so with every item sharing `'image'` Flutter finds several heroes with the same tag when navigating and throws an assertion error. Use a unique tag per item, such as `'image-${item.id}'`, matched by the same tag on the detail screen.
 ```dart
 class Thumb extends StatelessWidget {
   const Thumb({super.key, required this.id, required this.url});
@@ -20757,6 +21095,7 @@ class Adaptive extends StatelessWidget {
 - `PageStorageKey` preserves scroll position when switching tabs.
 - Use `RepaintBoundary` only when profiling shows repaint cost.
 ? Why is `SingleChildScrollView` with a `Column` of 1000 items a bad choice?
+= `SingleChildScrollView` builds and lays out all 1000 children up front even though only a few are visible, wasting memory and slowing the first frame. `ListView.builder` builds items lazily as they scroll into view and discards those that leave.
 ```dart
 GridView.builder(
   padding: const EdgeInsets.all(8),
@@ -20787,6 +21126,7 @@ GridView.builder(
 | `SliverToBoxAdapter` | Any single box widget |
 | `SliverPersistentHeader` | Sticky section header |
 ? Why can you not put a `Container` directly in `CustomScrollView.slivers`?
+= `CustomScrollView.slivers` only accepts sliver widgets, which use the sliver layout protocol (`SliverConstraints`) rather than box constraints. A box widget like `Container` must be wrapped in a sliver adapter such as `SliverToBoxAdapter`.
 ```dart
 class GroupedPlaces extends StatelessWidget {
   const GroupedPlaces({super.key, required this.groups});
@@ -20827,6 +21167,7 @@ class GroupedPlaces extends StatelessWidget {
 - Pass only what a child needs; avoid giving widgets large objects they do not use.
 - Name widgets after what they are (`RestaurantCard`), not where they sit.
 ? What is the benefit of `class RestaurantCard extends StatelessWidget` over a `_buildCard()` method?
+= A separate widget class gets its own element, so it can be rebuilt independently, use a `const` constructor to skip rebuilds, have its own `BuildContext`, and be reused and tested in isolation. A `_buildCard()` method is just inlined into the parent's `build`, so it rebuilds whenever the parent does.
 ```dart
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -20873,6 +21214,7 @@ class _LoginFormState extends State<LoginForm> {
 - Widgets should call model methods and render model state; they should not contain business logic.
 - Provider is built on `InheritedWidget`, so it needs no special runtime and works with plain Flutter.
 ? When should you use `context.read` instead of `context.watch`?
+= Use `context.read` inside callbacks such as `onPressed`, where you just need the model once to call a method and should not rebuild when it changes. `context.watch` is for `build`, where the widget must rebuild whenever the model notifies.
 ```dart
 class CounterModel extends ChangeNotifier {
   int _value = 0;
@@ -20909,6 +21251,7 @@ class CounterText extends StatelessWidget {
 | App state | Cart, user session | Provider / model above consumers |
 | Persistent | Settings, favourites | Model plus local storage |
 ? Is the currently selected bottom-navigation tab ephemeral or app state? What if deep links can change it?
+= Normally it is ephemeral state that only the scaffold holding the bar cares about, so `setState` is enough. Once deep links or other screens can change the selected tab, it becomes app state and should live higher up, for example in the router or a shared model, so code outside the widget can set it.
 ```dart
 // Minimal InheritedWidget, to see what Provider automates.
 class CounterScope extends InheritedWidget {
@@ -21024,6 +21367,7 @@ class RestaurantsModel extends ChangeNotifier {
 | State | Repositories | `RestaurantsModel` |
 | Data | HTTP, database | `RestaurantRepository`, `ApiService` |
 ? Why does injecting the repository into the model make unit testing easier?
+= The model depends on a repository passed into its constructor, so a test can pass a fake or mock that returns canned data or errors. That lets you test the model's logic quickly and deterministically without real network calls or a database.
 ```dart
 abstract class RestaurantRepository {
   Future<List<Restaurant>> fetchAll();
@@ -21115,6 +21459,7 @@ Future<http.Response> addReview(String id, String text) => client.post(
 - `Isolate.run(() => jsonDecode(body))` keeps heavy parsing away from the UI thread.
 - Validate assumptions: wrap parsing so a bad payload becomes a clean error.
 ? Why is `Map<String, dynamic>` a poor type to pass between layers?
+= It gives no type safety: keys are strings that can be misspelled and values are `dynamic`, so mistakes appear only at runtime as null errors or bad casts, and the editor offers no autocomplete. Parse once at the edge into a typed model with `fromJson` and pass that between layers.
 ```dart
 class Restaurant {
   const Restaurant({required this.id, required this.name, this.rating});
@@ -21152,6 +21497,7 @@ List<Restaurant> parseList(String body) {
 | Server error | Non-2xx status | "Something went wrong, try again" |
 | Bad payload | `FormatException` | "Unexpected response" |
 ? Why does creating the `Future` inside `build` cause repeated network calls with `FutureBuilder`?
+= `build` can run many times, on every rebuild of the widget or its parents, and each call creates a new `Future`, which `FutureBuilder` treats as a new task and starts again. Create the future once, for example in `initState` or in a model, and pass the stored future to `FutureBuilder`.
 ```dart
 class ApiException implements Exception {
   ApiException(this.message);
@@ -21215,6 +21561,7 @@ Future<List<Map<String, Object?>>> favorites(Database db) =>
 | `flutter_secure_storage` | Tokens and passwords | Bulk data |
 | Files | Large blobs, caches | Queries |
 ? Where should an auth token be stored: `shared_preferences` or secure storage, and why?
+= In secure storage, such as `flutter_secure_storage`, which uses the iOS Keychain and Android Keystore-backed encryption. `shared_preferences` writes plain text files that can be read on a rooted device or from backups, so it suits only non-sensitive settings.
 ```dart
 class SettingsModel extends ChangeNotifier {
   SettingsModel(this._prefs) : _dark = _prefs.getBool(_key) ?? false;
@@ -21288,6 +21635,7 @@ class FavoriteDao {
 - `onDowngrade` exists; usually avoid downgrades or reset data deliberately.
 - Enable foreign keys in `onConfigure` with `PRAGMA foreign_keys = ON`.
 ? What happens to users on version 1 if you add a column only in `onCreate`?
+= `onCreate` runs only when the database does not exist yet, so existing version 1 users never get the new column and queries using it fail. Bump the database version and add the column in `onUpgrade` (for example with `ALTER TABLE ... ADD COLUMN`) so existing installs are migrated.
 ```dart
 Future<Database> openDb() async {
   return openDatabase(
@@ -21321,6 +21669,7 @@ Future<Database> openDb() async {
 | Application support | Internal app files | Until app uninstall |
 | Temporary | Caches | May be cleared by the OS |
 ? Which directory should hold a cache of downloaded images, and why?
+= The temporary/cache directory from `getTemporaryDirectory()`. Cached images can be re-downloaded, and the OS may clear that directory when space is low, whereas the documents directory is for user data that must persist and may be backed up.
 ```dart
 import 'dart:io';
 import 'package:path/path.dart' as p;
@@ -21397,6 +21746,7 @@ class FakeFavoritesRepository implements FavoritesRepository {
 - Run tests with `flutter test`; add `--coverage` to produce `lcov.info`.
 - Tests are most valuable when the code is layered, because layers can be tested in isolation.
 ? What does `pumpAndSettle` do that `pump` doesn't?
+= `pump` advances by a single frame (or a given duration) and renders once. `pumpAndSettle` keeps pumping frames until no more frames are scheduled, so all animations, transitions and scheduled rebuilds finish before your assertions run.
 ```dart
 void main() {
   testWidgets('counter increments', (tester) async {
@@ -21470,6 +21820,7 @@ void main() {
 | `pumpAndSettle()` | Pumps until nothing is scheduled |
 | `pumpWidget(w)` | Mounts the widget |
 ? Why can `pumpAndSettle` time out on a screen with a looping animation?
+= `pumpAndSettle` waits until no frames are scheduled, but a looping or indefinite animation (such as a spinning `CircularProgressIndicator`) always schedules another frame, so it never settles and the call times out. Use `pump` with a specific duration instead, or stop the animation in the test.
 ```dart
 testWidgets('shows restaurants after loading', (tester) async {
   final repo = FakeRestaurantRepository([Restaurant(id: '1', name: 'Warung')]);
@@ -21573,6 +21924,7 @@ Future<void> showReminder() => plugin.show(
 | `low` | No sound |
 | `min` | Silent, collapsed |
 ? Why can you not change a channel's importance in code after the user has seen it?
+= On Android 8 and later, once a notification channel is created the user owns its settings, and the system ignores later changes to importance or sound from the app. To change it you must create a new channel with a different id (and optionally delete the old one).
 ```dart
 Future<void> scheduleDailyLunch() async {
   tz.initializeTimeZones();
@@ -21613,6 +21965,7 @@ Future<void> scheduleDailyLunch() async {
 | Alarm manager | Exact-ish time | Android only, needs permission |
 | Push notification | Server-triggered | Needs a backend |
 ? Why can a background callback not read a `ChangeNotifier` from your running app?
+= Background callbacks run in a separate isolate, often started when the app UI is not running at all, and isolates share no memory. Your app's `ChangeNotifier` lives in the main isolate's heap, so the callback must read persisted storage or communicate through ports instead.
 ```dart
 @pragma('vm:entry-point') // keep from tree shaking in release builds
 void callbackDispatcher() {
@@ -21646,6 +21999,7 @@ Future<void> main() async {
 - Offer a setting to turn reminders on or off, and cancel scheduled notifications when off.
 - Test on real devices; emulators and OEM battery managers behave differently.
 ? How do you navigate from a notification tap when there is no `BuildContext`?
+= Give `MaterialApp` a global `navigatorKey` (a `GlobalKey<NavigatorState>`) and call `navigatorKey.currentState?.pushNamed(...)` from the tap handler, or with a declarative router use its global router instance. Also check the launch details at start-up in case the tap launched the app.
 ```dart
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -21726,6 +22080,7 @@ flutter pub add firebase_core firebase_crashlytics firebase_analytics firebase_r
 - `sendPasswordResetEmail` and `sendEmailVerification` cover common account flows.
 - Never store the password yourself; Firebase manages credentials and tokens.
 ? Why is `authStateChanges()` better than reading `currentUser` once in `main`?
+= `authStateChanges()` is a stream that emits whenever the user signs in, signs out or the persisted session is restored, so the UI reacts automatically. Reading `currentUser` once in `main` gives a snapshot that may still be `null` before the session is restored and never updates afterwards.
 ```dart
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -21777,6 +22132,7 @@ Future<String?> signIn(String email, String password) async {
 | Update fields | `doc(id).update(map)` |
 | Delete | `doc(id).delete()` |
 ? Why does a `StreamBuilder` over `snapshots()` update on another user's device without any refresh code?
+= `snapshots()` opens a real-time listener: Firestore pushes every change to the query from the server to all connected clients. Each new snapshot is a stream event, and `StreamBuilder` rebuilds with it, so writes from another device appear without polling.
 ```dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -21820,6 +22176,7 @@ class FavoritesList extends StatelessWidget {
 - Force a test crash with `FirebaseCrashlytics.instance.crash()`.
 - Crashes upload on next launch, so you may not see them immediately.
 ? Which two hooks do you connect to catch both framework and uncaught async errors?
+= `FlutterError.onError` catches errors thrown inside the Flutter framework (build, layout, paint), and `PlatformDispatcher.instance.onError` catches uncaught asynchronous errors outside the framework. Route both to Crashlytics, for example `FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError`.
 ```dart
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21883,6 +22240,7 @@ Future<void> onReminderToggled(bool on) =>
 - Combine with Analytics audiences for experiments.
 - Keep flags short-lived and remove them once fully rolled out.
 ? Why must a Remote Config flag have an in-app default?
+= The first launch may be offline or the fetch may fail or not have completed yet, so the app must still behave sensibly. In-app defaults set with `setDefaults` give a known, safe value until a fetched value is activated, and protect the app if the parameter is deleted in the console.
 ```dart
 Future<void> setupRemoteConfig() async {
   final rc = FirebaseRemoteConfig.instance;
@@ -21913,6 +22271,7 @@ Widget build(BuildContext context) {
 - Platform reach (camera, maps, location, desktop) means requesting the least permission and handling every denial.
 - **Projects:** a Story App built in two stages, using maps, paging and image upload.
 ? Why is declarative routing better for web and deep links?
+= With declarative routing the navigation stack is derived from app state or the URL, so any URL can be parsed into the right stack of pages and the current state reflected back in the address bar. That makes deep links, browser back/forward and refresh work consistently, which an imperative push/pop stack cannot express.
 
 ##### Advanced Navigation {p3}
 > Navigator 2.0 style declarative routing, deep links and path parameters, usually through `go_router`. Instead of pushing and popping imperatively, you describe the full set of routes as a function of a URL, which makes the browser address bar, deep links and system back all work the same way. The sub-topics cover the imperative Navigator baseline, `go_router` basics, parameters and passing data, redirects and guards, and nested navigation with shell routes.
@@ -21955,6 +22314,7 @@ final router = GoRouter(
 | Guards | Ad hoc checks | `redirect` |
 | Best for | Dialogs, small apps | Multi-screen, web, deep links |
 ? Why can the browser back button not work well with a purely imperative stack?
+= The browser keeps its own history of URLs, while an imperative stack only knows the pushes and pops made in code and does not update the URL. When the user presses back or forward, the app has no URL-to-screen mapping to rebuild the right stack, so pages and the address bar fall out of sync.
 ```dart
 // Imperative: you push a route and have to remember where you are.
 Navigator.of(context).push(
@@ -21984,6 +22344,7 @@ showDialog(context: context, builder: (_) => const AlertDialog(title: Text('Hi')
 | `RouteInformationParser` | URL to route object and back |
 | `BackButtonDispatcher` | Routes the system back button to the delegate |
 ? Why must you update app state when the user pops a page in a `pages`-based `Navigator`?
+= In Navigator 2.0 the `pages` list is derived from app state, so if the state is not updated on pop, the next rebuild recreates the same list and the popped page reappears. Handle the pop callback (`onPopPage` or `onDidRemovePage`) by clearing the relevant state, such as the selected item, and notifying listeners.
 ```dart
 class StoryApp extends StatefulWidget {
   const StoryApp({super.key});
@@ -22032,6 +22393,7 @@ class _StoryAppState extends State<StoryApp> {
 | `context.pop()` | Removes the top page |
 | `context.replace('/a')` | Replaces only the top page |
 ? What is the difference between `context.go('/story/1')` and `context.push('/story/1')` for the back button?
+= `context.go('/story/1')` replaces the stack with the route hierarchy defined for that path, so back goes to the parent route in the route tree (or nowhere for a top-level route). `context.push('/story/1')` adds a page on top of the current stack, so back returns to the screen you came from.
 ```dart
 final router = GoRouter(
   initialLocation: '/',
@@ -22073,6 +22435,7 @@ void main() => runApp(MaterialApp.router(routerConfig: router));
 | Query parameter | Yes | Yes | Optional filters, paging |
 | `extra` | No | No | In-memory objects during in-app navigation |
 ? Why is `extra` unreliable for a screen that can be opened from a shared link?
+= `extra` is an in-memory object passed during in-app navigation and is not part of the URL. A shared link, deep link or browser refresh only carries the path and query, so `extra` is `null`; the screen should identify its data from path or query parameters and load it itself.
 ```dart
 GoRoute(
   path: '/story/:id',
@@ -22106,6 +22469,7 @@ context.goNamed('story',
 | Onboarding not finished | to `/onboarding` |
 | Not found | `errorBuilder` or redirect to home |
 ? How does the router know to re-run `redirect` when the user logs out?
+= Pass a `Listenable` such as your auth `ChangeNotifier` (or a stream adapter) as `refreshListenable` on the `GoRouter`. When it notifies, the router re-evaluates `redirect` for the current location and sends a logged-out user to the login route.
 ```dart
 class AuthModel extends ChangeNotifier {
   bool _loggedIn = false;
@@ -22141,6 +22505,7 @@ GoRouter buildRouter(AuthModel auth) => GoRouter(
 - Use `parentNavigatorKey` to show a full-screen route above the shell, hiding the bottom bar.
 - Test links with `adb shell am start -a android.intent.action.VIEW -d "https://example.com/story/42"`.
 ? Why does a plain `ShellRoute` lose scroll position when switching tabs?
+= A plain `ShellRoute` has a single nested navigator, so switching tabs replaces the child route and rebuilds that tab's page from scratch, discarding its scroll position and history. `StatefulShellRoute.indexedStack` keeps a separate navigator and state per branch alive, so each tab is preserved.
 ```dart
 final router = GoRouter(
   routes: [
@@ -22207,6 +22572,7 @@ Future<void> pickAndUpload() async {
 | `pickVideo` | One video `XFile?` |
 | `camera` package | Custom preview and capture |
 ? What does `pickImage` return when the user closes the gallery without choosing?
+= It returns `null` (the `Future<XFile?>` completes with no file). Code must check for `null` and simply do nothing rather than assuming an image was picked.
 ```dart
 class PhotoPicker extends StatefulWidget {
   const PhotoPicker({super.key});
@@ -22246,6 +22612,7 @@ class _PhotoPickerState extends State<PhotoPicker> {
 - `setFlashMode`, `setZoomLevel` and `startVideoRecording` extend the capture options.
 - Catch `CameraException` for denied permission or a busy camera.
 ? Why must the camera controller be released when the app goes to the background?
+= The camera is an exclusive hardware resource: holding the controller while in the background can block other apps and drain battery, and the OS may revoke access, leaving a broken controller. Dispose it on `inactive`/`paused` and create a new one on `resumed`.
 ```dart
 class CameraScreen extends StatefulWidget {
   const CameraScreen({super.key, required this.cameras});
@@ -22362,6 +22729,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
 | Memory bytes | `Image.memory` | Memory |
 | File | `Image.file` | Memory |
 ? Why does a 12 megapixel photo in a 100 px thumbnail still use tens of megabytes without `cacheWidth`?
+= An image is decoded at its full resolution into uncompressed pixels, about 4 bytes per pixel, so a 12 megapixel photo needs roughly 48 MB in memory no matter how small it is drawn. `cacheWidth` (or `cacheHeight`) tells the decoder to decode at display size instead, using a tiny fraction of that memory.
 ```dart
 class StoryThumb extends StatelessWidget {
   const StoryThumb({super.key, required this.url});
@@ -22402,6 +22770,7 @@ class StoryThumb extends StatelessWidget {
 | Video | `video_player` | `VideoPlayerController` |
 | Video controls UI | `chewie` | `ChewieController` |
 ? Why should a video be wrapped in an `AspectRatio` widget?
+= Videos have their own width-to-height ratio, and without `AspectRatio` the player is stretched or squashed to whatever box it is given. Wrapping it in `AspectRatio(aspectRatio: controller.value.aspectRatio)` sizes it correctly inside the available space.
 ```dart
 class VideoCard extends StatefulWidget {
   const VideoCard({super.key, required this.url});
@@ -22459,6 +22828,7 @@ class _VideoCardState extends State<VideoCard> {
 - Validate file type and size on the client as a courtesy, and again on the server.
 - Run compression off the UI thread; plugins use native code or isolates.
 ? Why is `MultipartFile.fromPath` preferable to reading the file into a list of bytes first?
+= `MultipartFile.fromPath` streams the file from disk in chunks while uploading, so memory stays low even for large files. Reading the whole file into a byte list first holds it all in memory at once, which can cause slowdowns or out-of-memory crashes with big images or videos.
 ```dart
 Future<bool> uploadStory({
   required XFile photo,
@@ -22489,6 +22859,7 @@ Future<bool> uploadStory({
 - Never build sentences by concatenating translated fragments; use full messages with placeholders.
 - Test with TalkBack and VoiceOver, not just by reading code.
 ? Why are ARB files preferable to hardcoded strings?
+= ARB files keep every user-facing string in one place per language, so translators can work on them without touching code, and gen-l10n turns them into type-safe getters. They also support placeholders, plurals and selects properly, which hard-coded strings and concatenation cannot handle across languages.
 ```dart
 // l10n/app_en.arb: { "hello": "Hello {name}", "@hello": {"placeholders": {"name": {}}} }
 MaterialApp(
@@ -22519,6 +22890,7 @@ MaterialApp(
 | `app_id.arb` | Translations |
 | `AppLocalizations` | Generated typed accessor |
 ? What happens at compile time if you reference a key that is missing from the template ARB?
+= gen-l10n generates the `AppLocalizations` class only from keys in the template ARB, so a getter for a missing key does not exist and the build fails with a compile error such as "getter isn't defined". The mistake is caught before release rather than showing missing text at runtime.
 ```yaml
 # pubspec.yaml
 flutter:
@@ -22545,6 +22917,7 @@ output-localization-file: app_localizations.dart
 | de_DE | 1.234,5 | 29. Nov. 2026 |
 | id_ID | 1.234,5 | 29 Nov 2026 |
 ? Why does `count == 1 ? 'story' : 'stories'` fail for some languages?
+= Languages have different plural rules: some have separate forms for zero, one, two, few and many (for example Arabic or Polish), and some have no plural distinction at all. ICU plural syntax in ARB, such as `{count, plural, =0{...} one{...} other{...}}`, applies each locale's correct rules.
 ```dart
 // app_en.arb
 // {
@@ -22579,6 +22952,7 @@ Widget build(BuildContext context) {
 - Update any cached formatted data and set `Intl.defaultLocale` if you use `intl` directly.
 - Verify translations for text expansion, since German or Finnish strings are often much longer.
 ? How do you restore "follow the system language" after the user chose one?
+= Store the override as nullable and pass `locale: null` to `MaterialApp`; when `locale` is null Flutter resolves the language from the device settings against `supportedLocales`. Also clear the saved preference so the choice persists across restarts.
 ```dart
 class LocaleModel extends ChangeNotifier {
   Locale? _locale;                 // null = follow the system
@@ -22624,6 +22998,7 @@ class MyApp extends StatelessWidget {
 | Scaling | Layout survives 200 percent text |
 | Colour | Never the only signal |
 ? Why does a screen reader read an unlabeled `IconButton` as just "button"?
+= Without text, the semantics tree only knows the control's role, not its meaning, because an icon is just an image to assistive technology. Give it a `tooltip` (which also becomes its semantic label) or wrap it in `Semantics(label: ...)` so it is read as, for example, "Delete story, button".
 ```dart
 Row(children: [
   IconButton(
@@ -22684,6 +23059,7 @@ class SaveIntent extends Intent { const SaveIntent(); }
 | macOS | Xcode | `.app` bundle |
 | Linux | clang, cmake, ninja, GTK dev libs | Bundle folder |
 ? Why can you not build the macOS app from a Windows laptop?
+= Building a macOS app requires Xcode and the Apple toolchain, which only run on macOS, and Flutter desktop builds must run on the target operating system. Use a Mac or a macOS CI runner to build it.
 ```bash
 flutter config --enable-windows-desktop --enable-macos-desktop --enable-linux-desktop
 flutter create --platforms=windows,macos,linux .   # add desktop runners to an existing project
@@ -22706,6 +23082,7 @@ flutter build macos --release
 | macOS | `macos_ui` | `MacosApp` | `Sidebar` in `MacosWindow` |
 | Linux | `yaru` | `MaterialApp` with `YaruTheme` | `YaruMasterDetailPage` |
 ? Why should a screen not mix `fluent_ui` and `macos_ui` widgets?
+= Each library implements a different platform's design language with its own theme, navigation and controls, so mixing them gives an inconsistent look and behaviour that feels native on neither OS. Pick one per platform and choose it adaptively at the app or screen level.
 ```dart
 import 'package:fluent_ui/fluent_ui.dart';
 
@@ -22753,6 +23130,7 @@ class _ShellState extends State<Shell> {
 - Handle double-click through `onDoubleTap`.
 - Make hover and focus states visible, not only press states.
 ? What do mouse users lose if a feature is available only through a long-press?
+= Mouse users have no natural way to long-press, so the feature becomes hidden or awkward to reach. Expose it through a right-click context menu, hover actions or a visible button as well.
 ```dart
 class HoverCard extends StatefulWidget {
   const HoverCard({super.key, required this.child});
@@ -22803,6 +23181,7 @@ class _HoverCardState extends State<HoverCard> {
 | `Focus` / `FocusScope` | Decide which widget receives keys |
 | `windowManager` | Window title, size, position |
 ? Why do shortcuts stop working when no widget in the subtree has focus?
+= `Shortcuts` and `Actions` receive key events through the focus tree, starting at the focused widget and bubbling up. If nothing inside the subtree has focus, key events never reach those shortcuts; add a `Focus(autofocus: true)` or request focus.
 ```dart
 class SaveIntent extends Intent { const SaveIntent(); }
 
@@ -22855,6 +23234,7 @@ Future<void> main() async {
 | Shortcut modifier key | Platform | `defaultTargetPlatform` |
 | File system access | Platform support | `kIsWeb`, `Platform` |
 ? Why is `Platform.isWindows` unsafe in code that also runs on web?
+= `Platform` comes from `dart:io`, which is not supported on web, so calling `Platform.isWindows` there throws an unsupported-operation error. Check `kIsWeb` first, or use `defaultTargetPlatform` from Flutter's foundation library, which works on every platform.
 ```dart
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.body, required this.index, required this.onSelect});
@@ -22904,6 +23284,7 @@ class AppShell extends StatelessWidget {
 - `Hero` animates shared elements between routes.
 - Keep animations cheap: animate `transform` and `opacity`, avoid rebuilding large subtrees per frame, and profile in profile mode.
 ? When do you pick an explicit animation over an implicit one?
+= Choose an explicit animation with an `AnimationController` when you need control: repeating or looping, reversing, staggering several animations, driving it from a drag gesture or starting it at specific times. Implicit animations suit simple transitions to a new value when a property changes.
 ```dart
 class _PulseState extends State<Pulse> with SingleTickerProviderStateMixin {
   late final controller = AnimationController(
@@ -22980,6 +23361,7 @@ class _ExpandCardState extends State<ExpandCard> {
 | Coordination | One property each | Many values from one controller |
 | Use | Simple state changes | Loops, sequences, gestures |
 ? What does `vsync: this` prevent when a screen is off-screen?
+= `vsync: this` connects the `AnimationController` to a `Ticker` from `TickerProviderStateMixin`, which is muted when the widget is not visible (for example on a covered route). This stops off-screen animations from ticking and wasting CPU and battery.
 ```dart
 class Pulse extends StatefulWidget {
   const Pulse({super.key});
@@ -23020,6 +23402,7 @@ class _PulseState extends State<Pulse> with SingleTickerProviderStateMixin {
 - `PageTransitionsTheme` can pick `ZoomPageTransitionsBuilder` or `CupertinoPageTransitionsBuilder` per platform.
 - Hero works with `go_router` routes the same way as with Navigator.
 ? Why does a `ListView` of `Hero(tag: 'photo')` widgets crash on navigation?
+= `Hero` tags must be unique within each route; when every item uses `'photo'`, Flutter finds multiple heroes sharing a tag on the source page during the transition and throws an assertion. Make the tag unique per item, for example `'photo-${item.id}'`.
 ```dart
 // List screen item
 GestureDetector(
@@ -23065,6 +23448,7 @@ GoRoute(
 | `SliverToBoxAdapter` | One normal widget |
 | `SliverPersistentHeader` | Sticky headers |
 ? What does `pinned: true` do on a `SliverAppBar`?
+= It keeps the app bar visible at the top, collapsed to its toolbar height, once the user scrolls, instead of letting it scroll off screen with the content.
 ```dart
 CustomScrollView(
   slivers: [
@@ -23104,6 +23488,7 @@ CustomScrollView(
 | `drawArc` | Arc or pie segment |
 | `drawPath` | Any shape via `Path` |
 ? When should `shouldRepaint` return `true`?
+= When the new painter's inputs differ from the old one's in a way that changes the drawing, for example a different progress value, colour or data list. Compare `oldDelegate`'s fields with the current ones and return `false` when they are equal to skip needless repaints.
 ```dart
 class RingPainter extends CustomPainter {
   RingPainter(this.progress);
@@ -23144,6 +23529,7 @@ class RingPainter extends CustomPainter {
 - Keep loaded items on error and show retry at the bottom.
 - Dispose the `ScrollController`; packages such as `infinite_scroll_pagination` wrap the pattern.
 ? What prevents the same page being requested twice in an infinite list?
+= An "is loading" flag (plus a "has more" flag) checked before fetching: while a request is in flight or there are no more pages, the scroll listener ignores further triggers. The flag is cleared when the page arrives or fails.
 ```dart
 class StoryFeed extends StatefulWidget {
   const StoryFeed({super.key, required this.fetchPage});
@@ -23242,6 +23628,7 @@ class Story {
 | `... --delete-conflicting-outputs` | Resolve conflicting generated files |
 | `dart run build_runner clean` | Remove build cache |
 ? What error appears if the `part` directive is missing from your model file?
+= Generated code such as `_$StoryFromJson` lives in `story.g.dart`, which only belongs to your library through `part 'story.g.dart';`. Without it build_runner warns about the missing part directive and does not produce usable output, and the compiler reports undefined names like `_$StoryFromJson`.
 ```yaml
 # pubspec.yaml
 dependencies:
@@ -23277,6 +23664,7 @@ targets:
 | `{{#useBloc}}...{{/useBloc}}` | Block only when `useBloc` is true |
 | `{{^useBloc}}...{{/useBloc}}` | Block only when `useBloc` is false |
 ? How does Mason differ from `build_runner` in what it generates and when?
+= Mason generates new files once from Mustache templates (bricks), on demand via its CLI, for example scaffolding a feature folder that you then own and edit. `build_runner` regenerates derived code like `*.g.dart` from annotations in your source on every build, and you never edit that output.
 ```bash
 dart pub global activate mason_cli
 mason init                       # creates mason.yaml in the project
@@ -23307,6 +23695,7 @@ mason make feature --name story_list
 | `@JsonKey(includeIfNull: false)` | Omit nulls in output |
 | `@JsonValue('x')` | Enum value text |
 ? Why does `jsonEncode(story)` fail for a `Story` that contains a nested `Location` unless `explicitToJson` is set?
+= By default `json_serializable` puts the nested object itself into the map, so `toJson` returns a map containing a `Location` instance, which `jsonEncode` cannot encode. `explicitToJson: true` makes the generated code call `location.toJson()` so the whole structure becomes plain maps and lists.
 ```dart
 import 'package:json_annotation/json_annotation.dart';
 part 'story.g.dart';
@@ -23352,6 +23741,7 @@ class Location {
 | Unions | Class hierarchy | `factory` constructors |
 | Immutability | By convention | By construction |
 ? Why is value equality important when comparing states in tests and in `Selector` widgets?
+= By default Dart compares objects by identity, so two states with the same data are not equal. Tests that `expect` a state need equal values to match, and `Selector` relies on `==` to decide whether to rebuild, so without value equality you get failing tests and needless rebuilds.
 ```dart
 import 'package:freezed_annotation/freezed_annotation.dart';
 part 'story_state.freezed.dart';
@@ -23415,6 +23805,7 @@ Future<Position> currentPosition() async {
 | iOS | `AppDelegate` `GMSServices.provideAPIKey` |
 | Web | Script tag in `index.html` |
 ? Why does the map show only a grey grid when the API key is missing or restricted incorrectly?
+= Map tiles are fetched from the maps API with your key; if it is missing, invalid, restricted to the wrong package name, SHA-1 or bundle id, or the Maps SDK is not enabled, tile requests are refused. The widget still draws its empty grid, and the real cause appears only in the logs.
 ```xml
 <!-- android/app/src/main/AndroidManifest.xml, inside <application> -->
 <meta-data
@@ -23438,6 +23829,7 @@ Future<Position> currentPosition() async {
 | `Polyline` | Route line |
 | `GoogleMapController` | Move the camera, query bounds |
 ? How do you zoom the camera to show all story markers at once?
+= Compute a `LatLngBounds` from the minimum and maximum latitude and longitude of all markers, then call `controller.animateCamera(CameraUpdate.newLatLngBounds(bounds, padding))`. The padding keeps markers off the edges.
 ```dart
 class StoryMap extends StatefulWidget {
   const StoryMap({super.key, required this.stories});
@@ -23489,6 +23881,7 @@ class _StoryMapState extends State<StoryMap> {
 | `medium` | Nearby search |
 | `high` / `best` | Navigation, precise placement |
 ? Why should you call `isLocationServiceEnabled` before requesting the permission?
+= If location services are switched off on the device, granting permission still yields no position. Checking first lets you ask the user to turn on location (or open settings) instead of showing a confusing failure after the permission dialog.
 ```dart
 Future<Position> currentPosition() async {
   if (!await Geolocator.isLocationServiceEnabled()) {
@@ -23526,6 +23919,7 @@ class LocationException implements Exception {
 - Consider privacy: location is personal data; allow users to hide or blur it.
 - The Google Geocoding HTTP API requires its own key and billing; do not mix it up with the Maps SDK key.
 ? Why should addresses not be the only thing you store for a location?
+= Addresses are imprecise, can change or be ambiguous, may not exist for some places, and turning them back into coordinates costs an API call that can give different results. Store latitude and longitude as the source of truth and treat the address as a display label.
 ```dart
 Future<String> addressFor(double lat, double lon) async {
   try {
@@ -23556,6 +23950,7 @@ Future<LatLng?> coordinatesFor(String address) async {
 - Different `applicationId` suffixes let dev and prod apps install side by side.
 - Test every flavor in CI so a broken variant is found before release.
 ? Why are `--dart-define` values not secure for API secrets?
+= They are compiled into the app as constants, so anyone can extract them from the binary with simple tools. Anything shipped in a client app is public; keep secrets on a server and have the app call it.
 ```bash
 flutter run --flavor free -t lib/main_free.dart \
   --dart-define=API_URL=https://dev.example.com
@@ -23611,6 +24006,7 @@ android {
 | `--dart-define` | Flexible, CI friendly | Strings, easy to mistype |
 | `--dart-define-from-file` | Many values, one file | Keep secrets out of the repo |
 ? What happens if you read `String.fromEnvironment('API_URL')` and forget to pass the define?
+= `String.fromEnvironment` returns its `defaultValue`, which is an empty string if none is given, so the app silently runs with an empty URL and requests fail. Provide a sensible default or assert it is non-empty at start-up.
 ```dart
 class AppConfig {
   const AppConfig({required this.name, required this.apiUrl, required this.showBanner});
@@ -23652,6 +24048,7 @@ void main() => runApp(
 | Server admin key | Backend only, never the app |
 | User token | Secure storage at runtime |
 ? Why does obfuscating the build not make an embedded API secret safe?
+= Obfuscation only renames symbols; string constants such as the secret stay intact in the binary and can be found with `strings` or by watching network traffic. Keep secrets on a backend and give the app short-lived, scoped tokens instead.
 ```yaml
 # .github/workflows/build.yml (excerpt)
 name: build
@@ -23691,6 +24088,7 @@ jobs:
 - Performance and security are engineering practices: profile before optimizing, assume the shipped binary can be read.
 - **Projects:** a movie catalog app, first partially built, then finished with modularization, BLoC, CI and security hardening.
 ? What problem does the domain layer solve?
+= It holds the app's business rules as plain Dart entities, use cases and repository interfaces, independent of UI, frameworks and data sources. That keeps the core logic testable and lets you swap the API, database or UI without rewriting it.
 
 ##### Clean Architecture in Flutter {p3}
 > Clean Architecture organizes code into presentation, domain and data layers so that business rules never depend on frameworks, databases or the UI. The domain layer sits at the centre and is pure Dart; the outer layers depend on it, never the reverse. This makes the core logic easy to test, and lets you swap an API, a database or even a state manager without touching business rules. The sub-topics below walk from the layer rules, to the domain, to the data layer, to wiring it all together.
@@ -23730,6 +24128,7 @@ lib/
 | Interface segregation | Many small interfaces beat one fat one |
 | Dependency inversion | Depend on abstractions, not concretions |
 ? Which SOLID principle does a widget that also calls the HTTP API violate?
+= The **Single Responsibility Principle**: the widget now has two reasons to change, presentation and data access. It also breaks dependency inversion, since UI depends directly on a concrete HTTP client; move the call into a repository.
 ```dart
 // Before: one class fetches, parses and formats
 // After: each piece has a single responsibility and depends on an abstraction
@@ -23771,6 +24170,7 @@ Future<void> main() async => print(await MovieReport(HttpMovieSource(), TitleFor
 | Structural | Composing objects | Adapter, Decorator, Facade, Composite | DTO mappers, wrapper widgets, repositories |
 | Behavioral | Communication between objects | Observer, Strategy, Command | `ChangeNotifier`, streams, `Intent`/`Action` |
 ? Which pattern does `ChangeNotifier` with `addListener` implement?
+= The **Observer** pattern: the `ChangeNotifier` is the subject, listeners register with `addListener`, and `notifyListeners()` informs every registered observer when its state changes.
 ```dart
 // Creational: factory constructor choosing a subtype
 abstract class Logger {
@@ -23806,6 +24206,7 @@ void main() {
 - A quick check: if you can run the domain tests with `dart test` (no Flutter), the rule holds.
 - Architecture patterns such as MVC, MVP and MVVM all separate UI from logic; Clean Architecture adds the rule that business logic sits at the centre and depends on nothing outside it.
 ? Why should the domain layer not import Flutter?
+= The dependency rule says inner layers must not depend on outer ones, and Flutter is an outer-layer framework detail. Keeping the domain in pure Dart makes it testable with plain `dart test`, reusable in other contexts and unaffected by UI or framework changes.
 ```dart
 // domain/repositories/movie_repository.dart  (pure Dart)
 abstract class MovieRepository {
@@ -23899,6 +24300,7 @@ Future<Either<Failure, List<Movie>>> getNowPlaying() async {
 - Resolve dependencies in the composition root and inject via constructors.
 - Reset with `locator.reset()` or register mocks in `setUp` for tests.
 ? When would you choose `registerFactory` over `registerLazySingleton`?
+= Use `registerFactory` when each request should get a fresh instance, such as a BLoC or view model tied to one screen whose state must not leak between uses. `registerLazySingleton` fits shared, stateless or long-lived services like an API client or repository, created once on first use.
 ```dart
 final locator = GetIt.instance;
 
@@ -23941,6 +24343,7 @@ void init() {
 - Name tests by behaviour: `returns Left(ServerFailure) when remote throws`.
 - Use the arrange, act, assert layout inside each test.
 ? Why must you see the test fail before making it pass?
+= A test that has never failed might be passing for the wrong reason, such as testing nothing or never being run. Seeing it fail first proves it actually detects the missing behaviour, so when it turns green you know your code made the difference.
 ```dart
 // 1. RED: write the test; it does not compile or fails because GetNowPlaying is missing
 test('returns movies from the repository', () async {
@@ -24011,6 +24414,7 @@ void main() {
 - States must implement `==` (use `Equatable`) or comparisons will fail.
 - Cover the loading, success and error paths of every event.
 ? Why do BLoC states need value equality?
+= `bloc_test` compares emitted states with the expected ones using `==`, and Bloc itself skips emitting a state equal to the current one. Without value equality (via `Equatable` or `freezed`), two states with the same data are unequal, so tests fail and duplicate states trigger needless rebuilds.
 ```dart
 blocTest<MovieListBloc, MovieListState>(
   'emits [loading, loaded] when fetching succeeds',
@@ -24100,6 +24504,7 @@ testWidgets('shows movie titles when loaded', (tester) async {
 | Element | Mounted instances | Until removed | Link widgets, hold state |
 | Render | `RenderObject`s | Until removed | Layout, paint, hit test |
 ? Why does wrapping a widget in a different parent type on rebuild reset its state?
+= Flutter reuses an element only when the new widget has the same runtime type and key at that position. A different parent type changes the tree structure there, so the old elements and their `State` are disposed and new ones created from scratch.
 ```dart
 // A tiny custom RenderObjectWidget shows the three trees at work
 class ColorBox extends LeafRenderObjectWidget {
@@ -24149,6 +24554,7 @@ class RenderColorBox extends RenderBox {
 | `GlobalKey` | Whole app | Access `State`, move subtrees |
 | `PageStorageKey` | Siblings | Preserve scroll offsets |
 ? What goes wrong when you remove the first item of a list of stateful tiles that have no keys?
+= Flutter matches elements to widgets by position and type, so after removal each `State` stays in its slot and becomes attached to the next item's widget. The tiles show the wrong state (for example a checked box moves to another item) and the last state is discarded; give each tile a `ValueKey(item.id)`.
 ```dart
 class TodoList extends StatefulWidget {
   const TodoList({super.key});
@@ -24199,6 +24605,7 @@ class _CheckTileState extends State<CheckTile> {
 - Use `Key`s when reordering stateful items in a list.
 - Prefer composition over inheritance: wrap widgets instead of extending them.
 ? Why is a widget class better than a helper method returning a widget?
+= A widget class gets its own element and `BuildContext`, so it can rebuild independently, use `const` to skip rebuilds, and appear clearly in DevTools. A helper method's widgets are rebuilt every time the parent builds and cannot be optimised or reused across files as easily.
 ```dart
 class MovieCard extends StatelessWidget {
   const MovieCard({super.key, required this.movie, required this.onTap});
@@ -24229,6 +24636,7 @@ class MovieCard extends StatelessWidget {
 - On drag end, open if past halfway or flung fast, otherwise close.
 - Wrap in `AnimatedBuilder` so only the transformed subtree rebuilds.
 ? Why should drag velocity, not just position, decide whether the drawer opens?
+= A quick flick should open or close the drawer even if the finger has not crossed the halfway point, matching user intent and platform feel. Checking the fling velocity first, then falling back to position for slow drags, makes the gesture feel natural.
 ```dart
 class CustomDrawer extends StatefulWidget {
   const CustomDrawer({super.key, required this.menu, required this.page});
@@ -24419,6 +24827,7 @@ CachedNetworkImage(
 - Use `publish_to: none` for internal packages.
 - Pub workspaces (`resolution: workspace` in recent Dart) can share one resolution across packages.
 ? Why put implementation files under `lib/src/`?
+= Files under `lib/src/` are private by convention; other packages should not import them directly. You expose only a curated public API through a top-level library file that exports what consumers need, so you can change internals without breaking dependents.
 ```yaml
 # movie/pubspec.yaml
 name: movie
@@ -24446,6 +24855,7 @@ dev_dependencies:
 - Keep core stable and small; many dependents mean every change is expensive.
 - Verify boundaries in CI, for example with a script that checks each pubspec's `path:` entries.
 ? Why should feature modules not depend on each other?
+= Direct dependencies between features create tight coupling and potential cycles, so one feature cannot change, build or be tested alone. Features should depend only on shared core or domain packages, and the app layer composes them and wires navigation between them.
 ```dart
 // core/lib/navigation/app_router.dart  (contract in core)
 abstract class AppRouter {
@@ -24532,6 +24942,7 @@ Future<void> openReports(BuildContext context) async {
 - `StreamBuilder` rebuilds a widget on each new event.
 - Benefits of the reactive style: the UI reacts to data instead of polling it, async sources (user input, network, database) compose with one set of operators, and listeners stay decoupled from producers.
 ? What is the difference between a single-subscription and a broadcast stream?
+= A single-subscription stream allows only one listener for its lifetime and buffers events until it is listened to, suiting things like file reads or HTTP responses. A broadcast stream allows any number of listeners, but those that subscribe late miss earlier events, suiting UI events or notifications.
 ```dart
 Stream<int> countdown(int from) async* {
   for (var i = from; i >= 0; i--) {
@@ -24567,6 +24978,7 @@ Future<void> main() async {
 - Handle errors inside the handler and emit an error state instead of throwing.
 - Start with Cubit; upgrade to Bloc when you need events, tracing or transformers.
 ? When would you prefer a Cubit over a Bloc?
+= Prefer a Cubit for simple state changed by direct method calls, where there is little logic and no need to trace events. A Bloc adds explicit events, which help with traceability and event transformations such as debounce or restartable, at the cost of more boilerplate.
 ```dart
 sealed class MovieListState extends Equatable {
   const MovieListState();
@@ -24646,6 +25058,7 @@ BlocProvider(
 - `combineLatest` merges several streams into one when any of them changes.
 - Add `distinct()` to ignore repeated identical queries.
 ? Why use switchMap rather than asyncMap for search?
+= `asyncMap` processes queries one after another and waits for each request, so slow old searches still complete and their results can arrive after newer ones. `switchMap` cancels or ignores the previous inner request when a new query arrives, so only the latest query's results reach the UI.
 ```dart
 sealed class SearchEvent {}
 class QueryChanged extends SearchEvent {
@@ -24698,6 +25111,7 @@ class SearchBloc extends Bloc<SearchEvent, List<Movie>> {
 | Bitrise | `bitrise.yml` / editor | Mobile steps library |
 | GitLab CI | `.gitlab-ci.yml` | Integrated with GitLab |
 ? Why do iOS builds limit which CI service you can use?
+= Building and signing iOS apps requires Xcode, which only runs on macOS. The CI service must offer macOS runners with Xcode and handle certificates and provisioning profiles, which limits the choice and usually costs more per minute.
 ```yaml
 # codemagic.yaml
 workflows:
@@ -24764,6 +25178,7 @@ jobs:
 - iOS builds need macOS runners, which are slower and costlier; run them less often.
 - Keep job logs short; upload failures' details as artifacts.
 ? How does caching reduce CI time?
+= Caching stores downloaded dependencies and tools, such as the Flutter SDK, pub packages, Gradle and CocoaPods, keyed by lockfile hashes. Later runs restore them instead of downloading and rebuilding everything, so only changed parts are fetched.
 ```yaml
 concurrency:
   group: ci-${{ github.ref }}
@@ -24829,6 +25244,7 @@ jobs:
 | Delivery | Signed build | Testers, internal track |
 | Deployment | Release | Play Store, App Store |
 ? What is the difference between continuous delivery and continuous deployment?
+= With continuous delivery every passing build is releasable, but a person decides when to push it to production or the store. With continuous deployment every change that passes the pipeline is released to production automatically, with no manual approval.
 ```yaml
 # .github/workflows/release.yml
 name: release
@@ -24876,6 +25292,7 @@ jobs:
 - Use the Memory view and heap snapshots to find leaked objects.
 - Measure before and after each change to confirm it helped.
 ? Why should you profile in profile mode instead of debug mode?
+= Debug mode uses JIT compilation with assertions and debugging aids, so it is far slower and gives misleading frame times. Profile mode is AOT-compiled like release but keeps the tracing hooks DevTools needs, so measurements match what users experience.
 ```bash
 # run a profiling build on a connected device
 flutter run --profile
@@ -24896,6 +25313,7 @@ dart devtools
 - Give list items stable `Key`s and `itemExtent` when heights are fixed.
 - Never do heavy computation or I/O in `build`; precompute in state or `initState`.
 ? Why can calling setState high in the tree hurt performance?
+= `setState` marks that widget dirty, and its whole subtree rebuilds, even parts whose data did not change. Called near the root on frequent events, it rebuilds large parts of the screen each frame; move the state down or use targeted listeners such as `ValueListenableBuilder`.
 ```dart
 // Bad: the whole page rebuilds each second
 class ClockPage extends StatefulWidget { /* setState on the page */ }
@@ -24928,6 +25346,7 @@ const heavyHeader = Padding(
 - Do not capture `BuildContext` or UI objects in the closure.
 - For long-lived workers, use `Isolate.spawn` with ports.
 ? Why use an isolate instead of an async function for heavy parsing?
+= Async functions still run on the same single UI isolate; they only wait without blocking, but CPU-heavy work like parsing a big JSON still blocks the event loop and drops frames. An isolate runs the work in parallel on another thread with its own memory, for example via `compute` or `Isolate.run`.
 ```dart
 Future<List<Movie>> parseMovies(String body) => Isolate.run(() {
       // runs on a separate isolate; the UI stays at 60 fps
@@ -24997,6 +25416,7 @@ class _SpinnerState extends State<Spinner> with SingleTickerProviderStateMixin {
 - Do not log tokens or personal data; logs can be read.
 - Use `local_auth` to require biometrics before revealing sensitive data.
 ? Why is shared_preferences unsuitable for storing a token?
+= `shared_preferences` stores values unencrypted in plain files (XML on Android, a plist on iOS), readable on rooted or jailbroken devices and possibly included in backups. Tokens belong in secure storage backed by the Keychain or Keystore.
 ```dart
 const _storage = FlutterSecureStorage(
   aOptions: AndroidOptions(encryptedSharedPreferences: true),
@@ -25026,6 +25446,7 @@ class TokenStore {
 | Asymmetric encryption | Public and private pair | Yes | TLS, key exchange |
 | Hashing | None | No | Integrity, password storage on servers |
 ? Why is the encryption key stored in secure storage rather than in the Dart code?
+= A key written in Dart code is compiled into the app binary, where anyone can extract it and decrypt the database. Generating a random key and storing it in Keychain/Keystore-backed secure storage keeps it per device and protected by the OS.
 ```dart
 import 'dart:convert';
 import 'dart:math';
@@ -25062,6 +25483,7 @@ Future<Database> openEncryptedDb() async => openDatabase(
 - In Dio, use an `IOHttpClientAdapter` with `validateCertificate`.
 - Pinning protects against man-in-the-middle attacks and tools that intercept traffic.
 ? What does certificate pinning protect against?
+= It protects against man-in-the-middle attacks where traffic is intercepted using a certificate that the device trusts but is not your server's, such as a rogue or compromised CA or a user-installed proxy certificate. The app accepts only the expected certificate or public key.
 ```dart
 import 'dart:io';
 import 'package:dio/dio.dart';
@@ -25093,6 +25515,7 @@ Dio buildPinnedClient() {
 - Enable R8/ProGuard shrinking on Android release builds.
 - Proxy third-party API calls through your backend when keys must stay secret.
 ? Why does obfuscation not make hard-coded API keys safe?
+= Obfuscation renames classes and methods but leaves string constants readable, so keys can be extracted with simple tools or seen in network traffic. Anything in the binary is public; keep secrets on a backend and restrict any key that must ship in the app.
 ```bash
 flutter build apk --release \
   --obfuscate \
@@ -25152,6 +25575,7 @@ Future<void> openPaymentScreen(BuildContext context) async {
 - Read and reply to reviews in Play Console and App Store Connect.
 - Combine feedback with analytics and crash reports to prioritise work.
 ? Why should the rating prompt appear after a success moment rather than at launch?
+= After a success moment the user is satisfied and more likely to leave a positive rating, while a prompt at launch interrupts them before they get value. Store review APIs also limit how often the prompt appears, so it should be spent at a good moment.
 ```dart
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25179,6 +25603,7 @@ Future<void> onMovieAddedToWatchlist() async {
 - Respect privacy: no personal data in logs, and honour user consent.
 - Watch the crash-free users rate after every release.
 ? Why must you route PlatformDispatcher errors to the crash reporter as well?
+= `FlutterError.onError` only sees errors inside the Flutter framework. Uncaught asynchronous errors outside it, for example in `Future`s or platform channel callbacks, go to `PlatformDispatcher.instance.onError`; without routing those too, many real crashes would never be reported.
 ```dart
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25249,6 +25674,7 @@ git push origin v1.4.2
 - Store a `min_supported_version` remotely and compare it to the installed version.
 - Offer a soft prompt for recommended updates and a hard block for required ones.
 ? Why is a forced-update mechanism needed?
+= Users do not always update, so old versions stay in use long after release. When an API change, security fix or critical bug makes an old version unsafe or broken, a forced-update check, such as a minimum version from Remote Config, makes users upgrade before continuing.
 ```dart
 Future<bool> mustUpdate() async {
   final info = await PackageInfo.fromPlatform();

@@ -5,7 +5,7 @@ import { Highlighter, HighlightStore } from './highlights';
 import { escapeHtml as esc, firstSentence, inlineMarkdown as md } from './markdown';
 import type { LearnedStore } from './storage';
 import { ancestors, descendants, type Tree } from './tree';
-import type { CodeSample, TopicNode } from './types';
+import type { CodeSample, Question, TopicNode } from './types';
 
 export interface PanelElements {
   root: HTMLElement;
@@ -50,6 +50,15 @@ export class Panel {
       const tab = target.closest<HTMLButtonElement>('[data-tab]');
       if (tab) {
         this.showTab(tab);
+        return;
+      }
+      const reveal = target.closest<HTMLButtonElement>('[data-answer]');
+      if (reveal) {
+        const answer = reveal.nextElementSibling as HTMLElement | null;
+        if (!answer) return;
+        answer.hidden = !answer.hidden;
+        reveal.setAttribute('aria-expanded', String(!answer.hidden));
+        reveal.textContent = answer.hidden ? 'Show answer' : 'Hide answer';
         return;
       }
       const button = target.closest<HTMLButtonElement>('[data-copy]');
@@ -172,8 +181,14 @@ export class Panel {
     }
     if (n.code.length) h += `<section><h3>In code</h3>${this.codeHtml(n.code)}</section>`;
     if (n.questions.length) {
-      h += `<section><h3>Check yourself</h3><ol class="qs">${n.questions.map((q) => `<li>${md(q)}</li>`).join('')}</ol>
-        <p class="qhint">If you can answer these out loud, you understand the topic.</p></section>`;
+      const item = (q: Question, i: number) =>
+        q.answer
+          ? `<li>${md(q.text)}<button type="button" class="qbtn" data-answer aria-expanded="false" aria-controls="ans-${i}">Show answer</button>
+            <p class="ans" id="ans-${i}" hidden>${md(q.answer)}</p></li>`
+          : `<li>${md(q.text)}</li>`;
+      const anyAnswer = n.questions.some((q) => q.answer);
+      h += `<section><h3>Check yourself</h3><ol class="qs">${n.questions.map(item).join('')}</ol>
+        <p class="qhint">If you can answer these out loud, you understand the topic.${anyAnswer ? ' Try first, then show the answer to check.' : ''}</p></section>`;
     }
     if (n.kids.length) h += `<section><h3>Go deeper</h3>${this.kidsHtml(n)}</section>`;
     if (n.related.length) {
@@ -201,7 +216,7 @@ export class Panel {
       <section><h3>Domains</h3><div class="doms">${domains.join('')}</div></section>
       <section><h3>How to use this map</h3><ol class="howto">
         <li>Click a node to open it here and reveal what's inside. Click it again to fold it.</li>
-        <li>Use <b>Go deeper</b> to drill down; every topic has key ideas, and many have code and self-check questions.</li>
+        <li>Use <b>Go deeper</b> to drill down; every topic has key ideas, and many have code and self-check questions with answers you can reveal.</li>
         <li>Dots show priority: <b>Core</b> (know it well), <b>Important</b> (know how it works), <b>Deep dive</b> (specialist depth).</li>
         <li>Select any text in this panel to <b>highlight</b> it; click a highlight to remove it. Highlights stay in this browser.</li>
         <li>Drag the panel by its top bar to move it, or by its edges and corners to resize it; double-click the bar to put it back.</li>

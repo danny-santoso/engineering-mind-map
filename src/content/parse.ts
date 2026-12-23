@@ -8,6 +8,7 @@
  *   > Summary text (several `>` lines are joined)
  *   - Key idea (supports **bold** and `code`)
  *   ? Self-check question
+ *   = Its answer, hidden until the reader asks (optional; must follow the question)
  *   ~ Related Title; Another Title; #or-an-id
  *   ```swift
  *   a code block, copied verbatim; a topic may have one block per language,
@@ -40,6 +41,10 @@ interface Draft {
   summary: string;
   keys: string[];
   questions: string[];
+  /** Answers aligned with `questions`; '' when a question has none. */
+  answers: string[];
+  /** Whether the last content line was a question, so an answer may follow. */
+  afterQuestion?: boolean;
   relatedRefs: string[];
   priority?: Priority;
   explicitId?: string;
@@ -131,6 +136,7 @@ export function parseContent(files: readonly ContentFile[]): TopicRecord[] {
           summary: '',
           keys: [],
           questions: [],
+          answers: [],
           relatedRefs: [],
           code: [],
           priority: attrs.priority,
@@ -166,9 +172,20 @@ export function parseContent(files: readonly ContentFile[]): TopicRecord[] {
       }
       if (current.table) current.tableEnded = true;
 
+      if (line.startsWith('= ')) {
+        if (!current.afterQuestion) throw new ContentError('An answer ("= ") must come right after its question ("? ")', file.name, lineNo);
+        current.answers[current.answers.length - 1] = line.slice(2).trim();
+        current.afterQuestion = false;
+        continue;
+      }
+      current.afterQuestion = line.startsWith('? ');
+
       if (line.startsWith('> ')) current.summary = `${current.summary} ${line.slice(2).trim()}`.trim();
       else if (line.startsWith('- ')) current.keys.push(line.slice(2).trim());
-      else if (line.startsWith('? ')) current.questions.push(line.slice(2).trim());
+      else if (line.startsWith('? ')) {
+        current.questions.push(line.slice(2).trim());
+        current.answers.push('');
+      }
       else if (line.startsWith('~ ')) {
         current.relatedRefs.push(
           ...line
@@ -178,7 +195,7 @@ export function parseContent(files: readonly ContentFile[]): TopicRecord[] {
             .filter(Boolean),
         );
       } else {
-        throw new ContentError(`Unrecognised line, expected "> ", "- ", "? ", "~ ", "| " or a heading: ${line}`, file.name, lineNo);
+        throw new ContentError(`Unrecognised line, expected "> ", "- ", "? ", "= ", "~ ", "| " or a heading: ${line}`, file.name, lineNo);
       }
     }
 
@@ -243,6 +260,7 @@ function toRecords(drafts: Draft[]): TopicRecord[] {
     if (d.priority) rec.p = d.priority;
     if (d.keys.length) rec.k = d.keys;
     if (d.questions.length) rec.q = d.questions;
+    if (d.answers.some(Boolean)) rec.a = d.answers;
     if (d.relatedRefs.length) rec.r = d.relatedRefs.map((ref) => resolveRef(ref, d));
     if (d.code.length) rec.code = d.code;
     if (d.table) {

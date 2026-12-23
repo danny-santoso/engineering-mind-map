@@ -35,6 +35,22 @@ describe('parseContent', () => {
     expect(records[3].p).toBe(2);
   });
 
+  it('pairs answers with the question right above them', () => {
+    const [, topic] = parseContent(md('# R\n> r\n## A\n> a\n? One?\n= First.\n? Two?\n? Three?\n= Third.\n'));
+    expect(topic.q).toEqual(['One?', 'Two?', 'Three?']);
+    expect(topic.a).toEqual(['First.', '', 'Third.']);
+  });
+
+  it('omits answers when no question has one', () => {
+    const [, topic] = parseContent(md('# R\n> r\n## A\n> a\n? One?\n'));
+    expect(topic.a).toBeUndefined();
+  });
+
+  it('rejects an answer that does not follow a question', () => {
+    expect(() => parseContent(md('# R\n> r\n## A\n> a\n- key\n= Orphan.\n'))).toThrow(ContentError);
+    expect(() => parseContent(md('# R\n> r\n## A\n> a\n? Q?\n= One.\n= Two.\n'))).toThrow(/right after its question/);
+  });
+
   it('keeps code blocks verbatim, including lines that look like markup', () => {
     const [, , caching] = parseContent(md(SAMPLE));
     expect(caching.code).toEqual([{ l: 'python', src: '# a comment, not a heading\n- not a key idea' }]);
@@ -110,5 +126,10 @@ describe('shipped content', () => {
 
   it('gives every topic below the areas a priority', () => {
     expect(records.filter((r) => r.d >= 2 && !r.p).map((r) => r.t)).toEqual([]);
+  });
+
+  it('answers every self-check question', () => {
+    const unanswered = records.flatMap((r) => (r.q ?? []).filter((_, i) => !r.a?.[i]).map((q) => `${r.t}: ${q}`));
+    expect(unanswered).toEqual([]);
   });
 });

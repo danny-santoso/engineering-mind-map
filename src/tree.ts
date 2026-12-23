@@ -20,7 +20,7 @@ export function buildTree(records: readonly TopicRecord[]): Tree {
       summary: r.s,
       priority: r.p,
       keys: r.k ?? [],
-      questions: r.q ?? [],
+      questions: (r.q ?? []).map((text, i) => ({ text, answer: r.a?.[i] || undefined })),
       related: r.r ?? [],
       code: r.code ?? [],
       table: r.tb,

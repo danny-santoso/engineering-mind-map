@@ -247,6 +247,13 @@ pre { margin: 0; padding: 12px 14px; overflow: auto; font: 400 12.4px/1.6 var(--
 ol.qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: q; }
 ol.qs li { position: relative; padding: 10px 12px 10px 42px; border-radius: 10px; background: color-mix(in srgb, var(--c) 7%, var(--surface)); line-height: 1.5; counter-increment: q; }
 ol.qs li::before { content: "Q" counter(q); position: absolute; left: 12px; top: 11px; font: 600 12px var(--font-mono); color: var(--c); }
+ol.qs .qbtn {
+  display: block; margin-top: 7px; height: 26px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--c) 40%, var(--line));
+  border-radius: 6px; background: var(--surface); color: var(--c); font: 600 12px var(--font-body); cursor: pointer;
+}
+ol.qs .qbtn:hover { border-color: var(--c); }
+ol.qs .ans { margin: 8px 0 0; padding: 9px 11px; border-left: 3px solid var(--c); border-radius: 0 8px 8px 0; background: var(--surface); color: var(--ink-2); line-height: 1.55; }
+ol.qs .ans[hidden] { display: none; }
 .qhint { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-3); }
 .kids { display: grid; gap: 8px; }
 .kid {
