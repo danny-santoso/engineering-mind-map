@@ -218,7 +218,7 @@ mark { background: color-mix(in srgb, var(--c, var(--focus)) 24%, transparent); 
 .tag.dtag { background: var(--paper); color: var(--ink-2); }
 .count { font-size: 12.5px; color: var(--ink-3); }
 .pt { margin: 8px 0 8px; font: 700 31px/1.12 var(--font-hand); text-wrap: balance; }
-.lede { margin: 0; max-width: 62ch; font-size: 15.5px; line-height: 1.62; color: var(--ink-2); }
+.lede { margin: 0; font-size: 15.5px; line-height: 1.62; color: var(--ink-2); }
 .pbody section { margin-top: 24px; }
 .pbody h3 { margin: 0 0 10px; font: 600 11.5px/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
 ul.keys { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
