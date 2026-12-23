@@ -41,7 +41,7 @@ export class App {
     this.renderer = new MapRenderer(el<SVGGElement>('nodes'), el<SVGGElement>('links'), (id) => this.tree.byId.get(id), reducedMotion);
     this.viewport = new Viewport(this.svg, el<SVGGElement>('viewport'), el('stage'), () => this.visibleRect(), reducedMotion);
     this.panel = new Panel(
-      { root: this.panelEl, crumbs: el('crumbs'), body: el('pbody'), footer: el('pfoot'), closeButton: el('close') },
+      { root: this.panelEl, crumbs: el('crumbs'), body: el('pbody'), footer: el('pfoot'), header: el('phead'), closeButton: el('close') },
       this.tree,
       this.learned,
       () => this.renderer.decorate(this.decorations()),

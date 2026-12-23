@@ -1,5 +1,7 @@
-import { PRIORITY_LABEL } from './config';
+import { HIGHLIGHT_STORAGE_KEY, PRIORITY_LABEL } from './config';
+import { makeDraggable } from './drag';
 import { highlight } from './highlight';
+import { Highlighter, HighlightStore } from './highlights';
 import { escapeHtml as esc, firstSentence, inlineMarkdown as md } from './markdown';
 import type { LearnedStore } from './storage';
 import { ancestors, descendants, type Tree } from './tree';
@@ -10,6 +12,8 @@ export interface PanelElements {
   crumbs: HTMLElement;
   body: HTMLElement;
   footer: HTMLElement;
+  /** The header strip the panel is dragged by. */
+  header: HTMLElement;
   closeButton: HTMLElement;
 }
 
@@ -22,6 +26,8 @@ export class Panel {
   private current: TopicNode | null = null;
   /** Language of the last code tab the reader picked, so the next topic opens on it too. */
   private codeLang: string | null = null;
+  private readonly highlighter: Highlighter;
+  private readonly drag: { reset(): void };
 
   constructor(
     private readonly els: PanelElements,
@@ -30,6 +36,9 @@ export class Panel {
     private readonly onLearnedChange: (id: string) => void,
   ) {
     els.closeButton.addEventListener('click', () => this.close());
+    this.highlighter = new Highlighter(els.body, new HighlightStore(HIGHLIGHT_STORAGE_KEY), () => this.current?.id ?? null);
+    // Bottom sheet on phones stays docked; on wider screens the panel can be dragged by its header.
+    this.drag = makeDraggable(els.root, els.header, () => window.matchMedia('(min-width: 861px)').matches);
     els.footer.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement;
       if (input.id !== 'learned' || !this.current) return;
@@ -58,6 +67,7 @@ export class Panel {
         .map((a) => `<button type="button" class="crumb" data-go="${a.id}">${esc(a.title)}</button><span class="sep" aria-hidden="true">/</span>`)
         .join('') + `<span class="crumb current" aria-current="page">${esc(node.title)}</span>`;
     body.innerHTML = node.parent ? this.topicHtml(node) : this.rootHtml();
+    this.highlighter.restore();
     footer.innerHTML = this.footerHtml(node);
     footer.hidden = !footer.innerHTML;
     body.scrollTop = 0;
@@ -70,6 +80,8 @@ export class Panel {
 
   close(): void {
     this.isOpen = false;
+    this.highlighter.hide();
+    this.drag.reset();
     this.els.root.classList.remove('open');
     this.els.root.setAttribute('aria-hidden', 'true');
   }
@@ -191,6 +203,8 @@ export class Panel {
         <li>Click a node to open it here and reveal what's inside. Click it again to fold it.</li>
         <li>Use <b>Go deeper</b> to drill down; every topic has key ideas, and many have code and self-check questions.</li>
         <li>Dots show priority: <b>Core</b> (know it well), <b>Important</b> (know how it works), <b>Deep dive</b> (specialist depth).</li>
+        <li>Select any text in this panel to <b>highlight</b> it; click a highlight to remove it. Highlights stay in this browser.</li>
+        <li>Drag the panel by its top bar to move it; double-click the bar to put it back.</li>
         <li>Tick <b>I understand this</b> to track progress in each domain. Progress stays in this browser.</li>
         <li>Press <b>/</b> to search, <b>Esc</b> to close this panel.</li>
       </ol></section>`;

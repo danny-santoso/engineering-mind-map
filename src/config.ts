@@ -72,6 +72,7 @@ export const LAYOUT = {
 export const FONT_FACES = ['700 27px Kalam', '700 19px Kalam', '600 14px "IBM Plex Sans"', '500 13px "IBM Plex Sans"'];
 
 export const STORAGE_KEY = 'eng-mindmap.learned.v1';
+export const HIGHLIGHT_STORAGE_KEY = 'eng-mindmap.highlights.v1';
 export const NODE_ANIMATION_MS = 420;
 export const VIEW_ANIMATION_MS = 460;
 export const ZOOM = { min: 0.2, max: 2.6 };
