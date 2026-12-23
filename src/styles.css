@@ -191,6 +191,13 @@ mark { background: color-mix(in srgb, var(--c, var(--focus)) 24%, transparent); 
 #panel.open { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
 #panel.dragging { transition: none; user-select: none; box-shadow: 0 22px 54px -14px rgba(16, 26, 38, .4), 0 2px 6px rgba(16, 26, 38, .08); }
 #panel.dragging .ph { cursor: grabbing; }
+.grip { position: absolute; z-index: 5; touch-action: none; }
+.grip-n, .grip-s { left: 12px; right: 12px; height: 6px; cursor: ns-resize; }
+.grip-e, .grip-w { top: 12px; bottom: 12px; width: 6px; cursor: ew-resize; }
+.grip-n { top: 0; } .grip-s { bottom: 0; } .grip-e { right: 0; } .grip-w { left: 0; }
+.grip-ne, .grip-nw, .grip-se, .grip-sw { width: 14px; height: 14px; }
+.grip-ne { top: 0; right: 0; cursor: nesw-resize; } .grip-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.grip-nw { top: 0; left: 0; cursor: nwse-resize; } .grip-se { bottom: 0; right: 0; cursor: nwse-resize; }
 #panel::before { content: ""; flex: none; height: 4px; background: var(--c); }
 .ph { flex: none; cursor: grab; touch-action: none; display: flex; align-items: flex-start; gap: 8px; padding: 10px 10px 8px 16px; border-bottom: 1px solid var(--line); }
 .crumbs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-size: 12.5px; color: var(--ink-3); padding-top: 4px; }
@@ -300,8 +307,8 @@ mark.hl { background: var(--hl); color: inherit; padding: 0; border-radius: 2px;
   #panel {
     top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 62%;
     transform: translateY(calc(100% + 16px));
-    translate: none !important;
   }
+  .grip { display: none; }
   .ph { cursor: default; touch-action: auto; }
   .hud { left: 10px; bottom: 10px; }
   .legend .hint { display: none; }

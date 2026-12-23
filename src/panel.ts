@@ -37,7 +37,7 @@ export class Panel {
   ) {
     els.closeButton.addEventListener('click', () => this.close());
     this.highlighter = new Highlighter(els.body, new HighlightStore(HIGHLIGHT_STORAGE_KEY), () => this.current?.id ?? null);
-    // Bottom sheet on phones stays docked; on wider screens the panel can be dragged by its header.
+    // Bottom sheet on phones stays docked; on wider screens the panel can be moved by its header and resized by its edges.
     this.drag = makeDraggable(els.root, els.header, () => window.matchMedia('(min-width: 861px)').matches);
     els.footer.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement;
@@ -204,7 +204,7 @@ export class Panel {
         <li>Use <b>Go deeper</b> to drill down; every topic has key ideas, and many have code and self-check questions.</li>
         <li>Dots show priority: <b>Core</b> (know it well), <b>Important</b> (know how it works), <b>Deep dive</b> (specialist depth).</li>
         <li>Select any text in this panel to <b>highlight</b> it; click a highlight to remove it. Highlights stay in this browser.</li>
-        <li>Drag the panel by its top bar to move it; double-click the bar to put it back.</li>
+        <li>Drag the panel by its top bar to move it, or by its edges and corners to resize it; double-click the bar to put it back.</li>
         <li>Tick <b>I understand this</b> to track progress in each domain. Progress stays in this browser.</li>
         <li>Press <b>/</b> to search, <b>Esc</b> to close this panel.</li>
       </ol></section>`;
