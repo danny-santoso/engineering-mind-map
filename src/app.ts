@@ -1,4 +1,4 @@
-import { FONT_FACES, STORAGE_KEY } from './config';
+import { FONT_FACES, SHEET_QUERY, STORAGE_KEY } from './config';
 import { boundsOf, computeLayout, visibleKids, type Positions } from './layout';
 import { bindGestures } from './map/gestures';
 import { MapRenderer, type Decorations } from './map/renderer';
@@ -12,7 +12,8 @@ import type { Rect, TopicNode, TopicRecord } from './types';
 /** How much of the map the "Show" buttons reveal: 1 domains … 4 everything. 0 = custom. */
 type Level = 0 | 1 | 2 | 3 | 4;
 
-const isWide = () => window.matchMedia('(min-width: 861px)').matches;
+/** False when the panel is a bottom sheet (phones in portrait). */
+const isWide = () => !window.matchMedia(SHEET_QUERY).matches;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function el<T extends Element = HTMLElement>(id: string): T {

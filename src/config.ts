@@ -71,6 +71,14 @@ export const LAYOUT = {
 /** Faces to wait for before measuring labels, so pill widths match the real font. */
 export const FONT_FACES = ['700 27px Kalam', '700 19px Kalam', '600 14px "IBM Plex Sans"', '500 13px "IBM Plex Sans"'];
 
+/**
+ * Layout queries; keep them in step with the matching @media rules in styles.css.
+ * Phones in portrait get the panel as a bottom sheet; everything else docks it on the right.
+ */
+export const SHEET_QUERY = '(max-width: 860px) and (orientation: portrait)';
+/** The panel can be moved and resized only with a precise pointer (mouse or trackpad), not on touch devices. */
+export const DRAG_QUERY = '(hover: hover) and (pointer: fine)';
+
 export const STORAGE_KEY = 'eng-mindmap.learned.v1';
 export const HIGHLIGHT_STORAGE_KEY = 'eng-mindmap.highlights.v1';
 export const NODE_ANIMATION_MS = 420;

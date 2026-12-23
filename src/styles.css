@@ -204,6 +204,8 @@ mark { background: color-mix(in srgb, var(--c, var(--focus)) 24%, transparent); 
 .crumb { border: 0; background: none; color: inherit; padding: 2px 5px; border-radius: 6px; cursor: pointer; }
 .crumb:hover { color: var(--ink); background: var(--paper); }
 .crumbs .sep { opacity: .6; }
+.crumbs-full { display: contents; }
+.crumbs-short { display: none; }
 .crumb.current { cursor: default; color: var(--ink-2); }
 .crumb.current:hover { background: none; }
 .iconbtn { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--ink-2); cursor: pointer; }
@@ -311,14 +313,38 @@ mark.hl { background: var(--hl); color: inherit; padding: 0; border-radius: 2px;
   .search { order: 3; flex-basis: 100%; max-width: none; }
   .search kbd { display: none; }
   .domains { margin-left: auto; flex: 1 1 0; min-width: 0; justify-content: flex-start; }
+  /* Breadcrumb on one line: "… / Parent / Current", long names cut with an ellipsis. */
+  .crumbs-full { display: none; }
+  .crumbs-short { display: flex; align-items: center; gap: 2px; min-width: 0; flex-wrap: nowrap; }
+  .crumbs-short .crumb { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumbs-short .crumb:not(.current) { flex: 0 1 auto; max-width: 45%; }
+  .crumbs-short .crumb:first-child:not(.current) { flex: none; }
+  .crumbs-short .crumb.current { flex: 1 1 auto; }
+  .crumbs-short .sep { flex: none; }
+  .hud { left: 10px; bottom: 10px; }
+  .legend .hint { display: none; }
+}
+/* Phones in portrait: the panel is a bottom sheet. Keep in step with SHEET_QUERY in config.ts. */
+@media (max-width: 860px) and (orientation: portrait) {
   #panel {
     top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 62%;
     transform: translateY(calc(100% + 16px));
   }
+}
+/* Phones in landscape: docked on the right like the web, a little narrower so the map stays visible. */
+@media (max-width: 860px) and (orientation: landscape) {
+  #panel { top: 8px; right: 8px; bottom: 8px; width: min(400px, 55%); }
+  /* Height is scarce: keep the top bar on one row and the controls clear of the panel. */
+  .bar { flex-wrap: nowrap; }
+  .brand h1 { font-size: 20px; }
+  .search { order: 0; flex: 1 1 160px; max-width: 280px; }
+  .legend { display: none; }
+  .hud { max-width: calc(100% - min(400px, 55%) - 34px); }
+}
+/* Touch devices and the bottom sheet: the panel can't be moved or resized. Keep in step with DRAG_QUERY. */
+@media not ((hover: hover) and (pointer: fine)), (max-width: 860px) and (orientation: portrait) {
   .grip { display: none; }
   .ph { cursor: default; touch-action: auto; }
-  .hud { left: 10px; bottom: 10px; }
-  .legend .hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   #panel, #panel.open { transition: none; }

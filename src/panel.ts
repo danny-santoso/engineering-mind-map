@@ -1,4 +1,4 @@
-import { HIGHLIGHT_STORAGE_KEY, PRIORITY_LABEL } from './config';
+import { DRAG_QUERY, HIGHLIGHT_STORAGE_KEY, PRIORITY_LABEL, SHEET_QUERY } from './config';
 import { makeDraggable } from './drag';
 import { highlight } from './highlight';
 import { Highlighter, HighlightStore } from './highlights';
@@ -37,8 +37,8 @@ export class Panel {
   ) {
     els.closeButton.addEventListener('click', () => this.close());
     this.highlighter = new Highlighter(els.body, new HighlightStore(HIGHLIGHT_STORAGE_KEY), () => this.current?.id ?? null);
-    // Bottom sheet on phones stays docked; on wider screens the panel can be moved by its header and resized by its edges.
-    this.drag = makeDraggable(els.root, els.header, () => window.matchMedia('(min-width: 861px)').matches);
+    // With a mouse or trackpad the docked panel can be moved and resized; on touch devices and as a bottom sheet it stays put.
+    this.drag = makeDraggable(els.root, els.header, () => window.matchMedia(DRAG_QUERY).matches && !window.matchMedia(SHEET_QUERY).matches);
     els.footer.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement;
       if (input.id !== 'learned' || !this.current) return;
@@ -71,10 +71,7 @@ export class Panel {
     this.current = node;
     const { root, crumbs, body, footer } = this.els;
     root.style.setProperty('--c', `var(${node.color})`);
-    crumbs.innerHTML =
-      ancestors(node)
-        .map((a) => `<button type="button" class="crumb" data-go="${a.id}">${esc(a.title)}</button><span class="sep" aria-hidden="true">/</span>`)
-        .join('') + `<span class="crumb current" aria-current="page">${esc(node.title)}</span>`;
+    crumbs.innerHTML = this.crumbsHtml(node);
     body.innerHTML = node.parent ? this.topicHtml(node) : this.rootHtml();
     this.highlighter.restore();
     footer.innerHTML = this.footerHtml(node);
@@ -85,6 +82,26 @@ export class Panel {
       root.classList.add('open');
       root.setAttribute('aria-hidden', 'false');
     }
+  }
+
+  /**
+   * Full breadcrumb, plus a one-line short form for small screens: `… / Parent / Current`,
+   * where `…` goes one level further up. CSS shows one or the other.
+   */
+  private crumbsHtml(node: TopicNode): string {
+    const up = ancestors(node);
+    const sep = '<span class="sep" aria-hidden="true">/</span>';
+    const link = (a: TopicNode, label = esc(a.title), title = '') =>
+      `<button type="button" class="crumb" data-go="${a.id}"${title ? ` title="${esc(title)}" aria-label="${esc(title)}"` : ''}>${label}</button>`;
+    const current = `<span class="crumb current" aria-current="page">${esc(node.title)}</span>`;
+    const full = up.map((a) => link(a) + sep).join('') + current;
+    let short = full;
+    if (up.length > 1) {
+      const parent = up[up.length - 1];
+      const above = up[up.length - 2];
+      short = link(above, '…', `Up to ${above.title}`) + sep + link(parent) + sep + current;
+    }
+    return `<span class="crumbs-full">${full}</span><span class="crumbs-short">${short}</span>`;
   }
 
   close(): void {
